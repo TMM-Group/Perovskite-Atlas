@@ -1,0 +1,337 @@
+.landscape.panel,
+.landscape.ls-choices {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  container: plot / inline-size;
+  min-width: 0;
+  height: clamp(334px, 26vw, 412px);
+  padding: 15px 14px 11px;
+  color: var(--ink);
+  background: var(--panel);
+}
+.landscape .ls-top,
+.landscape .ls-controls,
+.landscape .ls-legend,
+.landscape .ls-legend span,
+.landscape .ls-status {
+  display: flex;
+  align-items: center;
+}
+.landscape .ls-top {
+  gap: clamp(14px, 2vw, 36px);
+  margin: 0 4px 3px;
+}
+.landscape .ls-top h2 {
+  font-size: clamp(19px, 1.41vw, 21px);
+  letter-spacing: -0.038em;
+  line-height: 1.25;
+  font-weight: 700;
+}
+.landscape .ls-legend {
+  gap: 17px;
+  font-size: 14px;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.landscape .ls-legend span {
+  gap: 7px;
+}
+.landscape .ls-legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.landscape .ls-controls {
+  margin-left: auto;
+  gap: 9px;
+}
+.landscape .ls-top button,
+.landscape .ls-select select {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  border-radius: 7px;
+  height: 35px;
+  cursor: pointer;
+}
+.landscape .ls-top button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  padding: 0;
+  flex-shrink: 0;
+}
+.landscape .ls-top button:hover,
+.landscape .ls-select select:hover {
+  background: var(--soft);
+  border-color: var(--muted);
+}
+.landscape .ls-top button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.landscape .ls-select {
+  display: block;
+  position: relative;
+}
+.landscape .ls-select select {
+  display: block;
+  appearance: none;
+  width: clamp(166px, 20cqw, 210px);
+  padding: 0 31px 0 12px;
+}
+.landscape .ls-select svg {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.landscape .ls-body {
+  flex: 1;
+  position: relative;
+  min-height: 0;
+}
+.landscape .ls-canvas,
+.landscape .ls-empty {
+  position: absolute;
+  inset: 0;
+}
+.landscape .ls-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: 14px;
+  color: var(--muted);
+  text-align: center;
+}
+.landscape .ls-empty strong {
+  color: var(--ink);
+  font-size: 16px;
+}
+.landscape .ls-mark,
+.landscape .ls-tip {
+  pointer-events: none;
+  position: absolute;
+  z-index: 2;
+}
+.landscape .ls-mark {
+  display: block;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 2px solid white;
+  box-shadow: 0 0 0 1px #23305577;
+  transform: translate(-50%, -50%);
+}
+.landscape .ls-tip {
+  display: grid;
+  gap: 4px;
+  width: min(236px, calc(100% - 8px));
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: 0 4px 24px #111a4033;
+  border-radius: 10px;
+  font-size: 14px;
+  line-height: 1.24;
+}
+.landscape .ls-tip strong,
+.landscape .ls-tip small {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.landscape .ls-tip div {
+  display: flex;
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
+.landscape .ls-tip > span {
+  color: var(--muted);
+  font-size: 13px;
+  margin-bottom: 5px;
+}
+.landscape .ls-tip small {
+  font-size: 13px;
+  color: var(--brand);
+  margin-top: 5px;
+}
+.landscape .ls-status {
+  font-size: 13px;
+  color: var(--muted);
+  justify-content: space-between;
+  gap: 6px;
+}
+.landscape .ls-status button {
+  padding: 4px 3px;
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.landscape .ls-status button b {
+  color: var(--brand);
+  font-weight: 600;
+}
+.landscape .ls-status button:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.landscape.ls-modal,
+.landscape.ls-choices {
+  position: fixed;
+  width: min(95vw, 1680px);
+  height: min(92dvh, 1150px);
+  inset: 0;
+  margin: auto;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 20px;
+  box-shadow: 0 16px 64px #07102d33;
+}
+.landscape.ls-modal:not([open]),
+.landscape.ls-choices:not([open]) {
+  display: none;
+}
+.landscape.ls-modal::backdrop,
+.landscape.ls-choices::backdrop {
+  background: #0e1b3a73;
+}
+.landscape.ls-modal .ls-top {
+  margin-bottom: 16px;
+}
+.landscape.ls-modal .ls-status {
+  margin: 9px 0 0;
+}
+.landscape.ls-choices {
+  width: min(92vw, 460px);
+  height: auto;
+  max-height: 75dvh;
+}
+.landscape.ls-choices .ls-top {
+  justify-content: space-between;
+  margin: 0 0 12px;
+}
+.landscape .ls-list {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.landscape .ls-list button {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+  background: transparent;
+  color: var(--ink);
+  border: 0;
+  border-top: 1px solid var(--line);
+  padding: 13px 8px;
+  width: 100%;
+}
+.landscape .ls-list button:hover,
+.landscape .ls-list button:focus-visible {
+  background: var(--soft);
+}
+.landscape .ls-list span {
+  color: var(--muted);
+  font-size: 13px;
+}
+@container plot (min-width: 690px) {
+  .landscape:not(.ls-modal) .ls-status {
+    position: absolute;
+    right: 16px;
+    bottom: 9px;
+  }
+}
+@container plot (max-width: 775px) {
+  .landscape .ls-top {
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .landscape .ls-legend {
+    width: 100%;
+    order: 3;
+  }
+  .landscape .ls-select select {
+    width: 165px;
+  }
+  .landscape .ls-status {
+    flex-wrap: wrap;
+    justify-content: center;
+    text-align: center;
+  }
+}
+@container plot (max-width: 490px) {
+  .landscape .ls-top {
+    gap: 10px;
+    margin-inline: 0;
+  }
+  .landscape .ls-top h2 {
+    width: 100%;
+    font-size: 18px;
+  }
+  .landscape .ls-controls {
+    gap: 6px;
+  }
+  .landscape .ls-legend {
+    width: auto;
+    order: 0;
+    gap: 10px;
+    font-size: 13px;
+  }
+  .landscape .ls-legend span {
+    gap: 4px;
+  }
+  .landscape .ls-legend i {
+    width: 8px;
+    height: 8px;
+  }
+  .landscape .ls-controls select {
+    width: 145px;
+    padding-left: 8px;
+  }
+  .landscape .ls-status button {
+    padding-block: 0;
+  }
+  .landscape.ls-choices .ls-top {
+    flex-wrap: nowrap;
+  }
+}
+@container plot (max-width: 375px) {
+  .landscape .ls-legend {
+    width: 100%;
+    order: 3;
+  }
+  .landscape .ls-controls {
+    margin: 0;
+    width: 100%;
+  }
+  .landscape .ls-select {
+    flex: 1;
+  }
+  .landscape .ls-select select {
+    width: 100%;
+  }
+}
+@media (max-width: 600px) {
+  .landscape.panel:not(.ls-modal) {
+    height: 397px;
+    padding: 14px 11px 10px;
+  }
+  .landscape.ls-modal {
+    padding: 14px 11px;
+  }
+}

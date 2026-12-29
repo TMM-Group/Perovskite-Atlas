@@ -1,0 +1,209 @@
+import React, { useEffect, useState, useMemo, useDeferredValue } from 'react'
+import { createRoot } from 'react-dom/client'
+import { Scale, Sun, Moon, CircleHelp, SlidersHorizontal } from 'lucide-react'
+import './style.css'
+import {
+  type Query,
+  type Device,
+  filterRows,
+  loadData,
+  publications,
+  reset,
+  fmt,
+  GIT,
+  DATA,
+} from './data'
+import { Dialog, Filters, Results, Inspect, Export } from './ui'
+import { Overview, Materials, Downloads, Help } from './pages'
+import Landscape from './Landscape'
+
+const pages = {
+  explorer: 'Device Explorer',
+  overview: 'Overview',
+  materials: 'Materials',
+  download: 'Download',
+}
+type Page = keyof typeof pages
+const pageNow = (): Page =>
+  Object.hasOwn(pages, location.hash.slice(1)) ? (location.hash.slice(1) as Page) : 'explorer'
+function App() {
+  const [page, setPage] = useState(pageNow)
+  const [dark, setDark] = useState(() => localStorage.getItem('atlas-theme') === 'dark')
+  const [popup, show] = useState<'help' | 'compare' | 'filters' | Device | null>(null)
+  const [all, setAll] = useState<Device[]>([]),
+    [error, setError] = useState(false)
+  const [chosen, choose] = useState<Device[]>([]),
+    [f, setFilters] = useState<Query>(reset)
+  const applied = useDeferredValue(f)
+  const rows = useMemo(() => filterRows(all, applied), [all, applied])
+  const pubs = useMemo(() => publications(rows), [rows])
+  const toggle = (d: Device) =>
+    choose((list) =>
+      list.includes(d) ? list.filter((x) => x !== d) : list.length === 4 ? list : [...list, d],
+    )
+  const patch = (v: Partial<Query>) => setFilters((prev) => ({ ...prev, ...v }))
+  const explore = (v: Partial<Query>) => {
+    setFilters({ ...reset, ...v })
+    location.hash = 'explorer'
+  }
+  const filters = <Filters {...{ all, rows, f, patch }} />
+  useEffect(() => {
+    loadData()
+      .then(setAll)
+      .catch((e) => {
+        console.error(e)
+        setError(true)
+      })
+    const change = () => {
+      setPage(pageNow())
+      show(null)
+      window.scrollTo(0, 0)
+    }
+    window.addEventListener('hashchange', change)
+    return () => window.removeEventListener('hashchange', change)
+  }, [])
+  useEffect(() => {
+    document.title = 'Perovskite Atlas · ' + pages[page]
+  }, [page])
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', dark)
+    localStorage.setItem('atlas-theme', dark ? 'dark' : 'light')
+  }, [dark])
+  return (
+    <>
+      <header className="top">
+        <div className="container">
+          <a className="brand" href="#explorer">
+            <img width="37" height="37" src="./crystal.svg" alt="" />
+            Perovskite Atlas
+          </a>
+          <nav>
+            {Object.entries(pages).map(([key, name]) => (
+              <a key={key} href={'#' + key} aria-current={key === page ? 'page' : undefined}>
+                {name}
+              </a>
+            ))}
+          </nav>
+          <div className="utils">
+            <button className="icon" aria-label="Help" onClick={() => show('help')}>
+              <CircleHelp />
+            </button>
+            <button
+              className="icon"
+              aria-label={dark ? 'Light mode' : 'Dark mode'}
+              onClick={() => setDark(!dark)}
+            >
+              {dark ? <Sun /> : <Moon />}
+            </button>
+          </div>
+        </div>
+      </header>
+      <main className="container">
+        {!all.length ? (
+          <div className="empty" role="status">
+            {error ? (
+              <>
+                <h2>Could not verify the dataset</h2>
+                <button className="link" onClick={() => location.reload()}>
+                  Retry
+                </button>
+                <a href={DATA} download>
+                  Download Parquet
+                </a>
+              </>
+            ) : (
+              <>
+                <div className="spin" />
+                Opening device records…
+              </>
+            )}
+          </div>
+        ) : page === 'overview' ? (
+          <Overview {...{ all, explore }} />
+        ) : page === 'materials' ? (
+          <Materials {...{ all, explore }} />
+        ) : page === 'download' ? (
+          <Downloads {...{ all, rows }} />
+        ) : (
+          <>
+            <div className="heading">
+              <div>
+                <h1>Device Explorer</h1>
+                <p role="status">
+                  {fmt(rows.length)} device record{rows.length === 1 ? '' : 's'} · {fmt(pubs)}{' '}
+                  publication DOI{pubs === 1 ? '' : 's'}
+                </p>
+              </div>
+              <div className="actions">
+                <button className="btn mobileFilters" onClick={() => show('filters')}>
+                  <SlidersHorizontal size={18} />
+                  Filters
+                </button>
+                <button className="btn" onClick={() => show('compare')}>
+                  <Scale size={20} />
+                  Compare ({chosen.length})
+                </button>
+                <Export rows={rows} full={rows.length === all.length} />
+              </div>
+            </div>
+            <div className="layout">
+              <aside>{filters}</aside>
+              <div className="stack">
+                <Landscape rows={rows} onPick={show} dark={dark} />
+                <Results {...{ rows, chosen, toggle, patch, f }} open={show} />
+                <p className="footnote">
+                  Reported values include different illumination conditions, scan directions and device
+                  types. Select a record to check its measurement details.
+                </p>
+              </div>
+            </div>
+          </>
+        )}
+      </main>
+      <footer className="container">
+        <span>
+          Perovskite Atlas v1.0 · <a href="https://tmm-group.github.io/">TMM Group</a>
+        </span>
+        <div>
+          <a href="#download">Data sources &amp; licenses</a>
+          <a href={GIT} target="_blank" rel="noreferrer">
+            GitHub
+          </a>
+        </div>
+      </footer>
+      {popup && (
+        <Dialog
+          title={
+            popup === 'help'
+              ? 'Help'
+              : popup === 'compare'
+                ? 'Compare devices'
+                : popup === 'filters'
+                  ? 'Filter devices'
+                  : popup.id
+          }
+          close={() => show(null)}
+          wide={popup === 'compare'}
+        >
+          {popup === 'help' ? (
+            <Help />
+          ) : popup === 'filters' ? (
+            <>
+              {filters}
+              <button className="btn primary showResults" onClick={() => show(null)}>
+                Show {fmt(rows.length)} records
+              </button>
+            </>
+          ) : (
+            <Inspect
+              rows={popup === 'compare' ? chosen : [popup]}
+              compare={popup === 'compare'}
+              {...{ toggle, chosen }}
+            />
+          )}
+        </Dialog>
+      )}
+    </>
+  )
+}
+createRoot(document.getElementById('root')!).render(<App />)
