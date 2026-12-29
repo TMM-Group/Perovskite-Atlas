@@ -1,0 +1,28 @@
+name: Archive the published 150 h MPPT source
+on:
+  push:
+    branches: [data/zenodo-8185883]
+    paths: [.github/workflows/fetch-aging.yml]
+permissions:
+  contents: write
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download the immutable Zenodo v1.0 file and verify its published checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd sources/zenodo-8185883
+          filename=20230303_mySeriesDrop.pkl
+          curl -fLsS --max-time 180 -o "$filename" "https://zenodo.org/records/8185883/files/$filename?download=1"
+          echo "0984467a38e7181c51e77a355bdc0a1f  $filename" | md5sum -c -
+          sha256sum "$filename" > SHA256SUMS
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- "$filename" SHA256SUMS
+          git diff --quiet --cached && exit 0
+          git commit -m "Archive verified Hartono et al. MPPT source (CC BY 4.0)"
+          git push origin HEAD:refs/heads/data/zenodo-8185883
