@@ -1244,3 +1244,32 @@ pre {
   left: 0;
   right: auto;
 }
+.showResults {
+  z-index: 5;
+  box-shadow: 0 9px 0 9px var(--panel);
+}
+@media (max-width: 600px) {
+  .results .search input:placeholder-shown {
+    text-overflow: ellipsis;
+  }
+  .results .toolbar .search {
+    gap: 5px;
+    padding-inline: 6px;
+  }
+  .results .search input::placeholder {
+    color: transparent;
+  }
+  .results .search:has(input:placeholder-shown)::after {
+    content: 'Formula, DOI or ID';
+    font-size: .83rem;
+    position: absolute;
+    left: 31px;
+    right: 2px;
+    pointer-events: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .results .search {position:relative}
+  .results .tableScroll {scrollbar-width: auto}
+}
