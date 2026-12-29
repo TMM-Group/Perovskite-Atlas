@@ -13,7 +13,7 @@ import {
   sortRows,
 } from '../src/data.ts'
 
-const asset = (path) => readFile(new URL('../public/' + path, import.meta.url))
+const asset = (path) => readFile(new URL('../public/' + path.split('?')[0], import.meta.url))
 const bytes = await asset(DATA)
 const manifest = JSON.parse(await asset('data/manifest.json'))
 let rows
@@ -23,7 +23,7 @@ const find = (changes) => filterRows(rows, { ...reset, ...changes })
 async function readSnapshot(t, file = bytes, meta = manifest) {
   const fetch = t.mock.method(globalThis, 'fetch', async (path) => {
     if (path === DATA) return new Response(file)
-    assert.equal(path, './data/manifest.json')
+    assert.equal(path, './data/manifest.json?v=1.1')
     return Response.json(meta)
   })
   try {
@@ -88,7 +88,7 @@ test('Unicode formula, stack and author terms combine with exact material, sourc
     q: ' CsSnI₃  TIO₂ sabba ',
     material: { key: 'htl', value: 'Spiro-MeOTAD' },
     arches: ['n-i-p'],
-    sources: ['Manual'],
+    sources: ['PDP'],
     year: [2015, 2015],
     lead_free: true,
   })
@@ -97,7 +97,7 @@ test('Unicode formula, stack and author terms combine with exact material, sourc
     hits.every(
       (d) =>
         d.htl === 'Spiro-MeOTAD' &&
-        d.source === 'Manual' &&
+        d.source === 'PDP' &&
         d.architecture === 'n-i-p' &&
         d.lead_free &&
         d.year === 2015 &&
@@ -116,7 +116,10 @@ test('reset retains missing metrics, inclusive ranges retain zeros but exclude n
   const sun = find({ oneSun: true, t80: true })
   assert.ok(sun.length > 0)
   assert.ok(sun.every((d) => d.intensity === 100 && d.spectra === 'AM 1.5' && d.t80 != null))
-  assert.equal(find({ t80: true }).length, rows.filter((d) => d.t80 != null).length)
+  assert.equal(
+    find({ t80: true }).length,
+    rows.filter((d) => d.stability === true && d.t80 != null).length,
+  )
 })
 
 test('numeric ordering keeps nulls last without changing the input', () => {
@@ -143,4 +146,76 @@ test('JSON round-trips nulls and zero, CSV labels units, quotes text and protect
   assert.deepEqual(JSON.parse(serialize(selection, 'json')), selection)
   const csv = serialize([{ pce: 0, voc: null, ff: 57, journal: 'A, "B"', sample: ' =2+3' }], 'csv')
   assert.equal(csv, '\ufeffpce_pct,voc_V,ff_pct,journal,sample\r\n0,,57,"A, ""B""","\' =2+3"')
+})
+
+test('PDP and PERLA source filters retain original matches and separate unknown architectures', () => {
+  assert.equal(find({ sources: ['PDP'] }).length, 43119)
+  assert.equal(find({ sources: ['PERLA'] }).length, 196)
+  assert.equal(find({ arches: ['Other'] }).length, 51)
+  assert.equal(find({ arches: ['Unspecified'] }).length, 406)
+  assert.ok(find({ arches: ['Unspecified'] }).every((d) => d.design == null))
+  assert.ok(find({ arches: ['Other'] }).every((d) => d.design != null))
+  assert.equal(find({ q: 'Back contacted', arches: ['Other'] }).length, 33)
+  assert.equal(rows.filter((d) => d.linked && d.source === 'PDP').length, 60)
+})
+test('composition notes preserve missing ratios, source labels and nominal compositions', () => {
+  assert.equal(rows.filter((d) => !d.composition).length, 47)
+  assert.equal(
+    rows.filter((d) => d.composition_note?.startsWith('Nominal ABX3 from solution')).length,
+    31,
+  )
+  assert.ok(!rows.some((d) => d.composition?.includes('nan')))
+  const byId = (id) => rows.find((d) => d.id === id)
+  const example = byId('PDP-43258')
+  assert.equal(example.composition, 'CsFAPbBrI')
+  assert.equal(example.pce, 20.01)
+  assert.match(example.composition_note, /omits stoichiometric ratios/)
+  assert.equal(example.architecture, 'Unspecified')
+  assert.match(byId('PDP-43485').composition_note, /total 1/)
+  assert.equal(byId('PDP-42824').composition, 'MA0.5FA0.5Pb(Br0.5I0.5)3')
+  assert.equal(byId('PDP-43364').composition, 'Cs0.2FA0.8PbBr0.9I2.1')
+  for (const i of [4, 5, 6]) assert.equal(byId('PERLA-26-00' + i).composition, null)
+  assert.match(byId('PERLA-26-007').composition_note, /Descriptive/)
+})
+test('measured lifetimes, exposure, QC flags and source conflicts are distinct', () => {
+  const measured = rows.filter((d) => d.stability)
+  const t80 = find({ t80: true })
+  assert.equal(measured.length, 7425)
+  assert.equal(measured.filter((d) => d.duration != null).length, 7390)
+  assert.equal(measured.filter((d) => d.t95 != null).length, 223)
+  assert.equal(t80.length, 1834)
+  assert.equal(publications(t80), 963)
+  assert.equal(t80.filter((d) => d.t80_note).length, 17)
+  assert.equal(t80.filter((d) => d.light === 'Dark').length, 1277)
+  assert.equal(t80.filter((d) => d.bias === 'MPPT' && !d.t80_note).length, 134)
+  assert.equal(median(t80.map((d) => d.t80)), 149.5)
+  const conflict = find({ q: 'PDP-42461' })[0]
+  assert.equal(conflict.stability, false)
+  assert.equal(conflict.t80, 600)
+  assert.match(conflict.t80_note, /unmeasured/)
+  assert.ok(!t80.includes(conflict))
+  const csv = serialize([t80[0]], 'csv').split('\r\n')[0]
+  assert.match(csv, /t80_h,duration_h,t95_h,ts80_h,te80_h/)
+  assert.match(csv, /temperature_C,atmosphere,humidity_pct/)
+})
+test('Materials medians use the available observations of each metric', () => {
+  const ma = rows.filter((d) => d.composition === 'MAPbI3')
+  const values = ma.map((d) => d.pce).filter((v) => v != null)
+  assert.equal(ma.length, 26744)
+  assert.equal(values.length, 26265)
+  assert.equal(median(values), 12.3)
+})
+test('separate PERLA checkpoint CSV has verified checksum and no device-level T80 assignment', async () => {
+  const info = manifest.perla_stability
+  const csv = await asset('data/' + info.file)
+  assert.equal(Buffer.from(await crypto.subtle.digest('SHA-256', csv)).toString('hex'), info.sha256)
+  const [head, ...data] = csv.toString('utf8').trim().split(/\r?\n/)
+  assert.equal(data.length, 208)
+  const fields = head.split(',')
+  const values = data.map((row) => row.split(','))
+  const t80 = values.filter((v) => v[fields.indexOf('t80_h')])
+  assert.equal(t80.length, 9)
+  assert.ok(t80.every((v) => v[fields.indexOf('link_status')] === 'explicit_family_link'))
+  assert.equal(values.filter((v) => v[fields.indexOf('organic_cell_control')] === 'yes').length, 2)
+  assert.equal(new Set(values.map((v) => v.slice(0, 2).join(' '))).size, 107)
 })

@@ -1,0 +1,248 @@
+/* The five primary views fit in a single row on desktop and under the logo on mobile. */
+.top > .container {
+  gap: clamp(32px, 6.5vw, 112px);
+}
+nav {
+  gap: clamp(18px, 2.2vw, 35px);
+}
+@media (max-width: 1100px) {
+  .top > .container {
+    gap: 2.6vw;
+  }
+  nav {
+    gap: 16px;
+  }
+  nav a {
+    font-size: 0.9rem;
+  }
+}
+@media (max-width: 900px) {
+  .top > .container {
+    gap: 12px;
+  }
+  nav a {
+    font-size: 0.845rem;
+  }
+  nav {
+    gap: 12px;
+  }
+  .navLong {
+    display: none;
+  }
+}
+@media (max-width: 780px) {
+  .top > .container {
+    gap: 0;
+  }
+  nav {
+    gap: 8px;
+    overflow-x: auto;
+    min-width: 0;
+  }
+  nav a {
+    font-size: clamp(0.7rem, 3.1vw, 0.915rem);
+  }
+}
+@media (max-width: 365px) {
+  nav {
+    gap: 5px;
+  }
+  nav a {
+    font-size: 0.67rem;
+  }
+}
+.filterHelp {
+  font-size: 0.79rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+a.filterHelp {
+  color: var(--brand);
+}
+.filterHelp summary {
+  cursor: pointer;
+  color: var(--brand);
+  user-select: none;
+}
+.filterHelp[open] summary {
+  margin-bottom: 0.5rem;
+}
+.filterHelp p {
+  margin-top: 0.5rem;
+}
+.designRow {
+  display: flex;
+  justify-content: space-between;
+  padding-block: 2px;
+}
+.archLine {
+  grid-template-columns: 92px 1fr 61px;
+  gap: 0.8rem;
+}
+.results td.formulaCell {
+  min-width: 164px;
+  max-width: clamp(195px, 17vw, 295px);
+  white-space: normal;
+}
+.results td .formula {
+  white-space: normal;
+  max-width: 100%;
+  overflow: visible;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+  padding-block: 0.5rem;
+}
+.formula sub,
+.directory sub,
+.inspect sub {
+  white-space: nowrap;
+}
+.formulaNote {
+  display: block;
+  color: var(--muted);
+  font-size: 0.755rem;
+  font-weight: 450;
+  line-height: 1.4;
+  margin-top: 3px;
+}
+.flag {
+  color: #924700;
+  font-size: 0.84rem;
+  font-weight: 620;
+}
+.dark .flag {
+  color: #ffce91;
+}
+.lifeFilter {
+  padding: 1.25rem 1.4rem;
+}
+.lifeTabs,
+.conditions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+.lifeTabs button {
+  padding: 1rem 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  border-radius: 0.65rem;
+  border: 1px solid var(--line);
+  transition: background 0.15s;
+}
+.lifeTabs button:hover {
+  border-color: var(--brand);
+}
+.lifeTabs button[aria-pressed='true'] {
+  background: var(--tint);
+  border-color: var(--brand);
+  color: var(--brand);
+}
+.lifeTabs button span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  font-size: 0.935rem;
+  font-weight: 550;
+}
+.lifeTabs button strong {
+  font-size: 1.85rem;
+  letter-spacing: -0.045em;
+}
+.lifeFilter p {
+  margin: 1.1rem 0;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 1rem;
+  font-size: 0.93rem;
+  line-height: 1.55;
+}
+.lifeFilter p strong {
+  color: var(--ink);
+  font-weight: 620;
+}
+.conditions label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  font-size: 0.89rem;
+  font-weight: 620;
+  min-width: 0;
+}
+.conditions select {
+  background: var(--panel);
+  color: var(--ink);
+  border-radius: 0.45rem;
+  padding: 0 0.6rem;
+  min-height: 40px;
+  border: 1px solid var(--field);
+  appearance: auto;
+  font-weight: 450;
+  cursor: pointer;
+}
+.quality {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 1.1rem;
+  font-size: 0.9rem;
+}
+.quality .check {
+  font-size: 0.87rem;
+}
+.perlaLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.94rem;
+}
+@container plot (max-width:490px) {
+  .landscape .ls-legend {
+    order: 3;
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 6px 11px;
+  }
+}
+@media (max-width: 780px) {
+  .lifeFilter {
+    padding: 0.85rem;
+  }
+  .lifeTabs,
+  .conditions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
+  }
+  .lifeTabs button {
+    padding: 0.7rem 0.75rem;
+    gap: 0.25rem;
+  }
+  .lifeTabs button span {
+    font-size: 0.81rem;
+  }
+  .lifeTabs button strong {
+    font-size: 1.44rem;
+  }
+  .lifeFilter p {
+    font-size: 0.84rem;
+    margin: 0.8rem 0;
+    padding-bottom: 0.75rem;
+  }
+  .conditions label,
+  .quality .check {
+    font-size: 0.8rem;
+  }
+  .conditions select {
+    padding: 0 0.3rem;
+  }
+  .quality {
+    margin: 0.8rem 0 0;
+    gap: 0.6rem;
+  }
+  .results td.formulaCell {
+    min-width: 142px;
+    max-width: 175px;
+  }
+}

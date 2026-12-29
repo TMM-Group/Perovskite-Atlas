@@ -3,6 +3,9 @@
 from pathlib import Path
 import sys, csv, math, re, json, hashlib
 from collections import Counter, defaultdict
+from compositions import composition_fields
+from stability import stability_fields
+from perla_tests import export_tests
 import pyarrow as pa
 import pyarrow.parquet as pq
 
@@ -54,12 +57,12 @@ def standard(r, entry=None):
     spec = clean(j("light_spectra"))
     return dict(
         id="PDP-" + str(g("Ref_ID")),
-        source="Manual",
+        source="PDP",
         dataset="NOMAD" if entry else "PDP v1.0.1",
         source_id=entry or str(g("Ref_ID")),
         sample=clean(g("Ref_internal_sample_id")),
-        composition=clean(p("composition_long_form")),
-        short=clean(p("composition_short_form")),
+        **composition_fields(r),
+        short=clean((p("composition_short_form") or "").replace("nan", "")),
         architecture=arc(g("Cell_architecture")),
         design=clean(g("Cell_architecture")),
         pce=num(j("default_PCE"), 0, 100),
@@ -85,7 +88,7 @@ def standard(r, entry=None):
         intensity=num(j("light_intensity")),
         certified=boolval(j("certified_values")),
         scan=clean(j("default_PCE_scan_direction")),
-        t80=num(g("Stability_PCE_T80")),
+        **stability_fields(r),
         linked=None,
         license="CC BY 4.0",
     )
@@ -106,6 +109,7 @@ def extra(e):
         "jv": "JV",
         "etl": "ETL",
         "htl": "HTL",
+        "stability": "Stability",
     }
     return standard(
         {
@@ -245,11 +249,33 @@ def benchmark(folder, meta, counts):
             r = standard({})
             r.update(
                 id=f"PERLA-{i:02}-{j:03}",
-                source="AI-assisted",
+                source="PERLA",
                 dataset="PERLA Extract v2",
                 source_id=dev["device_id"],
                 sample=o.get("observation_id"),
                 composition=comp,
+                composition_raw=" | ".join(
+                    dict.fromkeys(
+                        a["formula"]["raw_value"]
+                        for a in f["absorbers"]
+                        if (a.get("formula") or {}).get("raw_value")
+                    )
+                )
+                or material("absorber"),
+                composition_note=(
+                    "No absorber specified for this device in the PERLA reference set."
+                    if not comp
+                    else (
+                        "Descriptive label only. The reference set does not specify exact ratios."
+                        if comp
+                        in ("Caesium formamidinium perovskite", "1D/3D perovskite")
+                        else (
+                            "Reported halide coefficients total 1. No factor of 3 was added."
+                            if comp == "Cs0.25FA0.75PbI0.8Br0.2"
+                            else None
+                        )
+                    )
+                ),
                 architecture=arc(f["polarity"]),
                 design="Tandem" if "tandem" in design else clean(f["polarity"]),
                 module=True if "module" in design else None,
@@ -281,7 +307,7 @@ def build(cache):
     assert len(rows) == 42443
     counts = Counter()
     for name in ("extras", "missing"):
-        j = json.loads((cache / "work" / name).read_text())
+        j = json.loads((cache / "work" / "v1.1" / name).read_text())
         assert len(j["data"]) == j["pagination"]["total"]
         rows.extend(extra(e) for e in j["data"])
     bydoi = defaultdict(list)
@@ -310,6 +336,10 @@ def build(cache):
         else:
             rows.append(r)
     assert len({r["id"] for r in rows}) == len(rows)
+    # Split the display categories after matching to preserve the v1.0 link rule.
+    for r in rows:
+        if r["architecture"] == "Other" and r["design"] is None:
+            r["architecture"] = "Unspecified"
     table = pa.Table.from_pylist(rows)
     table = table.set_column(
         table.schema.get_field_index("year"),
@@ -318,18 +348,39 @@ def build(cache):
     )
     table = table.replace_schema_metadata(
         {
-            "title": "Perovskite Atlas 1.0",
+            "title": "Perovskite Atlas 1.1",
             "sources": "Jacobsson et al. 10.1038/s41560-021-00941-3 / 10.5281/zenodo.5837035, NOMAD CC BY 4.0. Shabih et al. 10.48550/arXiv.2601.17807, perla-extract "
             + BENCH,
-            "units": "pce and ff %, voc V, jsc mA/cm2, gap eV, area cm2, intensity mW/cm2, t80 h",
+            "units": "pce and ff %, voc V, jsc mA/cm2, gap eV, area cm2, intensity mW/cm2, t80 duration t95 ts80 te80 h, temperature deg C, humidity %",
             "changes": "Selected fields, units, identifiers, scan selection and duplicate linking by TMM Group. See https://github.com/TMM-Group/Perovskite-Atlas",
         }
     )
     out = OUT / "atlas-v1.parquet"
     pq.write_table(table, out, compression="snappy", write_statistics=True)
+    checkpoints = OUT / "perla-stability.csv"
+    n = export_tests(cache / "perlaBench", checkpoints)
+    assert n == 208
     manifest = {
-        "version": "1.0.0",
-        "accessed": "2026-12-29",
+        "perla_stability": {
+            "file": checkpoints.name,
+            "checkpoints": n,
+            "sha256": hashlib.sha256(checkpoints.read_bytes()).hexdigest(),
+        },
+        "version": "1.1.0",
+        "accessed": "2026-12-30",
+        "coverage": {
+            "stability_measured": sum(r["stability"] is True for r in rows),
+            "measured_with_t80": sum(
+                r["stability"] is True and r["t80"] is not None for r in rows
+            ),
+            "measured_with_t95": sum(
+                r["stability"] is True and r["t95"] is not None for r in rows
+            ),
+            "measured_with_duration": sum(
+                r["stability"] is True and r["duration"] is not None for r in rows
+            ),
+            "missing_composition": sum(not r["composition"] for r in rows),
+        },
         "records": len(rows),
         "publications": len(set(r["doi"] for r in rows if r["doi"])),
         "datasets": dict(Counter(r["dataset"] for r in rows)),

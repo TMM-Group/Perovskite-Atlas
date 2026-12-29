@@ -1,6 +1,18 @@
 {
-  "version": "1.0.0",
-  "accessed": "2026-12-29",
+  "perla_stability": {
+    "file": "perla-stability.csv",
+    "checkpoints": 208,
+    "sha256": "aef54c76da70380c7833061ba9ad8705f988a4d68fd79f30c35e342bc31f2ce0"
+  },
+  "version": "1.1.0",
+  "accessed": "2026-12-30",
+  "coverage": {
+    "stability_measured": 7425,
+    "measured_with_t80": 1834,
+    "measured_with_t95": 223,
+    "measured_with_duration": 7390,
+    "missing_composition": 47
+  },
   "records": 43315,
   "publications": 7450,
   "datasets": {
@@ -22,6 +34,8 @@
     "source_id",
     "sample",
     "composition",
+    "composition_raw",
+    "composition_note",
     "short",
     "architecture",
     "design",
@@ -48,10 +62,22 @@
     "intensity",
     "certified",
     "scan",
+    "stability",
     "t80",
+    "duration",
+    "t95",
+    "ts80",
+    "te80",
+    "protocol",
+    "light",
+    "bias",
+    "temperature",
+    "atmosphere",
+    "humidity",
+    "t80_note",
     "linked",
     "license"
   ],
-  "bytes": 1656078,
-  "sha256": "1dc8a9317ad516d6bb6bb800b1b542ccbeea55527d89f46c3b53d661c8f1337d"
+  "bytes": 1783206,
+  "sha256": "e89bdbe09f0974ce154e4e04fa1d069bc88c3b51a9b99bde6fd98f2df771e475"
 }

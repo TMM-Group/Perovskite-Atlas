@@ -16,11 +16,14 @@ import {
 import { Dialog, Filters, Results, Inspect, Export } from './ui'
 import { Overview, Materials, Downloads, Help } from './pages'
 import Landscape from './Landscape'
+import { Stability } from './Stability'
+import './revision.css'
 
 const pages = {
   explorer: 'Device Explorer',
   overview: 'Overview',
   materials: 'Materials',
+  stability: 'Stability',
   download: 'Download',
 }
 type Page = keyof typeof pages
@@ -80,7 +83,13 @@ function App() {
           <nav>
             {Object.entries(pages).map(([key, name]) => (
               <a key={key} href={'#' + key} aria-current={key === page ? 'page' : undefined}>
-                {name}
+                {key === 'explorer' ? (
+                  <>
+                    <span className="navLong">Device </span>Explorer
+                  </>
+                ) : (
+                  name
+                )}
               </a>
             ))}
           </nav>
@@ -122,6 +131,8 @@ function App() {
           <Overview {...{ all, explore }} />
         ) : page === 'materials' ? (
           <Materials {...{ all, explore }} />
+        ) : page === 'stability' ? (
+          <Stability {...{ all, chosen, toggle }} open={show} compare={() => show('compare')} />
         ) : page === 'download' ? (
           <Downloads {...{ all, rows }} />
         ) : (
@@ -162,7 +173,7 @@ function App() {
       </main>
       <footer className="container">
         <span>
-          Perovskite Atlas v1.0 · <a href="https://tmm-group.github.io/">TMM Group</a>
+          Perovskite Atlas v1.1 · <a href="https://tmm-group.github.io/">TMM Group</a>
         </span>
         <div>
           <a href="#download">Data sources &amp; licenses</a>

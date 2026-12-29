@@ -1,0 +1,60 @@
+/* Make room for the widest value independently of each column's bar width. */
+.annual .annualGraph {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(7ch, 1fr);
+  min-width: 0;
+  column-gap: 0.32rem;
+  height: 17.25rem;
+  padding: 2.5rem 0.25rem 2.15rem;
+  font-size: 0.82rem;
+  overflow-wrap: normal;
+}
+.annual .annualGraph b,
+.annual .annualGraph span {
+  white-space: nowrap;
+  width: max-content;
+  line-height: 1.25;
+}
+.annual .annualGraph b {
+  top: auto;
+  bottom: calc(100% + 0.4rem);
+}
+.annual .annualGraph span {
+  bottom: auto;
+  top: calc(100% + 0.45rem);
+}
+.directory .medianNote,
+.annual .medianNote {
+  font-size: 0.875rem;
+  color: var(--muted);
+  line-height: 1.5;
+  margin: 0;
+}
+.directory .medianNote {
+  padding: 0 1rem 0.85rem;
+}
+.annual .medianNote {
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--line);
+}
+.medianNote strong {
+  color: var(--ink);
+}
+.directory .medianCell {
+  padding-block: 0.45rem;
+}
+.medianCell small,
+.metrics .overallCount {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 450;
+  color: var(--muted);
+  margin-top: 0.15rem;
+  letter-spacing: normal;
+  white-space: nowrap;
+}
+.metrics .overallCount {
+  display: inline-block;
+  margin-left: 0.55rem;
+}

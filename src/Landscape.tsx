@@ -5,7 +5,7 @@ import { ScatterChart } from 'echarts/charts'
 import { GridComponent } from 'echarts/components'
 import { CanvasRenderer } from 'echarts/renderers'
 import { ChartScatter, ChevronDown, Download, Maximize, X } from 'lucide-react'
-import type { Device } from './data'
+import { architectures, type Device } from './data'
 import './landscape.css'
 
 use([CanvasRenderer, GridComponent, ScatterChart])
@@ -19,26 +19,29 @@ const axes = {
     unit: 'mA cm⁻²',
     range: [0, 32],
   },
+  t80: { name: 'T₈₀', label: 'Reported T₈₀ (h)', unit: 'h', range: [0, Infinity] },
+  t95: { name: 'T₉₅', label: 'Reported T₉₅ (h)', unit: 'h', range: [0, Infinity] },
   year: { name: 'year', label: 'Publication year', unit: '', range: [-Infinity, Infinity] },
 }
 type Axis = keyof typeof axes
 type Props = { rows: Device[]; onPick: (d: Device) => void; dark: boolean }
 type Point = { row: Device; x: number; y: number; category: number }
 type Hit = { x: number; y: number; points: Point[] }
-const labels = ['n-i-p', 'p-i-n', 'Other']
+const labels = architectures
 const format = (n: number) => n.toLocaleString('en-US')
 const palette = (dark: boolean) =>
-  dark ? ['#9398ff', '#39decb', '#a2afc5'] : ['#473df6', '#00bdae', '#8894a8']
+  dark ? ['#9398ff', '#39decb', '#f8b976', '#a2afc5'] : ['#473df6', '#00bdae', '#d47828', '#8894a8']
 
 function prepare(rows: Device[], axis: Axis) {
   const [min, max] = axes[axis].range
   const data: Point[] = []
   const focus: Point[] = []
   for (const row of rows) {
+    if ((axis === 't80' || axis === 't95') && row.stability !== true) continue
     const x = row[axis],
       y = row.pce
     if (x == null || y == null || !Number.isFinite(x) || !Number.isFinite(y)) continue
-    const category = row.architecture === 'n-i-p' ? 0 : row.architecture === 'p-i-n' ? 1 : 2
+    const category = labels.indexOf(row.architecture)
     const point = { row, x, y, category }
     data.push(point)
     if (x >= min && x <= max && y >= 0 && y <= 30) focus.push(point)
@@ -101,14 +104,15 @@ function savePlot(chart: ECharts, dark: boolean, axis: Axis, count: number, hidd
   ctx.fillStyle = dark ? '#ebefff' : '#19203a'
   ctx.font = 'bold 16px sans-serif'
   ctx.fillText('Perovskite Atlas · ' + format(count) + ' devices', pad, 25)
-  ctx.font = '14px sans-serif'
+  ctx.font = chart.getWidth() < 360 ? '12px sans-serif' : '14px sans-serif'
+  const dx = Math.min(85, (chart.getWidth() - 94) / 3)
   labels.forEach((label, i) => {
     ctx.beginPath()
-    ctx.arc(pad + 6 + i * 85, 48, 5, 0, Math.PI * 2)
+    ctx.arc(pad + 6 + i * dx, 48, 5, 0, Math.PI * 2)
     ctx.fillStyle = palette(dark)[i]
     ctx.fill()
     ctx.fillStyle = dark ? '#ebefff' : '#19203a'
-    ctx.fillText(label, pad + 18 + i * 85, 53)
+    ctx.fillText(label, pad + 18 + i * dx, 53)
   })
   ctx.drawImage(image, pad, 65, image.width / scale, image.height / scale)
   if (hidden)
@@ -163,13 +167,13 @@ export default function Landscape({ rows, onPick, dark }: Props) {
     const hues = palette(dark)
     // Interleave batches to avoid occluding one architecture with another.
     const layers = points.length > 6000 ? 6 : 1
-    const buckets = Array.from({ length: layers * 2 + 1 }, () => [] as number[][])
+    const buckets = Array.from({ length: layers * 2 + 2 }, () => [] as number[][])
     let ymin = 0,
       xmin = Infinity,
       xmax = -Infinity
     for (let i = 0; i < points.length; i++) {
       const { x, y, category } = points[i]
-      buckets[category === 2 ? layers * 2 : (i % layers) * 2 + category].push([x, y])
+      buckets[category >= 2 ? layers * 2 + category - 2 : (i % layers) * 2 + category].push([x, y])
       ymin = Math.min(y, ymin)
       xmin = Math.min(x, xmin)
       xmax = Math.max(x, xmax)
@@ -236,7 +240,7 @@ export default function Landscape({ rows, onPick, dark }: Props) {
                   ? 4.5
                   : 7,
             itemStyle: {
-              color: hues[index === layers * 2 ? 2 : index % 2],
+              color: hues[index >= layers * 2 ? index - layers * 2 + 2 : index % 2],
               opacity: points.length > 6000 ? 0.54 : 0.77,
             },
           })),
@@ -407,6 +411,7 @@ export default function Landscape({ rows, onPick, dark }: Props) {
                 <span>{current.name}</span>
                 <b>
                   {hit.x} {current.unit}
+                  {axis === 't80' && hit.row.t80_note ? ' · Check' : ''}
                 </b>
               </div>
               <small>

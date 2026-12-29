@@ -45,7 +45,16 @@ FIELDS = {
     "cell": "stack_sequence architecture area_measured flexible semitransparent",
     "perovskite": (
         "composition_short_form composition_long_form band_gap "
-        "band_gap_estimation_basis composition_leadfree"
+        "band_gap_estimation_basis composition_leadfree "
+        "composition_a_ions composition_a_ions_coefficients "
+        "composition_b_ions composition_b_ions_coefficients "
+        "composition_c_ions composition_c_ions_coefficients "
+        "composition_perovskite_ABC3_structure composition_assumption"
+    ),
+    "stability": (
+        "measured protocol time_total_exposure PCE_T95 PCE_T80 PCE_Ts80 PCE_Te80 "
+        "light_source_type potential_bias_load_condition temperature_range "
+        "atmosphere relative_humidity_average_value"
     ),
     "etl": "stack_sequence",
     "htl": "stack_sequence",
@@ -272,7 +281,7 @@ def main():
         download(PDP_URL, cache / "historical/raw.csv", PDP_SHA)
         print("Perovskite Database Project v1.0.1: verified CSV")
         for name in SUPPLEMENTS:
-            path = cache / "work" / name
+            path = cache / "work" / "v1.1" / name
             fetch = not path.exists()
             supplement(path)
             if fetch:

@@ -256,7 +256,7 @@
     bottom: 9px;
   }
 }
-@container plot (max-width: 775px) {
+@container plot (max-width: 900px) {
   .landscape .ls-top {
     gap: 10px;
     flex-wrap: wrap;

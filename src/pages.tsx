@@ -20,15 +20,43 @@ import {
   publications,
   norm,
   DATA,
+  architectures,
   GIT,
   PERLA,
   save,
 } from './data'
-import { Pager, Formula, SearchBox, Export } from './ui'
+import { PerlaTests } from './Stability'
+import { Pager, Formula, SearchBox, Export, compositionHint } from './ui'
+import './stats.css'
 
 type Props = { all: Device[]; explore: (q: Partial<Query>) => void }
 function stats(rows: Device[], key: 'pce' | 'gap' | 'voc') {
-  return median(rows.flatMap((d) => (d[key] == null ? [] : [d[key]])))
+  const values = rows.flatMap((d) => (d[key] == null ? [] : [d[key]]))
+  return { middle: median(values), count: values.length }
+}
+function MedianNote() {
+  return (
+    <p className="medianNote">
+      The <strong>median</strong> is the middle value after sorting. For an even count, it is the average
+      of the two middle values. Each metric excludes missing values. <i>n</i> is the number of values
+      used.
+    </p>
+  )
+}
+function MedianValue({ rows, metric }: { rows: Device[]; metric: 'pce' | 'gap' | 'voc' }) {
+  const { middle, count } = stats(rows, metric)
+  const unit = { pce: '%', voc: ' V', gap: ' eV' }[metric]
+  return (
+    <td className="medianCell">
+      {middle === null ? '—' : middle.toFixed(metric === 'voc' ? 3 : 2) + unit}
+      <small>
+        <span aria-hidden="true">
+          <i>n</i> = {fmt(count)}
+        </span>
+        <span className="visuallyHidden">{fmt(count)} values used</span>
+      </small>
+    </td>
+  )
 }
 const groups = {
   composition: 'Absorber',
@@ -87,6 +115,7 @@ export function Materials({ all, explore }: Props) {
           />
           <span className="muted">{fmt(filtered.length)} entries</span>
         </div>
+        <MedianNote />
         <div className="tableScroll">
           <table>
             <thead>
@@ -94,26 +123,29 @@ export function Materials({ all, explore }: Props) {
                 <th>{groups[key]}</th>
                 <th>Records</th>
                 <th>Median PCE</th>
-                <th>Median Voc</th>
-                <th>Median gap</th>
+                <th>
+                  Median V<sub>oc</sub>
+                </th>
+                <th>Median bandgap</th>
                 <th>DOIs</th>
               </tr>
             </thead>
             <tbody>
               {filtered.slice((page - 1) * size, page * size).map(([v, rows]) => {
-                const val = (k: 'pce' | 'voc' | 'gap', unit: string) => {
-                  const x = stats(rows, k)
-                  return x == null ? '—' : x.toFixed(k === 'voc' ? 3 : 2) + unit
-                }
                 return (
                   <tr key={v} onClick={() => explore({ material: { key, value: v } })}>
                     <td>
                       <button className="link">{key === 'composition' ? <Formula v={v} /> : v}</button>
+                      {key === 'composition' &&
+                        rows.every((d) => compositionHint(d) === compositionHint(rows[0])) &&
+                        compositionHint(rows[0]) && (
+                          <small className="formulaNote">{compositionHint(rows[0])}</small>
+                        )}
                     </td>
                     <td>{fmt(rows.length)}</td>
-                    <td>{val('pce', '%')}</td>
-                    <td>{val('voc', ' V')}</td>
-                    <td>{val('gap', ' eV')}</td>
+                    <MedianValue rows={rows} metric="pce" />
+                    <MedianValue rows={rows} metric="voc" />
+                    <MedianValue rows={rows} metric="gap" />
                     <td>{fmt(publications(rows))}</td>
                   </tr>
                 )
@@ -134,7 +166,7 @@ export function Materials({ all, explore }: Props) {
       </section>
       <p className="footnote">
         Each row groups an exact material label. Spelling, stoichiometry and stack order can differ
-        between sources. Each median uses available values across all test conditions.
+        between sources. The table includes all test conditions.
       </p>
     </>
   )
@@ -146,11 +178,13 @@ export function Overview({ all, explore }: Props) {
       Array.from({ length: 17 }, (_, i) => {
         const year = 2009 + i,
           rows = all.filter((d) => d.year === year)
-        return { year, records: rows.length, pce: stats(rows, 'pce') }
+        const { middle, count } = stats(rows, 'pce')
+        return { year, records: rows.length, pce: middle, count }
       }),
     [all],
   )
-  const high = Math.max(...annual.map((x) => x[metric] || 0))
+  const high = Math.max(...annual.map((x) => x[metric] || 0)) || 1
+  const overall = useMemo(() => stats(all, 'pce'), [all])
   const indicators = [
     { icon: Database, name: 'Device records', value: fmt(all.length) },
     { icon: BookOpen, name: 'Distinct DOIs', value: fmt(publications(all)) },
@@ -159,14 +193,18 @@ export function Overview({ all, explore }: Props) {
       name: 'Absorber labels',
       value: fmt(new Set(all.map((d) => d.composition).filter(Boolean)).size),
     },
-    { icon: Sun, name: 'Median PCE', value: stats(all, 'pce')?.toFixed(2) + '%' },
+    {
+      icon: Sun,
+      name: 'Median PCE',
+      value: overall.middle == null ? '—' : overall.middle.toFixed(2) + '%',
+    },
   ]
   return (
     <>
       <div className="heading">
         <div>
           <h1>Overview</h1>
-          <p>Perovskite photovoltaics · Snapshot 1.0 · 29 December 2026</p>
+          <p>Perovskite photovoltaics · Snapshot 1.1 · 30 December 2026</p>
         </div>
         <button className="btn primary" onClick={() => explore({})}>
           Explore devices
@@ -179,13 +217,20 @@ export function Overview({ all, explore }: Props) {
               <Icon size={19} />
               {name}
             </span>
-            <b>{value}</b>
+            <b>
+              {value}
+              {name === 'Median PCE' && (
+                <small className="overallCount">
+                  <i>n</i> = {fmt(overall.count)}
+                </small>
+              )}
+            </b>
           </div>
         ))}
       </div>
       <section className="panel article annual">
         <div className="row">
-          <h2>Records by publication year</h2>
+          <h2>{metric === 'pce' ? 'Median PCE' : 'Records'} by publication year</h2>
           <div className="switcher">
             <button onClick={() => choose('records')} className={metric === 'records' ? 'current' : ''}>
               Records
@@ -197,17 +242,23 @@ export function Overview({ all, explore }: Props) {
         </div>
         <div className="tableScroll">
           <div className="annualGraph">
-            {annual.map(({ year, pce, records }) => {
+            {annual.map(({ year, pce, records, count }) => {
               const x = metric === 'pce' ? pce : records
+              const label = metric === 'pce' ? (pce != null ? pce.toFixed(1) + '%' : '—') : fmt(records)
+              const description =
+                metric === 'pce'
+                  ? year + ' · Median PCE ' + label + ' · n = ' + fmt(count)
+                  : year + ' · ' + label + ' records'
               return (
                 <button
                   disabled={!records}
                   key={year}
                   onClick={() => explore({ year: [year, year] })}
-                  title={year + ' · ' + fmt(records) + ' records'}
+                  title={description}
+                  aria-label={description}
                 >
                   <div style={{ height: Math.max(x ? 1 : 0, ((x || 0) * 100) / high) + '%' }}>
-                    <b>{metric === 'pce' ? (pce != null ? pce.toFixed(1) + '%' : '—') : fmt(records)}</b>
+                    <b>{label}</b>
                   </div>
                   <span>{year}</span>
                 </button>
@@ -217,14 +268,14 @@ export function Overview({ all, explore }: Props) {
         </div>
         <p>
           Choose a bar to open that year. Coverage is concentrated in the historical archive. Annual
-          counts describe this snapshot only. Medians include all illumination conditions and omit
-          missing values.
+          counts describe this snapshot only. Medians include all illumination conditions.
         </p>
+        <MedianNote />
       </section>
       <div className="split">
         <section className="panel article">
           <h2>Device architecture</h2>
-          {['n-i-p', 'p-i-n', 'Other'].map((s, i) => {
+          {architectures.map((s, i) => {
             const n = all.filter((d) => d.architecture === s).length
             return (
               <button key={s} className="archLine" onClick={() => explore({ arches: [s] })}>
@@ -232,7 +283,7 @@ export function Overview({ all, explore }: Props) {
                 <span>
                   <i
                     style={{
-                      background: ['#453ef2', '#00baab', '#95a1b6'][i],
+                      background: ['#453ef2', '#00baab', '#d47828', '#95a1b6'][i],
                       width: (n * 100) / all.length + '%',
                     }}
                   />
@@ -241,9 +292,19 @@ export function Overview({ all, explore }: Props) {
               </button>
             )
           })}
+          <p>
+            Other includes back and front contacts, Schottky devices, tandems and remaining reported
+            designs. Unspecified means no architecture was supplied.
+          </p>
         </section>
         <section className="panel article">
-          <h2>Compare under consistent light</h2>
+          <h2>Device lifetime</h2>
+          <p>
+            {fmt(all.filter((d) => d.stability).length)} records indicate stability testing. Explore
+            reported T₈₀ and T₉₅ values by test protocol, light, load and atmosphere.
+          </p>
+          <a href="#stability">Explore stability →</a>
+          <h3>Compare under consistent light</h3>
           <p>
             Indoor, concentrated and one-sun values appear together in the full table. Select an
             illumination condition to compare similar measurements.
@@ -288,9 +349,9 @@ export function Attribution() {
       <p>
         The{' '}
         <a href={PERLA} target="_blank" rel="noreferrer">
-          model-assisted, expert-reviewed reference set
+          expert-reviewed reference set
         </a>{' '}
-        supplied 256 eligible records from a 30-paper release. We linked 60 matches to manual entries and
+        supplied 256 eligible records from a 30-paper release. We linked 60 matches to PDP entries and
         added 196 rows. This subset excludes population statistics and non-perovskite controls. It does
         not cover the full PERLA live feed.
       </p>
@@ -307,10 +368,12 @@ export function Attribution() {
       </p>
       <h3>Atlas processing</h3>
       <p>
-        TMM Group selected 35 fields, normalized units and DOIs, and retained one reported scan per PERLA
+        TMM Group selected fields, normalized units and DOIs, and retained one reported scan per PERLA
         device. Cross-source matches require a common DOI, compatible architecture and a unique match on
-        PCE, Voc, Jsc and FF. Distinct source records can still describe the same physical device.
-        Missing values remain blank in CSV and null in JSON and Parquet.
+        PCE, Voc, Jsc and FF. Distinct source records can still describe the same physical device. The
+        composition note identifies nominal formulas reconstructed from ion ratios and incomplete labels.
+        The raw label is retained when available. Missing values remain blank in CSV and null in JSON and
+        Parquet.
       </p>
     </>
   )
@@ -318,14 +381,14 @@ export function Attribution() {
 export function Downloads({ all, rows }: { all: Device[]; rows: Device[] }) {
   const [copied, set] = useState(false)
   const citation =
-    'Perovskite Atlas v1.0, TMM Group (2026). Sources: T. J. Jacobsson et al., doi:10.1038/s41560-021-00941-3, archive v1.0.1 doi:10.5281/zenodo.5837035 and NOMAD (CC BY 4.0). S. Shabih et al., doi:10.48550/arXiv.2601.17807, PERLA Extract public-v2-2026-10-23. Accessed 2026-12-29. Selected fields, normalized units and linked records. ' +
+    'Perovskite Atlas v1.1, TMM Group (2026). Sources: T. J. Jacobsson et al., doi:10.1038/s41560-021-00941-3, archive v1.0.1 doi:10.5281/zenodo.5837035 and NOMAD (CC BY 4.0). S. Shabih et al., doi:10.48550/arXiv.2601.17807, PERLA Extract public-v2-2026-10-23. Accessed 2026-12-29 to 2026-12-30. Selected fields, normalized units and linked records. ' +
     GIT
   return (
     <>
       <div className="heading">
         <div>
           <h1>Download</h1>
-          <p>Snapshot 1.0 · 29 December 2026 · 35 fields</p>
+          <p>Snapshot 1.1 · 30 December 2026 · {Object.keys(all[0]).length} fields</p>
         </div>
       </div>
       <div className="downloadGrid">
@@ -345,7 +408,7 @@ export function Downloads({ all, rows }: { all: Device[]; rows: Device[] }) {
                           [
                             'Spreadsheet · unit-labeled columns',
                             'Structured records · nulls preserved',
-                            'Compressed table · 1.66 MB',
+                            'Compressed table · Snappy',
                           ][i]
                         }
                       </small>
@@ -363,6 +426,14 @@ export function Downloads({ all, rows }: { all: Device[]; rows: Device[] }) {
                 </button>
               )
             })}
+          </section>
+          <section className="panel article">
+            <h2>Stability data</h2>
+            <p>
+              Use <a href="#stability">Stability</a> to export selected PDP tests. The separate PERLA
+              file includes 208 checkpoints, with their test and association identifiers.
+            </p>
+            <PerlaTests />
           </section>
           <section className="panel article">
             <h2>Explorer selection</h2>
@@ -418,8 +489,8 @@ export function Help() {
       </p>
       <p>
         Choose a point or a table row to inspect a record. Select up to four checkboxes to compare
-        devices across pages. Export data includes every matching row and all 35 fields, including
-        columns hidden from the table.
+        devices across pages. Export data includes every matching row and all fields, including columns
+        hidden from the table.
       </p>
       <h3>Measurement guide</h3>
       <p>
@@ -429,8 +500,16 @@ export function Help() {
         Testing protocols vary.
       </p>
       <p>
-        “AI-assisted” labels model extraction with human expert review. Linked duplicates stay in the
-        manual group. “Other” includes unreported architectures, tandems and nonstandard designs.
+        PDP is the Perovskite Database Project, including its NOMAD supplements. PERLA refers to PERLA
+        Extract v2. Linked matches remain in PDP. “Other” groups designs outside the two standard
+        polarities. “Unspecified” means no architecture was supplied.
+      </p>
+      <h3>Absorber formulas</h3>
+      <p>
+        Labels such as CsFAPbBrI identify species without giving ratios. In mixed halides, subscripts can
+        refer to individual ion amounts or fractions. Atlas keeps the reported convention. Select a row
+        to see the composition note. “Not specified” means the source has no usable absorber label for
+        this device.
       </p>
       <a href={GIT} target="_blank" rel="noreferrer">
         Source code and methods <ExternalLink size={15} />

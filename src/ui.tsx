@@ -18,7 +18,19 @@ import {
   ChevronUp,
   Database,
 } from 'lucide-react'
-import { type Device, type Query, reset, fmt, save, sortRows, PERLA, DATA } from './data'
+import {
+  type Device,
+  type Query,
+  reset,
+  fmt,
+  save,
+  sortRows,
+  PERLA,
+  DATA,
+  architectures,
+  sourceNames,
+  reportedT80,
+} from './data'
 
 export function Dialog({
   title,
@@ -168,7 +180,35 @@ export function SearchBox({
   )
 }
 export function Formula({ v }: { v: string | null }) {
-  return <>{v ? v.split(/(\d+(?:\.\d+)?)/g).map((s, i) => (i % 2 ? <sub key={i}>{s}</sub> : s)) : '—'}</>
+  if (!v) return <span className="muted">Not specified</span>
+  // Bind a coefficient to its element or closing bracket. Keep percentages and dimensional labels on the baseline.
+  return (
+    <>
+      {v.split(/(\d+(?:\.\d+)?(?:[−-]x)?|(?<=[Ilr])x)/g).map((s, i, pieces) => {
+        if (i % 2 === 0) return s
+        if (/^(?:D(?:\b|\/)|\s*(?:mol\s*)?%)/i.test(pieces[i + 1] ?? '') || (i === 1 && !pieces[0]))
+          return s
+        return <sub key={i}>{s}</sub>
+      })}
+    </>
+  )
+}
+export function compositionHint(d: Device) {
+  if (!d.composition_note || !d.composition) return null
+  const note = d.composition_note
+  return note.startsWith('Nominal')
+    ? 'Nominal composition'
+    : note.startsWith('Absorber from')
+      ? 'From ion coefficients'
+      : note.startsWith('Partial')
+        ? 'Partial composition'
+        : note.startsWith('Reported halide')
+          ? 'Halide fractions sum to 1'
+          : note.startsWith('Source shorthand')
+            ? 'Source shorthand'
+            : note.startsWith('Source ion')
+              ? 'Check source ratios'
+              : 'Ratios unspecified'
 }
 function Block({
   label,
@@ -301,7 +341,14 @@ export function Filters({
   const counts = useMemo(() => {
     const x: Record<string, number> = {}
     for (const d of all) for (const key of [d.source, d.architecture]) x[key] = (x[key] || 0) + 1
+    x.t80 = all.filter(reportedT80).length
     return x
+  }, [all])
+  const otherDesigns = useMemo(() => {
+    const totals = new Map<string, number>()
+    for (const d of all)
+      if (d.architecture === 'Other' && d.design) totals.set(d.design, (totals.get(d.design) || 0) + 1)
+    return [...totals].sort((a, b) => b[1] - a[1])
   }, [all])
   const bins = useMemo(() => {
     const x = new Array(37).fill(0)
@@ -318,8 +365,8 @@ export function Filters({
             patch({ [key]: e.target.checked ? [...f[key], o] : f[key].filter((x) => x !== o) })
           }
         />
-        {key === 'sources' && <i className={'dot ' + (o === 'Manual' ? '' : 'ai')} />}
-        <span>{o}</span>
+        {key === 'sources' && <i className={'dot ' + (o === 'PDP' ? '' : 'perla')} />}
+        <span title={key === 'sources' ? sourceNames[o as Device['source']] : undefined}>{o}</span>
         <span className="count" title="In the complete snapshot">
           {fmt(counts[o] || 0)}
         </span>
@@ -334,8 +381,34 @@ export function Filters({
           Reset
         </button>
       </div>
-      <Block label="Data source">{options('sources', ['Manual', 'AI-assisted'])}</Block>
-      <Block label="Architecture">{options('arches', ['n-i-p', 'p-i-n', 'Other'])}</Block>
+      <Block label="Data source">
+        {options('sources', ['PDP', 'PERLA'])}
+        <a className="filterHelp" href="#download">
+          PDP · Perovskite Database Project
+        </a>
+      </Block>
+      <Block label="Architecture">
+        {options('arches', architectures)}
+        <details className="filterHelp">
+          <summary>What does Other include?</summary>
+          {otherDesigns.map(([name, total]) => (
+            <div className="designRow" key={name}>
+              <span>{name === 'other' ? 'Labeled “other”' : name}</span>
+              <span>{fmt(total)}</span>
+            </div>
+          ))}
+          <p>Unspecified means the source gives no architecture label.</p>
+        </details>
+      </Block>
+      <Block label="Stability">
+        <label className="check">
+          <input type="checkbox" checked={f.t80} onChange={() => patch({ t80: !f.t80 })} />
+          Reported T₈₀ <span className="count">{fmt(counts.t80)}</span>
+        </label>
+        <a className="filterHelp" href="#stability">
+          Browse lifetime data →
+        </a>
+      </Block>
       <Block label="PCE (%)">
         <Slider
           label="PCE"
@@ -372,7 +445,6 @@ export function Filters({
             ['lead_free', 'Lead-free'],
             ['flexible', 'Flexible'],
             ['semitransparent', 'Semitransparent'],
-            ['t80', 'Reported T80'],
           ] as const
         ).map(([k, t]) => (
           <label className="check" key={k}>
@@ -470,12 +542,36 @@ const cols: Partial<Record<K, string>> = {
   doi: 'DOI',
   spectra: 'Spectrum',
   intensity: 'Light (mW/cm²)',
-  t80: 'T80 (h)',
+  t80: 'T₈₀ (h)',
+  t95: 'T₉₅ (h)',
+  duration: 'Duration (h)',
+  protocol: 'Protocol',
+  light: 'Test light',
+  bias: 'Load',
+  atmosphere: 'Atmosphere',
+  temperature: 'Temp. (°C)',
+  humidity: 'RH (%)',
+  ts80: 'Ts80 (h)',
+  te80: 'Te80 (h)',
   area: 'Area (cm²)',
   journal: 'Journal',
 }
 const allColumns = Object.keys(cols) as K[]
 const canonical = allColumns.slice(0, 8)
+const lifeColumns: K[] = [
+  'composition',
+  't80',
+  't95',
+  'duration',
+  'protocol',
+  'light',
+  'bias',
+  'temperature',
+  'atmosphere',
+  'pce',
+  'year',
+]
+const lifeOrder = [...lifeColumns, ...allColumns.filter((k) => !lifeColumns.includes(k))]
 const headings = (k: K) =>
   k === 'voc' ? (
     <>
@@ -490,8 +586,14 @@ const headings = (k: K) =>
   )
 export function value(d: Device, k: K): React.ReactNode {
   const x = d[k]
-  if (x == null) return <span className="muted">—</span>
   if (k === 'composition') return <Formula v={d.composition} />
+  if (x == null) return <span className="muted">—</span>
+  if (k === 't80' && d.t80_note)
+    return (
+      <span className="flag" title={d.t80_note}>
+        {x} · Check
+      </span>
+    )
   if (k === 'pce' && d.pce != null && d.pce > 27)
     return (
       <>
@@ -501,11 +603,12 @@ export function value(d: Device, k: K): React.ReactNode {
         </small>
       </>
     )
-  if (k === 'architecture') return <span className={'tag ' + x}>{x}</span>
+  if (k === 'architecture')
+    return <span className={'tag ' + x}>{x === 'Other' && d.design !== 'other' ? d.design : x}</span>
   if (k === 'source')
     return (
-      <span className="source">
-        <i className={'dot ' + (x === 'Manual' ? '' : 'ai')} />
+      <span className="source" title={sourceNames[d.source]}>
+        <i className={'dot ' + (x === 'PDP' ? '' : 'perla')} />
         {x}
       </span>
     )
@@ -528,11 +631,41 @@ export function Results({
   f,
   patch,
   open,
-}: { rows: Device[]; f: Query; patch: Patch; open: (r: Device) => void } & Selection) {
+  lifetime,
+  clear,
+}: {
+  rows: Device[]
+  f: Query
+  patch: Patch
+  open: (r: Device) => void
+  lifetime?: 't80' | 't95' | 'duration' | 'stability'
+  clear?: () => void
+} & Selection) {
+  const defaults = lifetime ? lifeColumns : canonical
+  const firstKey: K = lifetime && lifetime !== 'stability' ? lifetime : lifetime ? 'duration' : 'year'
+  const sequence: K[] = lifetime
+    ? ['composition', firstKey, ...lifeOrder.filter((k) => k !== 'composition' && k !== firstKey)]
+    : allColumns
   const [page, go] = useState(1),
     [size, setSize] = useState(10)
-  const [columns, setColumns] = useState(canonical)
-  const [order, setOrder] = useState<{ k: K; asc: boolean }>({ k: 'year', asc: false })
+  const [columns, setColumns] = useState(defaults)
+  const [order, setOrder] = useState<{ k: K; asc: boolean }>({ k: firstKey, asc: false })
+  const display =
+    !lifetime && f.t80
+      ? (['composition', 't80', ...sequence.filter((k) => k !== 'composition' && k !== 't80')] as K[])
+      : sequence
+  const locked = (k: K) => k === 'composition' || (!lifetime && f.t80 && k === 't80')
+  const visible = display.filter((k) => columns.includes(k) || locked(k))
+  useEffect(() => {
+    if (lifetime) {
+      setOrder({ k: firstKey, asc: false })
+      setColumns((prev) => (prev.includes(firstKey) ? prev : [...prev, firstKey]))
+    }
+  }, [lifetime, firstKey])
+  useEffect(() => {
+    if (!lifetime && !f.t80 && order.k === 't80' && !columns.includes('t80'))
+      setOrder({ k: 'year', asc: false })
+  }, [lifetime, f.t80, order.k, columns])
   const sorted = useMemo(() => sortRows(rows, order.k, order.asc), [rows, order])
   useEffect(() => go(1), [rows, order])
   const current = sorted.slice((page - 1) * size, page * size)
@@ -552,12 +685,12 @@ export function Results({
             </>
           }
         >
-          {allColumns.map((k) => (
+          {display.map((k) => (
             <label key={k} className="check">
               <input
                 type="checkbox"
-                checked={columns.includes(k)}
-                disabled={k === 'composition'}
+                checked={visible.includes(k)}
+                disabled={locked(k)}
                 onChange={() => {
                   setColumns(columns.includes(k) ? columns.filter((c) => c !== k) : [...columns, k])
                   if (order.k === k) setOrder({ k: 'composition', asc: true })
@@ -566,7 +699,13 @@ export function Results({
               {headings(k)}
             </label>
           ))}
-          <button className="link" onClick={() => setColumns(canonical)}>
+          <button
+            className="link"
+            onClick={() => {
+              setColumns(defaults)
+              setOrder({ k: firstKey, asc: false })
+            }}
+          >
             Restore defaults
           </button>
         </Drop>
@@ -588,30 +727,27 @@ export function Results({
                   <th className="choice" title="Choose up to four devices">
                     <span className="visuallyHidden">Compare</span>
                   </th>
-                  {allColumns
-                    .filter((k) => columns.includes(k))
-                    .map((k) => (
-                      <th
-                        key={k}
-                        aria-sort={order.k !== k ? 'none' : order.asc ? 'ascending' : 'descending'}
+                  {visible.map((k) => (
+                    <th
+                      key={k}
+                      aria-sort={order.k !== k ? 'none' : order.asc ? 'ascending' : 'descending'}
+                    >
+                      <button
+                        onClick={() =>
+                          setOrder({
+                            k,
+                            asc:
+                              k === order.k
+                                ? !order.asc
+                                : typeof rows.find((d) => d[k] != null)?.[k] === 'string',
+                          })
+                        }
                       >
-                        <button
-                          onClick={() =>
-                            setOrder({
-                              k,
-                              asc:
-                                k === order.k
-                                  ? !order.asc
-                                  : typeof rows.find((d) => d[k] != null)?.[k] === 'string',
-                            })
-                          }
-                        >
-                          {headings(k)}
-                          {order.k === k &&
-                            (order.asc ? <ArrowUp size={15} /> : <ArrowDown size={15} />)}
-                        </button>
-                      </th>
-                    ))}
+                        {headings(k)}
+                        {order.k === k && (order.asc ? <ArrowUp size={15} /> : <ArrowDown size={15} />)}
+                      </button>
+                    </th>
+                  ))}
                 </tr>
               </thead>
               <tbody>
@@ -630,21 +766,30 @@ export function Results({
                         disabled={chosen.length >= 4 && !chosen.includes(d)}
                       />
                     </td>
-                    {allColumns
-                      .filter((k) => columns.includes(k))
-                      .map((k) => (
-                        <td key={k} title={String(d[k] ?? 'Not reported')}>
-                          {k === 'composition' ? (
-                            <button className="formula" aria-label={'View ' + d.id}>
-                              {value(d, k)}
-                            </button>
-                          ) : k === 'doi' ? (
-                            d.doi || '—'
-                          ) : (
-                            value(d, k)
-                          )}
-                        </td>
-                      ))}
+                    {visible.map((k) => (
+                      <td
+                        key={k}
+                        className={k === 'composition' ? 'formulaCell' : ''}
+                        title={
+                          k === 'composition'
+                            ? [d.composition, d.composition_note].filter(Boolean).join(' · ')
+                            : String(d[k] ?? 'Not reported')
+                        }
+                      >
+                        {k === 'composition' ? (
+                          <button className="formula" aria-label={'View ' + d.id}>
+                            {value(d, k)}
+                            {compositionHint(d) && (
+                              <small className="formulaNote">{compositionHint(d)}</small>
+                            )}
+                          </button>
+                        ) : k === 'doi' ? (
+                          d.doi || '—'
+                        ) : (
+                          value(d, k)
+                        )}
+                      </td>
+                    ))}
                   </tr>
                 ))}
               </tbody>
@@ -656,7 +801,7 @@ export function Results({
         <div className="empty">
           <Search />
           <h3>No matching devices</h3>
-          <button className="link" onClick={() => patch({ ...reset, material: undefined })}>
+          <button className="link" onClick={clear ?? (() => patch({ ...reset, material: undefined }))}>
             Clear filters and search
           </button>
         </div>
@@ -666,7 +811,10 @@ export function Results({
 }
 const fields: Partial<Record<K, string>> = {
   id: 'Device ID',
+  source: 'Source',
   composition: 'Absorber',
+  composition_note: 'Composition note',
+  composition_raw: 'Source label',
   architecture: 'Architecture',
   design: 'Reported design',
   pce: 'PCE (%)',
@@ -688,7 +836,19 @@ const fields: Partial<Record<K, string>> = {
   flexible: 'Flexible',
   semitransparent: 'Semitransparent',
   lead_free: 'Lead-free',
-  t80: 'Reported T80 (h)',
+  stability: 'Stability tested',
+  t80: 'Reported T₈₀ (h)',
+  t80_note: 'T₈₀ check',
+  t95: 'Reported T₉₅ (h)',
+  duration: 'Exposure time (h)',
+  ts80: 'Post-burn-in Ts80 (h)',
+  te80: 'Extrapolated Te80 (h)',
+  protocol: 'Test protocol',
+  light: 'Stability test light',
+  bias: 'Test load',
+  temperature: 'Temperature (°C)',
+  atmosphere: 'Atmosphere',
+  humidity: 'Relative humidity (%)',
   year: 'Publication year',
   author: 'Lead author',
   journal: 'Journal',
@@ -740,10 +900,31 @@ export function Inspect({
             <table className="inspect">
               <tbody>
                 {(Object.keys(fields) as K[])
-                  .filter(
-                    (k) =>
-                      !['linked', 'sample', 'design', 't80'].includes(k) ||
-                      rows.some((d) => d[k] != null),
+                  .filter((k) =>
+                    k === 'composition_raw'
+                      ? rows.some(
+                          (d) =>
+                            d.composition_raw &&
+                            d.composition_raw !== d.composition &&
+                            !d.composition_raw.includes('nan'),
+                        )
+                      : ![
+                          'linked',
+                          'sample',
+                          'design',
+                          'composition_note',
+                          't80_note',
+                          'ts80',
+                          'te80',
+                          't95',
+                          'duration',
+                          'protocol',
+                          'light',
+                          'bias',
+                          'temperature',
+                          'atmosphere',
+                          'humidity',
+                        ].includes(k) || rows.some((d) => d[k] != null),
                   )
                   .map((k) => (
                     <tr key={k}>
@@ -758,7 +939,7 @@ export function Inspect({
                             >
                               {d.source_id}
                             </a>
-                          ) : k === 'source_id' && d.source === 'AI-assisted' ? (
+                          ) : k === 'source_id' && d.source === 'PERLA' ? (
                             <a
                               href={PERLA + '/dev/' + d.doi?.replace('/', '--')}
                               target="_blank"

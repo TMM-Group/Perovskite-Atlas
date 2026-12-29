@@ -5,11 +5,13 @@ type N = number | null
 type B = boolean | null
 export type Device = {
   id: string
-  source: 'Manual' | 'AI-assisted'
+  source: 'PDP' | 'PERLA'
   dataset: string
   source_id: string
   sample: S
   composition: S
+  composition_raw: S
+  composition_note: S
   short: S
   architecture: string
   design: S
@@ -36,14 +38,30 @@ export type Device = {
   intensity: N
   certified: B
   scan: S
+  stability: B
   t80: N
+  t80_note: S
+  duration: N
+  t95: N
+  ts80: N
+  te80: N
+  protocol: S
+  light: S
+  bias: S
+  temperature: S
+  atmosphere: S
+  humidity: N
   linked: S
   license: string
 }
 export const GIT = 'https://github.com/TMM-Group/Perovskite-Atlas'
 export const PERLA =
   'https://github.com/lamalab-org/perla-extract/tree/f4302f916cd66ea8bfdba3427bcab340ff4696f6/data/study_extraction/ground_truth/v2'
-export const DATA = './data/atlas-v1.parquet'
+export const DATA = './data/atlas-v1.parquet?v=1.1'
+export const MANIFEST = './data/manifest.json?v=1.1'
+export const architectures = ['n-i-p', 'p-i-n', 'Other', 'Unspecified']
+export const sourceNames = { PDP: 'Perovskite Database Project', PERLA: 'PERLA Extract v2' }
+export const reportedT80 = (d: Device) => d.stability === true && d.t80 != null
 export const fmt = (n: number) => n.toLocaleString('en-US')
 export const publications = (rows: Device[]) => new Set(rows.map((d) => d.doi).filter(Boolean)).size
 export function median(nums: number[]) {
@@ -59,7 +77,7 @@ export const norm = (s: string) =>
     .trim()
 const searchIndex = new WeakMap<Device, string>()
 export async function loadData() {
-  const [file, meta] = await Promise.all([fetch(DATA), fetch('./data/manifest.json')])
+  const [file, meta] = await Promise.all([fetch(DATA), fetch(MANIFEST)])
   if (!file.ok || !meta.ok) throw Error('Snapshot unavailable')
   const data = await file.arrayBuffer(),
     m = await meta.json()
@@ -123,7 +141,7 @@ export function filterRows(all: Device[], f: Query) {
     if (!inside(d.pce, 'pce') || !inside(d.year, 'year') || !inside(d.gap, 'gap')) return false
     if (
       (f.oneSun && (d.spectra !== 'AM 1.5' || d.intensity !== 100)) ||
-      (f.t80 && d.t80 == null) ||
+      (f.t80 && !reportedT80(d)) ||
       (f.flexible && !d.flexible) ||
       (f.certified && !d.certified) ||
       (f.semitransparent && !d.semitransparent) ||
@@ -142,6 +160,11 @@ export function filterRows(all: Device[], f: Query) {
             d.doi,
             d.composition,
             d.short,
+            d.design,
+            d.protocol,
+            d.atmosphere,
+            d.bias,
+            d.light,
             d.author,
             d.journal,
             d.etl,
@@ -181,6 +204,12 @@ const headers: Partial<Record<keyof Device, string>> = {
   area: 'area_cm2',
   intensity: 'intensity_mW_cm2',
   t80: 't80_h',
+  t95: 't95_h',
+  ts80: 'ts80_h',
+  te80: 'te80_h',
+  duration: 'duration_h',
+  temperature: 'temperature_C',
+  humidity: 'humidity_pct',
 }
 function csv(v: unknown) {
   if (v == null) return ''
