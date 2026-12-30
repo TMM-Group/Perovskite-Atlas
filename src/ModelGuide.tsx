@@ -124,7 +124,7 @@ function Guide({
   const pce = task === 'pce'
   const references = [...(methods[choice.id] ?? []), datasets[task]]
   const citation = [
-    'TMM Group (2026). Perovskite Atlas v1.4.2. ' +
+    'TMM Group (2026). Perovskite Atlas v1.4.3. ' +
       (pce ? 'Device PCE' : '150 h retention') +
       ' prediction with ' +
       choice.name +
@@ -143,7 +143,12 @@ function Guide({
       ? 'retention'
       : 'retention_models'
   return (
-    <section className="panel modelBlock modelGuide" aria-label="Model guide and references">
+    <section
+      id="model-guide"
+      tabIndex={-1}
+      className="panel modelBlock modelGuide"
+      aria-label="Model guide and references"
+    >
       <div className="guideColumns">
         <div>
           <h3>
@@ -190,7 +195,7 @@ function Guide({
         </p>
         <div className="guideFiles">
           <Link href={GIT + '/blob/main/scripts/build_' + script + '.py'}>Training code</Link>
-          <Link href={GIT + '#comparing-models'}>Model comparison</Link>
+          <Link href={GIT + '/blob/main/METHODS.md#comparing-models'}>Model comparison</Link>
           <a href={asset(choice.model)} download>
             Model (JSON)
           </a>

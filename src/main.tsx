@@ -239,7 +239,7 @@ function App() {
       </main>
       <footer className="container">
         <span>
-          Perovskite Atlas v1.4.2 · <a href="https://tmm-group.github.io/">TMM Group</a>
+          Perovskite Atlas v1.4.3 · <a href="https://tmm-group.github.io/">TMM Group</a>
         </span>
         <div>
           <a href="#download">Data sources &amp; licenses</a>

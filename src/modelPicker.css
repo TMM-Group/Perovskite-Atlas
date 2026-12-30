@@ -8,7 +8,7 @@
   align-items: center;
   justify-content: flex-start;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 10px clamp(12px, 2.8cqi, 22px);
 }
 .withPicker > :is(h2, h3) {
   margin: 0;
@@ -17,60 +17,173 @@
   margin-left: auto;
 }
 .modelField {
-  display: inline-flex;
-  max-width: 100%;
-  align-items: center;
-  gap: 8px;
-}
-.modelField label {
-  cursor: pointer;
-  color: var(--muted);
-  font-size: 0.82rem;
-  font-weight: 550;
-  white-space: nowrap;
-}
-.modelPicker {
   position: relative;
   display: inline-flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 7px;
   min-width: 0;
   max-width: 100%;
-  min-height: 34px;
-  padding: 6px 8px 6px 10px;
-  border: 1px solid color-mix(in srgb, var(--brand) 20%, var(--panel));
-  background: color-mix(in srgb, var(--tint) 73%, var(--panel));
+}
+.modelPicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  min-height: 35px;
+  padding: 7px 9px 7px 11px;
+  border: 1px solid color-mix(in srgb, var(--brand) 22%, var(--panel));
+  background: color-mix(in srgb, var(--tint) 74%, var(--panel));
   border-radius: 8px;
   color: var(--brand);
-  font-size: 0.86rem;
-  line-height: 1.25;
-  font-weight: 600;
+  font-size: 0.855rem;
+  line-height: 1.28;
+  font-weight: 620;
+  text-align: left;
 }
-.modelPicker:hover {
-  background: var(--tint);
-  border-color: var(--brand);
+.modelLabel {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 530;
+  white-space: nowrap;
+  border-right: 1px solid color-mix(in srgb, var(--brand) 27%, var(--panel));
+  padding-right: 9px;
 }
-.modelPicker:focus-within {
-  outline: 2px solid var(--brand);
-  outline-offset: 2px;
+.modelName {
+  flex: 1;
 }
 .modelPicker svg {
   flex: none;
 }
-.modelPicker .modelSelect {
-  appearance: auto;
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  cursor: pointer;
-  opacity: 0;
-  font-size: 1rem;
+.modelPicker:hover,
+.modelPicker[aria-expanded='true'] {
+  background: var(--tint);
+  border-color: color-mix(in srgb, var(--brand) 62%, var(--panel));
 }
-.modelSelect option {
-  color: var(--ink);
+.modelPicker[aria-expanded='true'] svg:not(.modelSpinner) {
+  transform: rotate(180deg);
+}
+.modelMenu {
+  position: absolute;
+  z-index: 15;
   background: var(--panel);
+  color: var(--ink);
+  border-radius: 12px;
+  width: min(406px, calc(100vw - 30px));
+  border: 1px solid var(--line);
+  box-shadow:
+    0 12px 34px #15214a1f,
+    0 2px 6px #15214a0d;
+  padding: 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  font-variant-numeric: tabular-nums;
+}
+.modelColumns {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr) 78px 58px;
+  gap: 4px;
+  align-items: center;
+  position: relative;
+  text-align: right;
+  line-height: 1.35;
+  padding: 11px 11px 11px 31px;
+}
+.modelColumns > :first-child {
+  text-align: left;
+}
+.modelHeading {
+  color: var(--muted);
+  font-weight: 590;
+  font-size: 0.765rem;
+  padding-block: 8px 11px;
+}
+.modelHeading > span:not(:first-child) {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  justify-content: end;
+  white-space: nowrap;
+}
+.modelOption {
+  border-radius: 7px;
+  font-size: 0.842rem;
+  color: var(--muted);
+}
+.modelOptionName {
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 540;
+  overflow-wrap: anywhere;
+}
+.modelCheck {
+  position: absolute;
+  left: 9px;
+}
+.modelBest {
+  color: #b6750a;
+  display: inline-flex;
+}
+.dark .modelBest {
+  color: #ffcb64;
+}
+.modelOption:hover,
+.modelGuideJump:hover {
+  background: var(--soft);
+}
+.modelOption[aria-selected='true'] {
+  color: var(--brand);
+  font-weight: 580;
+  background: var(--tint);
+}
+.modelOption[aria-selected='true'] .modelOptionName {
+  color: inherit;
+  font-weight: 650;
+}
+.modelMenu button:focus-visible {
+  outline-offset: -2px;
+}
+.modelGuideJump {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 10px 8px;
+  margin-top: 5px;
+  color: var(--brand);
+  font-size: 0.815rem;
+  font-weight: 560;
+  border-top: 1px solid var(--line);
+}
+.modelGuide:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+.modelGuide {
+  scroll-margin-top: 18px;
+}
+@media (max-width: 430px) {
+  .modelMenu {
+    padding: 4px;
+    width: calc(100vw - 32px);
+  }
+  .modelColumns {
+    padding-inline: 24px 7px;
+    grid-template-columns: minmax(0, 1fr) 69px 46px;
+  }
+  .modelHeading {
+    font-size: 0.705rem;
+  }
+  .modelOption {
+    font-size: 0.79rem;
+    min-height: 42px;
+  }
+  .modelCheck {
+    left: 5px;
+  }
+  .modelGuideJump {
+    font-size: 0.79rem;
+  }
 }
 .modelSpinner {
   animation: modelLoad 1s linear infinite;
@@ -92,7 +205,21 @@
   margin: 0;
 }
 .modelBlock.validation .modelTop {
-  min-height: 34px;
+  min-height: 35px;
+}
+@container modelInput (540px < width <= 594px) {
+  .panel .withPicker {
+    column-gap: 12px;
+  }
+  .modelPicker {
+    gap: 7px;
+    padding-inline: 9px 6px;
+    font-size: 0.82rem;
+  }
+  .modelLabel {
+    padding-right: 7px;
+    font-size: 0.775rem;
+  }
 }
 @container modelInput (max-width:540px) {
   .panel .withPicker {
@@ -112,9 +239,6 @@
   }
 }
 @media (max-width: 560px) {
-  .modelPicker .modelSelect {
-    font-size: 1rem;
-  }
   .modelBlock.validation .modelTop {
     min-height: 0;
   }
