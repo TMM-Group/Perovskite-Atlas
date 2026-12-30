@@ -7,6 +7,33 @@ import { csvText } from './curves'
 import { fmt, type Query } from './data'
 import { Formula, Pager } from './ui'
 import './design.css'
+import { type Choice, readAsset, asset, useModels } from './ModelPicker'
+import { runProcessModel, presetFor, type Settings, type ExtraModel, type InputSpec } from './pceModels'
+import { ProcessInputs } from './ProcessInputs'
+
+type Bundle = { model: Model; advanced: ExtraModel | null; spec: InputSpec }
+
+async function loadDesign(choice: Choice, signal: AbortSignal): Promise<Bundle> {
+  const [source, advanced, spec] = await Promise.all([
+    readAsset<Model>('design.json', signal),
+    choice.id === 'base' ? null : readAsset<ExtraModel>(choice.model, signal),
+    readAsset<InputSpec>('pce-inputs.json', signal),
+  ])
+  if (
+    source.records !== choice.n ||
+    spec.dataSha256 !== source.dataSha256 ||
+    spec.presets.length !== source.designs.length ||
+    (advanced &&
+      (advanced.dataSha256 !== source.dataSha256 ||
+        advanced.id !== choice.id ||
+        advanced.estimates.length !== source.designs.length))
+  )
+    throw Error('Design model mismatch')
+  const model = advanced
+    ? { ...source, designs: source.designs.map((d, i) => ({ ...d, estimate: advanced.estimates[i] })) }
+    : source
+  return { model, advanced, spec }
+}
 
 const fields = ['architecture', 'composition', 'etl', 'htl'] as const
 type Field = (typeof fields)[number]
@@ -26,38 +53,22 @@ export function Design({
   screening: boolean
   explore: (v: Partial<Query>) => void
 }) {
-  const [model, setModel] = useState<Model>()
-  const [error, setError] = useState(false)
-  const [attempt, retry] = useState(0)
+  const { ready, picker } = useModels('pce', loadDesign)
   const [filters, setFilters] = useState(defaults)
   const [sort, setSort] = useState<SortKey>('estimate')
   const [page, go] = useState(1)
   const [size, setSize] = useState(10)
-  useEffect(() => {
-    const controller = new AbortController()
-    setError(false)
-    fetch('./curves/design.json?v=1.3', { signal: controller.signal })
-      .then((response) => {
-        if (!response.ok) throw Error()
-        return response.json()
-      })
-      .then(setModel)
-      .catch(() => {
-        if (!controller.signal.aborted) setError(true)
-      })
-    return () => controller.abort()
-  }, [attempt])
-  if (error)
+  useEffect(() => go(1), [ready?.choice.id])
+  if (!ready) return picker
+  const { choice, value } = ready
+  const { model } = value
+  if (!screening)
     return (
-      <div role="alert">
-        Unable to load design estimates.{' '}
-        <button className="link" onClick={() => retry(attempt + 1)}>
-          Retry
-        </button>
+      <div className="modelPage">
+        {picker}
+        <Prediction bundle={value} choice={choice} />
       </div>
     )
-  if (!model) return <p role="status">Loading design estimates…</p>
-  if (!screening) return <Prediction model={model} />
   const update = (key: keyof typeof filters, value: string) => {
     setFilters({ ...filters, [key]: value })
     go(1)
@@ -71,13 +82,14 @@ export function Design({
     .filter(
       (row) =>
         row.papers >= Number(filters.papers) &&
-        row.estimate >= Number(filters.target) &&
+        (!filters.target || row.estimate >= Number(filters.target)) &&
         fields.every((key) => !filters[key] || row[key] === filters[key]),
     )
     .sort((a, b) => b[sort] - a[sort] || b.papers - a.papers)
   return (
     <>
       <div className="stack designScreen">
+        {picker}
         <section className="panel">
           <div className="designTools">
             <div className="designHead">
@@ -140,9 +152,9 @@ export function Design({
               </label>
             </div>
             <p>
-              Each paper counts once. Held-out estimates exclude the paper being predicted. The measured
-              value is the median of paper-level medians. Choose <strong>Use design</strong> to edit a
-              stack in the model fitted to all papers.
+              {choice.name} · Each paper counts once. Held-out estimates use reported inputs and exclude
+              the paper being predicted. The measured value is the median of paper-level medians. Choose{' '}
+              <strong>Use design</strong> to edit a stack with the full model and review its settings.
             </p>
           </div>
           {rows.length ? (
@@ -182,7 +194,11 @@ export function Design({
                         <td>{row.etl}</td>
                         <td>{row.htl}</td>
                         <td>
-                          <strong>{row.estimate.toFixed(2)}%</strong>
+                          {row.estimate < 0 || row.estimate > 100 ? (
+                            <span title="Nonphysical held-out prediction">Out of range</span>
+                          ) : (
+                            <strong>{row.estimate.toFixed(2)}%</strong>
+                          )}
                         </td>
                         <td>{row.observed.toFixed(2)}%</td>
                         <td>{fmt(row.papers)}</td>
@@ -223,28 +239,39 @@ export function Design({
   )
 }
 
-function Prediction({ model }: { model: Model }) {
-  const [data, set] = useState<DesignParity>()
+function Prediction({ bundle, choice }: { bundle: Bundle; choice: Choice }) {
+  const { model } = bundle
+  const [data, set] = useState<{ id: string; payload: DesignParity }>()
   const [err, failed] = useState(false)
   const [attempt, again] = useState(0)
   useEffect(() => {
     const c = new AbortController()
     failed(false)
-    fetch('./curves/design-parity.json?v=1.3', { signal: c.signal })
+    fetch(asset(choice.validation), { signal: c.signal })
       .then((r) => {
         if (!r.ok) throw Error()
         return r.json() as Promise<DesignParity>
       })
       .then((d) => {
-        if (d.dataSha256 !== model.dataSha256 || d.points.length !== model.records) throw Error()
-        set(d)
+        if (
+          c.signal.aborted ||
+          d.dataSha256 !== model.dataSha256 ||
+          d.points.length !== model.records ||
+          Math.abs(d.mae - choice.mae) > 0.001
+        )
+          throw Error()
+        set({ id: choice.id, payload: d })
       })
       .catch(() => {
         if (!c.signal.aborted) failed(true)
       })
     return () => c.abort()
-  }, [model, attempt])
-  const points = useMemo(() => data?.points.map(([x, y]): [number, number] => [x, y]), [data])
+  }, [choice, model, attempt])
+  const points = useMemo(
+    () =>
+      data?.id === choice.id ? data.payload.points.map(([x, y]): [number, number] => [x, y]) : undefined,
+    [data, choice.id],
+  )
   const [hash, route] = useState(location.hash)
   useEffect(() => {
     const change = () => route(location.hash)
@@ -256,7 +283,7 @@ function Prediction({ model }: { model: Model }) {
   return (
     <div className="modelPage">
       <div className="modelPair">
-        <PceInputs key={hash} model={model} initial={chosen ?? model.example} />
+        <PceInputs key={hash} bundle={bundle} choice={choice} initial={chosen ?? model.example} />
         <section className="panel modelBlock validation">
           <div className="modelTop">
             <h2>
@@ -266,7 +293,7 @@ function Prediction({ model }: { model: Model }) {
           </div>
           <p className="labLead">Five-fold validation grouped by publication DOI</p>
           {points ? (
-            <Parity kind="pce" points={points} />
+            <Parity key={choice.id} kind="pce" points={points} modelName={choice.name} />
           ) : err ? (
             <p role="alert">
               Validation data unavailable.{' '}
@@ -282,8 +309,8 @@ function Prediction({ model }: { model: Model }) {
       <section className="panel modelBlock methodBlock">
         <h3>How to interpret this model</h3>
         <p>
-          Ridge regression predicted PCE with an average absolute error of{' '}
-          <strong>{model.mae.toFixed(2)} percentage points</strong> on devices from held-out papers.
+          {choice.description} Mean absolute error was{' '}
+          <strong>{choice.mae.toFixed(2)} percentage points</strong> on devices from held-out papers.
           Differences smaller than this are difficult to interpret. The model can help rank experiments,
           but it cannot verify a new material.
         </p>
@@ -295,35 +322,49 @@ function Prediction({ model }: { model: Model }) {
             mW/cm². Atlas excludes rows with missing design fields or flagged compositions.
           </p>
           <p>
-            The live estimator uses all eligible records. Inputs include four categorical fields and
-            three pairwise material interactions. The model pools labels seen fewer than five times. A
-            new stack needs at least five training records for each material and two previously reported
-            material pairs in that architecture. This support check cannot establish physical
-            compatibility.
+            The live estimator uses all eligible records. Enhanced models use four stack labels and 14
+            optional device and fabrication fields linked by PDP record ID. The original ridge baseline
+            uses the stack alone. Blank values are encoded as missing. A new stack needs at least five
+            training records for each material and two previously reported material pairs in that
+            architecture. This support check cannot establish physical compatibility.
           </p>
           <p>
             Each plotted point is a device predicted without training on its paper. Each fold uses its
-            own encoder. Predicting the training median gave MAE {model.baselineMae.toFixed(2)} pp and R²{' '}
-            {model.baselineR2.toFixed(3)}. Processing conditions and year are excluded. The chart
-            preserves negative model errors and any negative predictions. The estimator withholds
-            nonphysical PCE values.
+            own encoder. MAE is expressed in percentage points. Models are ranked by MAE on these same
+            folds. Small differences may not generalize to new papers. Predicting the training median
+            gave MAE {model.baselineMae.toFixed(2)} pp and R² {model.baselineR2.toFixed(3)}. Publication
+            year, DOI and J–V outputs are excluded from inputs. The chart preserves negative model errors
+            and any negative predictions. The estimator withholds nonphysical PCE values.
           </p>
           <p>
             Jacobsson et al. ·{' '}
             <a href="https://doi.org/10.5281/zenodo.5837035" target="_blank" rel="noreferrer">
               Perovskite Database Project v1.0.1
             </a>{' '}
-            · <a href={model.license}>CC BY 4.0</a>. Atlas filtered the data, fitted ridge regression and
-            calculated validation estimates.
+            · <a href={model.license}>CC BY 4.0</a>. Atlas selected and joined the input fields, fitted
+            the models and calculated validation estimates.
           </p>
           <p>
-            <a href="./curves/design.json?v=1.3" download>
-              Coefficients and designs · JSON
+            <a href={asset(choice.model)} download>
+              Model · JSON
             </a>{' '}
             ·{' '}
-            <a href="./curves/design-parity.json?v=1.3" download>
+            <a href={asset(choice.validation)} download>
               All validation pairs · JSON
             </a>
+            {bundle.advanced && (
+              <>
+                {' '}
+                ·{' '}
+                <a href={asset('pce-inputs.json')} download>
+                  Input definitions and presets · JSON
+                </a>{' '}
+                ·{' '}
+                <a href={asset('design.json')} download>
+                  Stack labels and evidence · JSON
+                </a>
+              </>
+            )}
           </p>
         </details>
       </section>
@@ -332,20 +373,39 @@ function Prediction({ model }: { model: Model }) {
 }
 
 const formula = (s: string) => s.replace(/\d/g, (c) => '₀₁₂₃₄₅₆₇₈₉'[+c])
-function PceInputs({ model, initial }: { model: Model; initial: DesignInput }) {
+function PceInputs({
+  bundle,
+  choice,
+  initial,
+}: {
+  bundle: Bundle
+  choice: Choice
+  initial: DesignInput
+}) {
+  const { model, advanced, spec } = bundle
   const [input, change] = useState<DesignInput>(initial)
-  const estimate = predictPCE(model, input)
+  const [overrides, setOverrides] = useState<Settings | null>(null)
+  const idx = model.designs.findIndex((row) => fields.every((k) => row[k] === input[k]))
+  const settings = overrides ?? presetFor(spec, idx)
+  const evaluate = (v: Settings) =>
+    predictPCE(model, input, advanced ? runProcessModel(advanced, spec, input, v) : undefined)
+  const estimate = evaluate(settings)
   const { pce, observed, records, papers, support, reason } = estimate
   const display = (v: number | null) => (v === null ? '—' : v.toFixed(2) + '%')
-  const reset = () => change(model.example)
+  const reset = () => {
+    change(model.example)
+    setOverrides(null)
+  }
   const update = (key: Field, value: string) => change((prev) => ({ ...prev, [key]: value }))
   const save = () =>
     download(
-      'atlas-device-estimate.csv',
+      'atlas-device-' + choice.id + '.csv',
       '\ufeff' +
         csvText(
           [
             ...fields,
+            'settings_source',
+            ...(advanced ? spec.fields.map((f) => f.label + (f.unit ? ' (' + f.unit + ')' : '')) : []),
             'predicted_pce_pct',
             'measured_paper_median_pct',
             'records',
@@ -359,13 +419,21 @@ function PceInputs({ model, initial }: { model: Model; initial: DesignInput }) {
           [
             [
               ...fields.map((k) => input[k]),
+              advanced
+                ? overrides
+                  ? 'custom'
+                  : idx >= 0
+                    ? spec.refs[idx].id
+                    : 'unspecified'
+                : 'not used',
+              ...(advanced ? spec.fields.map((f) => settings[f.key] ?? '') : []),
               pce ?? '',
               observed ?? '',
               records,
               papers,
               support,
-              'Atlas ridge regression, full fit',
-              model.mae,
+              choice.name + ', full fit',
+              choice.mae,
               model.source,
               model.license,
             ],
@@ -385,7 +453,7 @@ function PceInputs({ model, initial }: { model: Model; initial: DesignInput }) {
           Reset
         </button>
       </div>
-      <p className="labLead">{model.algorithm} · AM 1.5 · 100 mW/cm²</p>
+      <p className="labLead">{choice.name} · AM 1.5 · 100 mW/cm²</p>
       <div className="predictFields">
         {fields.map((k) => {
           const seen = new Set(
@@ -420,13 +488,24 @@ function PceInputs({ model, initial }: { model: Model; initial: DesignInput }) {
           )
         })}
       </div>
-      <div className="stackDetail">
-        <span className="printFormula">
-          <Formula v={input.composition} />
-        </span>
-        <span>{input.architecture}</span>
-        <b>ETL</b> {input.etl} <b>HTL</b> {input.htl}
-      </div>
+      {advanced ? (
+        <ProcessInputs
+          spec={spec}
+          preset={spec.refs[idx]}
+          custom={!!overrides}
+          values={settings}
+          save={setOverrides}
+          predict={(v) => evaluate(v).pce}
+        />
+      ) : (
+        <div className="stackDetail">
+          <span className="printFormula">
+            <Formula v={input.composition} />
+          </span>
+          <span>{input.architecture}</span>
+          <b>ETL</b> {input.etl} <b>HTL</b> {input.htl}
+        </div>
+      )}
       <div aria-live="polite" className={'inference ' + support}>
         <div className="predictionNumbers">
           <div>
@@ -449,8 +528,18 @@ function PceInputs({ model, initial }: { model: Model; initial: DesignInput }) {
         </p>
       </div>
       <p className="labSmall">
-        Edits update the prediction immediately. The model uses all eligible papers. The chart shows
-        held-out predictions. Each paper has equal weight in the measured median.
+        The median groups measurements by stack across all process settings and gives each paper equal
+        weight. The chart uses held-out papers.
+        {advanced && (
+          <>
+            {' '}
+            {overrides
+              ? 'Custom settings stay fixed when you change layers.'
+              : idx < 0
+                ? 'No process information is set. Edit the settings to supply it.'
+                : 'Edit the example settings to match your experiment.'}
+          </>
+        )}
       </p>
       <div className="labButtons">
         <a className="btn primary" href="#screening">

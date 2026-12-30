@@ -54,7 +54,11 @@ function unsupported(reason: string): DesignPrediction {
   return { pce: null, records: 0, papers: 0, observed: null, support: 'unsupported', reason }
 }
 
-export function predictPCE(model: DesignModel, input: DesignInput): DesignPrediction {
+export function predictPCE(
+  model: DesignModel,
+  input: DesignInput,
+  processPce?: number,
+): DesignPrediction {
   const index = {} as Record<Field, number>
   let value = model.intercept
   let pooled = false
@@ -80,6 +84,7 @@ export function predictPCE(model: DesignModel, input: DesignInput): DesignPredic
       'Limited evidence. A new stack needs at least five records per material and two material pairs previously used in this architecture.',
     )
   }
+  if (processPce !== undefined) value = processPce
   if (!Number.isFinite(value) || value < 0 || value > 100) {
     return {
       ...unsupported(
@@ -112,6 +117,6 @@ export function predictPCE(model: DesignModel, input: DesignInput): DesignPredic
       (papers >= 2
         ? 'This combination appears in multiple training papers.'
         : 'Only one training paper reports this combination.') +
-      (pooled ? ' The model pools rare material labels.' : ''),
+      (pooled && processPce === undefined ? ' The model pools rare material labels.' : ''),
   }
 }

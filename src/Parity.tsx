@@ -188,7 +188,7 @@ export function Parity({ points, kind, modelName }: Props) {
       const dpr = Math.max(2, Math.min(3, window.devicePixelRatio || 1))
       el.width = width * dpr
       el.height = height * dpr
-      const context = el.getContext('2d')
+      const context = el.getContext('2d', { willReadFrequently: true })
       if (!context) return
       context.scale(dpr, dpr)
       paint(context, width, view, name, document.documentElement.classList.contains('dark'))
@@ -242,7 +242,7 @@ export function Parity({ points, kind, modelName }: Props) {
     const chartHeight = plotSpace(size).height
     result.width = 640 * 4
     result.height = (chartHeight + 180) * 4
-    const ctx = result.getContext('2d')!
+    const ctx = result.getContext('2d', { willReadFrequently: true })!
     ctx.scale(4, 4)
     ctx.fillStyle = '#fff'
     ctx.fillRect(0, 0, 640, chartHeight + 180)

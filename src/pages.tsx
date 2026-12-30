@@ -3,8 +3,8 @@ import { useMemo, useState } from 'react'
 import {
   Database,
   ArrowUpRight,
-  FileJson,
-  FileSpreadsheet,
+  BookOpen,
+  Clock3,
   ExternalLink,
   Download,
   Check,
@@ -25,9 +25,9 @@ import {
   PERLA,
   save,
 } from './data'
-import { PerlaTests } from './Stability'
 import { Pager, Formula, SearchBox, Export, compositionHint } from './ui'
 import './stats.css'
+import './download.css'
 
 type Props = { all: Device[]; explore: (q: Partial<Query>) => void }
 function stats(rows: Device[], key: 'pce' | 'gap' | 'voc') {
@@ -359,7 +359,6 @@ export function Overview({ all, explore }: Props) {
 export function Attribution() {
   return (
     <>
-      <h2>Sources and attribution</h2>
       <h3>Perovskite Database Project</h3>
       <p>
         42,443 records from the{' '}
@@ -390,9 +389,7 @@ export function Attribution() {
         <a href={PERLA} target="_blank" rel="noreferrer">
           expert-reviewed reference set
         </a>{' '}
-        supplied 256 eligible records from a 30-paper release. We linked 60 matches to PDP entries and
-        added 196 rows. This subset excludes population statistics and non-perovskite controls. It does
-        not cover the full PERLA live feed.
+        supplied 256 eligible records from a 30-paper release. We linked 60 to PDP and added 196 rows.
       </p>
       <p>
         Credit S. Shabih et al.,{' '}
@@ -405,112 +402,175 @@ export function Attribution() {
         </a>
         .
       </p>
-      <h3>Atlas processing</h3>
-      <p>
-        TMM Group selected fields, normalized units and DOIs, and retained one reported scan per PERLA
-        device. Cross-source matches require a common DOI, compatible architecture and a unique match on
-        PCE, Voc, Jsc and FF. Distinct source records can still describe the same physical device. The
-        composition note identifies nominal formulas reconstructed from ion ratios and incomplete labels.
-        The raw label is retained when available. Missing values remain blank in CSV and null in JSON and
-        Parquet.
-      </p>
+      <details className="dlDetails">
+        <summary>How Atlas processed the records</summary>
+        <p>
+          The PERLA device subset excludes population statistics and non-perovskite controls. It covers
+          only the reference release. TMM Group selected fields, normalized units and DOIs, and retained
+          one reported scan per PERLA device. Cross-source matches require a common DOI, compatible
+          architecture and a unique match on PCE, Voc, Jsc and FF. Distinct source records can still
+          describe the same physical device. The composition note identifies nominal formulas
+          reconstructed from ion ratios and incomplete labels. The raw label is retained when available.
+          Missing values remain blank in CSV and null in JSON and Parquet. The separate PERLA checkpoint
+          file preserves test and association identifiers.
+        </p>
+      </details>
     </>
   )
 }
-export function Downloads({ all, rows }: { all: Device[]; rows: Device[] }) {
+function CopyButton({ label, text }: { label: string; text: string }) {
   const [copied, set] = useState(false)
+  return (
+    <button
+      className="btn small"
+      onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(text)
+          set(true)
+          setTimeout(() => set(false), 2200)
+        } catch {
+          window.prompt(label, text)
+        }
+      }}
+    >
+      {copied ? <Check size={16} /> : <Copy size={16} />}
+      <span aria-live="polite">{copied ? 'Copied' : label}</span>
+    </button>
+  )
+}
+
+function DeviceFormats({ data, subset = false }: { data: Device[]; subset?: boolean }) {
+  const scope = subset ? 'PDP stability tests' : 'all device records'
+  return (
+    <div className="dlActions">
+      <button
+        className="dlFile"
+        title="Spreadsheet with units in the column names"
+        aria-label={'Download ' + scope + ' as CSV'}
+        onClick={() => save(data, 'csv')}
+      >
+        <Download size={15} /> CSV
+      </button>
+      <button
+        className="dlFile"
+        title="Structured records with nulls preserved"
+        aria-label={'Download ' + scope + ' as JSON'}
+        onClick={() => save(data, 'json')}
+      >
+        <Download size={15} /> JSON
+      </button>
+      {!subset && (
+        <a
+          className="dlFile"
+          aria-label="Download all device records as Parquet"
+          title="Snappy-compressed table"
+          href={DATA}
+          download
+        >
+          <Download size={15} /> Parquet
+        </a>
+      )}
+    </div>
+  )
+}
+
+export function Downloads({ all, rows }: { all: Device[]; rows: Device[] }) {
+  const tested = useMemo(() => all.filter((d) => d.source === 'PDP' && d.stability === true), [all])
+  const python =
+    'import pandas as pd\n\ndf = pd.read_parquet(\n    "' + new URL(DATA, location.href).href + '"\n)'
   const citation =
-    'Perovskite Atlas v1.3, device snapshot 1.1, TMM Group (2026). Sources: T. J. Jacobsson et al., doi:10.1038/s41560-021-00941-3, archive v1.0.1 doi:10.5281/zenodo.5837035 and NOMAD (CC BY 4.0). S. Shabih et al., doi:10.48550/arXiv.2601.17807, PERLA Extract public-v2-2026-10-23. Accessed 2026-12-29 to 2026-12-30. Selected fields, normalized units and linked records. ' +
+    'Perovskite Atlas v1.4, device snapshot 1.1, TMM Group (2026). T. J. Jacobsson et al., doi:10.1038/s41560-021-00941-3, archive v1.0.1 doi:10.5281/zenodo.5837035 and NOMAD (CC BY 4.0). S. Shabih et al., doi:10.48550/arXiv.2601.17807, PERLA Extract public-v2-2026-10-23. Accessed 2026-12-29 to 2026-12-30. Selected fields, normalized units and linked records. ' +
     GIT
   return (
-    <>
-      <div className="heading">
-        <div>
-          <p>Device snapshot 1.1 · 30 December 2026 · {Object.keys(all[0]).length} fields</p>
-        </div>
-      </div>
-      <div className="downloadGrid">
-        <div className="stack">
-          <section className="panel article">
-            <h2>Device dataset</h2>
-            <p>{fmt(all.length)} device records with source identifiers and publication metadata.</p>
-            {(['CSV', 'JSON', 'Parquet'] as const).map((s, i) => {
-              const Icon = [FileSpreadsheet, FileJson, Database][i],
-                body = (
-                  <>
-                    <Icon />
-                    <span>
-                      {s}
-                      <small>
-                        {
-                          [
-                            'Spreadsheet · unit-labeled columns',
-                            'Structured records · nulls preserved',
-                            'Compressed table · Snappy',
-                          ][i]
-                        }
-                      </small>
-                    </span>
-                    <Download size={18} />
-                  </>
-                )
-              return s === 'Parquet' ? (
-                <a className="fileRow" key={s} href={DATA} download>
-                  {body}
+    <div className="downloadGrid dlCatalog">
+      <div className="panel dlCollection">
+        <section>
+          <div className="dlHeading">
+            <h2>
+              <Database size={19} />
+              Device records
+            </h2>
+            <span>Snapshot 1.1 · 30 Dec 2026</span>
+          </div>
+          <div className="dlRow dlFull">
+            <div>
+              <h3>Full dataset</h3>
+              <p>
+                {fmt(all.length)} records · {Object.keys(all[0]).length} fields · PDP + PERLA
+              </p>
+            </div>
+            <DeviceFormats data={all} />
+          </div>
+          <div className="dlRow">
+            <div>
+              <h3>Explorer selection</h3>
+              <p>
+                {fmt(rows.length)} records ·{' '}
+                <a href="#explorer">
+                  Filters <ArrowUpRight size={13} />
                 </a>
-              ) : (
-                <button className="fileRow" key={s} onClick={() => save(all, i === 0 ? 'csv' : 'json')}>
-                  {body}
-                </button>
-              )
-            })}
-          </section>
-          <section className="panel article">
-            <h2>Stability data</h2>
-            <p>
-              Use <a href="#stability">Stability</a> to export selected PDP tests. The separate PERLA
-              file includes 208 checkpoints, with their test and association identifiers.
-            </p>
-            <PerlaTests />
-          </section>
-          <CurveSources />
-          <section className="panel article">
-            <h2>Explorer selection</h2>
-            <p>{fmt(rows.length)} records match your current filters.</p>
+              </p>
+            </div>
             <Export rows={rows} full={rows.length === all.length} />
-          </section>
-          <section className="panel article">
-            <h2>Programmatic access</h2>
-            <p>Use the versioned Parquet URL in Python with pandas and pyarrow.</p>
-            <pre>
-              import pandas as pd{'\n'}df = pd.read_parquet({'\n'} "{new URL(DATA, location.href).href}"
-              {'\n'})
-            </pre>
-            <a href="./data/manifest.json" target="_blank" rel="noreferrer">
-              Field list and SHA-256 <ExternalLink size={14} />
-            </a>
-          </section>
-        </div>
-        <section className="panel article">
-          <Attribution />
-          <button
-            className="btn small"
-            onClick={async () => {
-              try {
-                await navigator.clipboard.writeText(citation)
-                set(true)
-                setTimeout(() => set(false), 2200)
-              } catch {
-                window.prompt('Copy source citation', citation)
-              }
-            }}
-          >
-            {copied ? <Check size={16} /> : <Copy size={16} />}
-            {copied ? 'Copied' : 'Copy device citation'}
-          </button>
+          </div>
+          <details className="dlDetails dlPython">
+            <summary>Python access &amp; field list</summary>
+            <p>Read the versioned Parquet file with pandas and pyarrow.</p>
+            <pre>{python}</pre>
+            <div className="dlHeading">
+              <a href="./data/manifest.json" target="_blank" rel="noreferrer">
+                Field list and SHA-256 <ExternalLink size={14} />
+              </a>
+              <CopyButton label="Copy Python" text={python} />
+            </div>
+          </details>
         </section>
+        <section>
+          <h2>
+            <Clock3 size={19} />
+            Stability data
+          </h2>
+          <div className="dlRow">
+            <div>
+              <h3>PDP tests</h3>
+              <p>
+                {fmt(tested.length)} devices ·{' '}
+                <a href="#stability">
+                  Filter <ArrowUpRight size={13} />
+                </a>
+              </p>
+            </div>
+            <DeviceFormats data={tested} subset />
+          </div>
+          <div className="dlRow">
+            <div>
+              <h3>PERLA checkpoints</h3>
+              <p>208 points · 107 tests · 23 papers</p>
+            </div>
+            <a
+              download
+              className="dlFile"
+              href="./data/perla-stability.csv"
+              aria-label="Download PERLA stability checkpoints as CSV"
+            >
+              <Download size={15} /> CSV
+            </a>
+          </div>
+        </section>
+        <CurveSources view="files" />
       </div>
-    </>
+      <section className="panel dlCredits">
+        <div className="dlHeading">
+          <h2>
+            <BookOpen size={19} />
+            Sources &amp; licenses
+          </h2>
+          <CopyButton label="Copy device citation" text={citation} />
+        </div>
+        <Attribution />
+        <CurveSources view="credits" />
+      </section>
+    </div>
   )
 }
 export function Help() {
@@ -524,7 +584,7 @@ export function Help() {
         shared composition cannot establish a device match.
       </p>
       <p>
-        <a href="#design">Models</a> predicts efficiency from four design inputs, screens reported
+        <a href="#design">Models</a> predicts efficiency from device parameters, screens reported
         combinations and estimates short-term retention from an early MPPT trace.
       </p>
       <h3>Using the explorer</h3>

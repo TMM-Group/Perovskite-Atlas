@@ -26,13 +26,13 @@ PAIRS = [('composition', 'etl'), ('composition', 'htl'), ('etl', 'htl')]
 MIN_FREQUENCY = 5
 
 
-def cohort(path):
+def cohort(path, extra=()):
     x = pd.read_parquet(path)
     data = x.loc[
         x.dataset.eq('PDP v1.0.1') & x.module.eq(False) & x.flexible.eq(False)
         & x.semitransparent.eq(False) & x.spectra.eq('AM 1.5') & x.intensity.eq(100)
         & x.architecture.isin(['n-i-p', 'p-i-n']) & x.composition_note.isna()
-        & x.pce.between(0, 100), KEYS + ['doi', 'pce', 'year']
+        & x.pce.between(0, 100), KEYS + ['doi', 'pce', 'year', *extra]
     ].dropna(subset=KEYS + ['doi', 'pce']).copy()
     data['doi'] = data.doi.str.strip().str.lower()
     for key in KEYS:

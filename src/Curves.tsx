@@ -809,42 +809,86 @@ export function Curves() {
     </>
   )
 }
-export function CurveSources() {
-  return (
-    <section className="panel article cv-sources">
-      <h2>Experimental curves</h2>
-      <p>Download each source separately. The device exports above contain no experimental series.</p>
-      <h3>J–V and EQE · Cambridge</h3>
-      <p>
-        D. Kim et al. (2025),{' '}
-        <DOI href={cam}>
-          Molecular Dipole Buffer Layer Enabling Compact Interfaces in Perovskite Solar Cells
-        </DOI>
-        , Apollo. <strong>Noncommercial use only</strong> under <Ref href={nc}>CC BY-NC 4.0</Ref>. Atlas
-        converted selected numerical columns to JSON. Keep attribution, license and changes with the
-        data.
-      </p>
-      <a download href="./curves/cambridge.json">
-        12 series with full credit · JSON ↓
-      </a>
-      <h3>MPPT ageing · Zenodo</h3>
-      <p>
-        N. T. P. Hartono et al. (2023), <DOI href={age}>Perovskite Solar Cells Ageing Dataset v1.0</DOI>,{' '}
-        <Ref href={by}>CC BY 4.0</Ref>. Atlas converted 2,245 cleaned traces to compressed JSON. The
-        index uses the PvkSOM companion statistics with their{' '}
-        <Ref href="./curves/age/NOTICE.txt">BSD notice and credits</Ref>.
-      </p>
-      <div>
-        <a download href="./curves/age/index.json">
-          Trace index · JSON ↓
-        </a>{' '}
-        · <a href="#curves/mppt">Single-trace CSV →</a>
-      </div>
-      <details>
-        <summary>Download all 45 data blocks</summary>
+export function CurveSources({ view }: { view: 'files' | 'credits' }) {
+  if (view === 'credits')
+    return (
+      <div className="dlCurveCredits">
+        <h3>Cambridge · J–V and EQE</h3>
         <p>
-          Each gzip file contains up to 50 arrays of PCE values. Sample i starts at zero and represents i
-          × 10 minutes from the first reading. Keep the{' '}
+          D. Kim et al. (2025),{' '}
+          <DOI href={cam}>
+            Molecular Dipole Buffer Layer Enabling Compact Interfaces in Perovskite Solar Cells
+          </DOI>
+          , Apollo. Atlas converted selected numerical columns to JSON.{' '}
+          <strong>Noncommercial use only</strong> under <Ref href={nc}>CC BY-NC 4.0</Ref>. Keep the
+          attribution, license and changes with the data.
+        </p>
+        <h3>Zenodo · MPPT ageing</h3>
+        <p>
+          N. T. P. Hartono et al. (2023),{' '}
+          <DOI href={age}>Perovskite Solar Cells Ageing Dataset v1.0</DOI>,{' '}
+          <Ref href={by}>CC BY 4.0</Ref>. Atlas converted the cleaned traces to compressed JSON. The
+          index uses PvkSOM companion statistics with their{' '}
+          <Ref href="./curves/age/NOTICE.txt">BSD notice and credits</Ref>.
+        </p>
+        <h3>PERLA · Daily stability</h3>
+        <p>
+          Atlas selected two 30-day series from{' '}
+          <DOI href="https://doi.org/10.1021/acsaem.9b01928">one study</DOI>. Retention uses day 1 as the
+          reference. The checkpoint CSV includes the full set of measurements.
+        </p>
+      </div>
+    )
+  return (
+    <section className="cv-sources">
+      <div className="dlHeading">
+        <h2>
+          <ChartLine size={19} />
+          Experimental curves
+        </h2>
+        <span>Separate from device exports</span>
+      </div>
+      <div className="dlRow">
+        <div>
+          <h3>J–V &amp; EQE · Cambridge</h3>
+          <p>
+            {seriesInfo.jv.count} scans · {seriesInfo.eqe.count} spectra ·{' '}
+            <Ref href={nc}>CC BY-NC 4.0</Ref>
+          </p>
+        </div>
+        <a
+          className="dlFile"
+          download
+          href="./curves/cambridge.json"
+          aria-label="Download Cambridge J–V and EQE series as JSON"
+        >
+          <Download size={15} /> JSON
+        </a>
+      </div>
+      <div className="dlRow">
+        <div>
+          <h3>MPPT · Zenodo</h3>
+          <p>
+            {seriesInfo.mppt.count.toLocaleString('en-US')} traces ·{' '}
+            <a href="#curves/mppt">
+              Trace CSV <ArrowUpRight size={13} />
+            </a>
+          </p>
+        </div>
+        <a
+          className="dlFile"
+          download
+          href="./curves/age/index.json"
+          aria-label="Download MPPT trace index as JSON"
+        >
+          <Download size={15} /> Index JSON
+        </a>
+      </div>
+      <details className="dlDetails">
+        <summary>Download MPPT by ID · 45 blocks</summary>
+        <p>
+          Each gzip file holds up to 50 PCE arrays. Sample i starts at zero and represents i × 10 minutes
+          from the first reading. Keep the{' '}
           <a href="./curves/age/NOTICE.txt" download>
             notice ↓
           </a>{' '}
@@ -853,18 +897,30 @@ export function CurveSources() {
         <div className="cv-files">
           {Array.from({ length: 45 }, (_, i) => (
             <a key={i} download href={agePath(i)}>
-              {i * 50}–{Math.min(i * 50 + 49, 2244)}
+              {i * 50}–{Math.min(i * 50 + 49, seriesInfo.mppt.count - 1)}
             </a>
           ))}
         </div>
       </details>
-      <h3>Daily stability · PERLA</h3>
-      <p>
-        Two 30-day series selected from{' '}
-        <DOI href="https://doi.org/10.1021/acsaem.9b01928">one study</DOI>. Retention uses day 1. The
-        full checkpoint CSV is under Stability data.
-      </p>
-      <a href="#curves/lifetime">Compare daily measurements →</a>
+      <div className="dlRow">
+        <div>
+          <h3>Daily stability · PERLA</h3>
+          <p>
+            {seriesInfo.lifetime.count} series ·{' '}
+            <a href="#curves/lifetime">
+              Compare series <ArrowUpRight size={13} />
+            </a>
+          </p>
+        </div>
+        <a
+          className="dlFile"
+          download
+          href="./curves/perla.json"
+          aria-label="Download daily stability series as JSON"
+        >
+          <Download size={15} /> JSON
+        </a>
+      </div>
     </section>
   )
 }

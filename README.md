@@ -1,10 +1,10 @@
 # Perovskite Atlas
 
-[Overview](https://tmm-group.github.io/Perovskite-Atlas/) · [Device Explorer](https://tmm-group.github.io/Perovskite-Atlas/#explorer) · [Curves](https://tmm-group.github.io/Perovskite-Atlas/#curves) · [PCE prediction](https://tmm-group.github.io/Perovskite-Atlas/#design) · [Retention](https://tmm-group.github.io/Perovskite-Atlas/#retention) · [Design screening](https://tmm-group.github.io/Perovskite-Atlas/#screening) · [Stability](https://tmm-group.github.io/Perovskite-Atlas/#stability) · [Download and cite](https://tmm-group.github.io/Perovskite-Atlas/#download) · [Snapshot metadata](public/data/manifest.json)
+[Overview](https://tmm-group.github.io/Perovskite-Atlas/) · [Device Explorer](https://tmm-group.github.io/Perovskite-Atlas/#explorer) · [Curves](https://tmm-group.github.io/Perovskite-Atlas/#curves) · [PCE prediction](https://tmm-group.github.io/Perovskite-Atlas/#design) · [Retention prediction](https://tmm-group.github.io/Perovskite-Atlas/#retention) · [Design screening](https://tmm-group.github.io/Perovskite-Atlas/#screening) · [Stability](https://tmm-group.github.io/Perovskite-Atlas/#stability) · [Download and cite](https://tmm-group.github.io/Perovskite-Atlas/#download) · [Snapshot metadata](public/data/manifest.json)
 
 A browser-based explorer for perovskite photovoltaic device records from TMM Group. The static v1.1 snapshot covers **43,315 records, 7,450 distinct publication DOIs and 49 fields**. Its publication years span 2009–2025. Coverage is uneven, especially after 2020. The snapshot date is 30 December 2026.
 
-## Atlas 1.3
+## Atlas 1.4
 
 The **Devices** tab groups Explorer, Materials and Stability. **Curves** holds 2,259 experimental series, identified by their original collections. **Models** displays the training source for each prediction. The device count and the curve count measure different things. A shared publication or material name alone does not link a curve to a device.
 
@@ -19,15 +19,47 @@ The [Overview](https://tmm-group.github.io/Perovskite-Atlas/#overview) illustrat
 
 Credit the relevant source and authors, retain license links and state changes when redistributing data or graphs. The MIT software license does not apply to third-party data. No Cambridge data enter either model or the main device exports.
 
-## Exploratory models
+## Comparing models
 
-All inference runs in the browser. The parity plots compare measurements on the horizontal axis with five-fold held-out predictions on the vertical axis. The diagonal indicates agreement. PNG exports include source credit and validation scores. Both plots score every eligible point, including points beyond the initial zoom. Extreme retention ratios can have a large effect on R².
+The [PCE](https://tmm-group.github.io/Perovskite-Atlas/#design) and [retention](https://tmm-group.github.io/Perovskite-Atlas/#retention) pages each offer five choices. A fresh visit selects the lowest five-fold mean absolute error (MAE). Changing models preserves the current inputs. The download buttons export the selected model name with the result or validation plot. Inference runs locally in the browser. The page needs neither a model API nor a GPU.
 
-- **PCE prediction** uses the [full-cohort ridge model](public/curves/design.json). Choose an architecture, absorber, ETL and HTL or select **Use design** on a screening result. The panel gives measured evidence where available. An unreported combination needs at least five records per material and two material pairs seen in the selected architecture. Estimates outside 0–100% are withheld. The [parity data](public/curves/design-parity.json) and design rankings come from separate held-out fits.
-- **Retention** reads a CSV locally with a pce_percent column and optionally elapsed_h. Supply 144 or more PCE readings at ten-minute intervals, in percent. The first 144 are used. The [example file](public/curves/early-mppt-402.csv) contains the first 24 hours of trace #402. Imported files use a [full-cohort boosted tree model](public/curves/retention.json), while built-in examples show held-out estimates. Reimporting the same trace can therefore give a different result.
+### Device efficiency
 
-- [Short-term retention](public/curves/forecast.json). The gradient boosting model uses the first 144 readings and predicts the final PCE relative to the mean of the first six readings. This reference differs from the threshold plot. A minimum first-hour PCE of 1% avoids near-zero denominators. 2,209 traces qualify. Five consecutive trace ID groups were held out in turn. Mean absolute error was 10.95 percentage points compared with 18.15 for carrying the 144th reading forward. Shared batches and upstream interpolation can convey information across observations. These internal results have no prospective validation. The model does not estimate long-term T80.
-- [Design screen](public/curves/design.json). Five-fold ridge regression grouped by DOI on 34,011 PDP records from 6,153 papers. One-hot inputs use absorber, transport layers, architecture and pairs of material labels. See [selection and aggregation](scripts/build_design.py). MAE 3.49 PCE percentage points, R² 0.258. The screen ranks 665 existing combinations with at least two papers. Each paper contributes equally to a design summary. This is a tool for reviewing prior evidence and choosing follow-up experiments. It cannot validate new compositions or prove causal effects.
+| Model | MAE (pp) | RMSE (pp) | R² |
+| --- | ---: | ---: | ---: |
+| Tree ensemble | 2.962 | 3.96 | 0.412 |
+| CatBoost | 2.982 | 3.96 | 0.410 |
+| LightGBM | 2.983 | 4.00 | 0.399 |
+| Ridge + process | 3.146 | 4.09 | 0.372 |
+| Ridge, stack only | 3.488 | 4.44 | 0.258 |
+
+[Model catalog](public/curves/pce-index.json) · [Input definitions and device examples](public/curves/pce-inputs.json) · [Training script](scripts/build_pce_models.py)
+
+Choose an architecture, absorber, electron transport layer and hole transport layer. **Edit** opens the 14 additional inputs for the process models. These include area, band gap, absorber thickness, final annealing temperature and time, substrate, contact, deposition, solvent, atmosphere, quenching medium and additives in three layers. For the 665 stacks reported in at least two papers, the example settings come from a single real PDP device chosen for field coverage and common values, without using PCE. Each example links to its paper. Blank fields indicate missing or unsupported values. The browser offers common process labels only. Custom values persist across changes in the stack until reset.
+
+The models use the same 34,011 eligible rigid, opaque single cells from 6,153 papers in the PDP v1.0.1 archive, measured under AM 1.5 at 100 mW/cm². Input fields were joined by PDP record ID. Each DOI belongs to just one of five folds. Per-fold encoding uses training records only. The enhanced models use indicators of common labels and fragments of material names, along with numerical variables. Numeric blanks use a missing code and unrepresented categories have no active category indicator. The original ridge model uses the four stack fields and pair interactions. The ensemble averages the predictions of CatBoost and LightGBM equally. None of the predictors uses paper identity, publication year or measured current, voltage or fill factor. The gain over the original model includes the contribution of additional inputs.
+
+The [screening table](https://tmm-group.github.io/Perovskite-Atlas/#screening) averages held-out estimates for the actual devices within each paper, then gives papers equal weight. Measured PCE is the median of paper medians. **Use design** transfers a stack into a full-cohort predictor. A single example or edited process can produce a different estimate. The measured median covers all process settings for that stack. An unseen stack needs five or more records per material and two previously observed material pairs in the same architecture. Nonphysical live PCE estimates are withheld. Parity plots preserve all held-out predictions.
+
+### Retention after a nominal 150 hours
+
+| Model | MAE (pp) | RMSE (pp) | R² |
+| --- | ---: | ---: | ---: |
+| TabDPT distillation | 10.63 | 18.71 | 0.908 |
+| TabICL distillation | 10.66 | 18.71 | 0.908 |
+| CatBoost | 10.71 | 18.18 | 0.914 |
+| LightGBM | 10.73 | 18.73 | 0.908 |
+| Original histogram gradient boosting | 10.95 | 19.06 | 0.905 |
+
+[Model catalog and teacher scores](public/curves/ret-index.json) · [Example CSV](public/curves/early-mppt-402.csv) · [Training script](scripts/build_retention_models.py)
+
+Import a CSV with a pce_percent column and optional elapsed_h. Supply at least 144 ten-minute readings in percent. Only the first 144 are used. The target is the 900th reading relative to the mean of the first six readings. A first-hour average below 1% is excluded. Five consecutive blocks of trace IDs were held out in turn across 2,209 eligible MPPT traces. Carrying the last early reading forward gives an MAE of 18.15 pp. Built-in samples use held-out predictions. Uploaded files use the full-cohort fit, so reimporting the example can give a different value.
+
+The two pretrained teachers ran offline using 14 early features and a single estimator each. Their direct MAEs were 11.49 pp for [TabDPT v1.3](https://huggingface.co/Layer6/TabDPT) and 11.80 pp for [TabICLv2](https://huggingface.co/jingang/TabICL). Each distilled model uses 80 histogram-boosted trees with 65 early features. Targets mix 70% cross-fitted teacher predictions and 30% measured outcomes. For each outer validation split, teacher training also excludes the inner block receiving predictions. An otherwise matched student trained exclusively on measurements gave 10.85 pp. The website serves only student parameters for these options. Pretrained checkpoints and teacher inputs stay off the site.
+
+### Limits
+
+The plots put measured values on the horizontal axis and predictions on the vertical axis. The diagonal indicates agreement. MAE and RMSE use percentage points (pp). Every validation observation contributes to the metrics, including retention ratios outside the initial plot range. Large gains strongly affect R². These are internal results on the same folds used to compare models. Small differences may change on new experiments. Shared experimental batches and interpolation of the original traces can introduce dependence. The models support screening and short-term forecasting only. They cannot establish causality, validate new materials or predict long-term T80.
 
 ## Explore
 
@@ -105,6 +137,20 @@ python scripts/build_checkpoints.py
 python scripts/build_forecast.py
 python scripts/build_retention.py
 python scripts/build_design.py
+python scripts/build_pce_models.py ../atlas-cache/historical/raw.csv
+npm test
+npm run build
+```
+
+For a model refresh, first populate the private input cache using the source commands below. The PCE build uses the pinned historical data from that cache. Existing exports are sufficient to build the frontend without any training.
+
+To reproduce the two retention teachers, obtain [TabICLv2 regression](https://huggingface.co/jingang/TabICL/tree/main) (tabicl-regressor-v2-20260212.ckpt, BSD-3-Clause) and [TabDPT](https://huggingface.co/Layer6/TabDPT/tree/main) (tabdpt1_3.safetensors, Apache-2.0). Keep checkpoints and intermediate arrays outside the project. Teacher scripts verify file checksums. CPU tests used PyTorch 2.8.0, tabicl 2.2.1 and tabdpt 1.3.2 in a separate local environment with the project dependencies.
+
+```sh
+python scripts/build_tabicl_teacher.py --checkpoint ../tabicl.ckpt --out ../tabicl.npz
+python scripts/build_tabdpt_teacher.py --checkpoint ../tabdpt1_3.safetensors --out ../tabdpt.npz
+python scripts/compare_students.py ../tabicl.npz ../tabdpt.npz
+python scripts/build_retention_models.py --teacher ../tabicl.npz --tabdpt ../tabdpt.npz
 npm test
 npm run build
 ```

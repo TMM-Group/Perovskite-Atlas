@@ -1,3 +1,4 @@
+import { asset, modelList, readAsset, selectedModel } from './ModelPicker'
 import { useEffect, useState } from 'react'
 
 type Results = {
@@ -9,29 +10,29 @@ type Results = {
   rows: ([number, number, number, number] | null)[]
 }
 
-const url = './curves/forecast.json'
 const percent = (value: number) => value.toFixed(1) + '%'
 
 export function Forecast({ id }: { id: number }) {
-  const [results, setResults] = useState<Results | null>(null)
+  const [data, set] = useState<{ results: Results; url: string; name: string }>()
   const [failed, setFailed] = useState(false)
 
   useEffect(() => {
     const controller = new AbortController()
-    fetch(url, { signal: controller.signal })
-      .then((response) => {
-        if (!response.ok) throw Error('Forecast data unavailable')
-        return response.json()
+    modelList('ret', controller.signal)
+      .then(async (list) => {
+        const best = selectedModel('ret', list)
+        const results = await readAsset<Results>(best.validation, controller.signal)
+        if (!controller.signal.aborted) set({ results, name: best.name, url: asset(best.validation) })
       })
-      .then(setResults)
       .catch(() => {
         if (!controller.signal.aborted) setFailed(true)
       })
     return () => controller.abort()
   }, [])
 
-  if (!results)
+  if (!data)
     return <p role="status">{failed ? 'Forecast data unavailable.' : 'Loading retention estimates…'}</p>
+  const { results, name, url } = data
   const row = results.rows[id]
   const metrics = row
     ? [
@@ -48,7 +49,8 @@ export function Forecast({ id }: { id: number }) {
       {row ? (
         <>
           <p style={{ marginTop: 4 }}>
-            End of the 150 h window · Relative to the first-hour mean PCE of {row[3].toFixed(2)}%
+            {name} · End of the 150 h window · Relative to the first-hour mean PCE of {row[3].toFixed(2)}
+            %
           </p>
           <dl
             style={{
@@ -101,9 +103,9 @@ export function Forecast({ id }: { id: number }) {
           {results.above100} traces). Errors use percentage points (pp).
         </p>
         <p>
-          Persistence carries reading 144 forward. Gradient-boosted trees use only the first 144 readings
-          to predict the change through reading 900 (149 h 50 min after the first). Each of five
-          consecutive ID blocks was held out in turn.
+          Persistence carries reading 144 forward. The selected model uses only the first 144 readings to
+          estimate retention at reading 900 (149 h 50 min after the first). Each of five consecutive ID
+          blocks was held out in turn.
         </p>
         <p>
           Exploratory internal test on the authors’ cleaned and interpolated data. Interpolation may use

@@ -3,10 +3,11 @@ import { ChartScatter, Clock3, Download, FileUp } from 'lucide-react'
 import { Parity } from './Parity'
 import {
   type RetentionModel,
-  type RetentionPrediction,
+  type RetentionChoice as Choice,
   predictRetention,
   parseRetentionCSV,
-} from './retention'
+} from './retentionModels'
+import { useModels, readAsset, asset } from './ModelPicker'
 import { download } from './TracePlot'
 import { csvText } from './curves'
 import { fmt } from './data'
@@ -20,58 +21,46 @@ type Results = {
   source: string
   license: string
 }
-type Import = { file: string; result: RetentionPrediction }
+type Import = { file: string; values: number[] }
 type ModelData = { model: RetentionModel; results: Results }
+async function loadRetention(choice: Choice, signal: AbortSignal): Promise<ModelData> {
+  const [model, results] = await Promise.all([
+    readAsset<RetentionModel>(choice.model, signal),
+    readAsset<Results>(choice.validation, signal),
+  ])
+  if (
+    model.n !== choice.n ||
+    results.n !== choice.n ||
+    !results.rows?.length ||
+    Math.abs(results.mae - choice.mae) > 0.001
+  )
+    throw Error('Retention data mismatch')
+  return { model, results }
+}
 const current = () => location.hash.split('/')[1] ?? '402'
 export function RetentionLab() {
   const [sid, choose] = useState(current)
-  const [data, put] = useState<ModelData>()
-  const [retry, again] = useState(0)
-  const [failed, error] = useState(false)
+  const { ready, picker } = useModels('ret', loadRetention)
   useEffect(() => {
     const changed = () => choose(current())
     window.addEventListener('hashchange', changed)
-    const c = new AbortController()
-    error(false)
-    const read = async (name: string) => {
-      const r = await fetch('./curves/' + name + '.json?v=1.3', { signal: c.signal })
-      if (!r.ok) throw Error()
-      return r.json()
-    }
-    Promise.all([read('retention'), read('forecast')])
-      .then(([model, results]) => {
-        if (model.n !== results.n || !results.rows?.length) throw Error()
-        put({ model, results })
-      })
-      .catch(() => {
-        if (!c.signal.aborted) error(true)
-      })
-    return () => {
-      c.abort()
-      window.removeEventListener('hashchange', changed)
-    }
-  }, [retry])
+    return () => window.removeEventListener('hashchange', changed)
+  }, [])
+  const data = ready?.value
   const points = useMemo(
     () => data?.results.rows.flatMap((r): [number, number][] => (r ? [[r[1], r[0]]] : [])),
     [data],
   )
-  if (failed)
-    return (
-      <p role="alert">
-        Could not load the retention model.{' '}
-        <button className="link" onClick={() => again(retry + 1)}>
-          Retry
-        </button>
-      </p>
-    )
-  if (!data || !points) return <p role="status">Loading model…</p>
+  if (!ready || !data || !points) return picker
+  const { choice } = ready
   const r = data.results
   const valid = /^\d+$/.test(sid) && +sid < r.rows.length
   return (
     <div className="modelPage">
+      {picker}
       <div className="modelPair">
         {valid ? (
-          <TraceInput key={sid} sid={+sid} {...data} />
+          <TraceInput key={sid} choice={choice} sid={+sid} {...data} />
         ) : (
           <section className="panel modelBlock">
             <p>
@@ -87,19 +76,31 @@ export function RetentionLab() {
             </h2>
           </div>
           <p className="labLead">Five-fold validation by consecutive blocks of trace IDs</p>
-          <Parity kind="retention" points={points} modelName="Histogram gradient boosting" />
+          <Parity kind="retention" points={points} key={choice.id} modelName={choice.name} />
         </section>
       </div>
       <section className="panel modelBlock methodBlock">
         <h3>How to interpret this model</h3>
         <p>
-          The model estimates efficiency retention at the end of a nominal 150-hour test. Its mean
-          absolute error was <strong>{r.mae.toFixed(2)} percentage points</strong> on {fmt(r.n)} held-out
-          traces. Carrying the 24-hour reading forward gave {r.naiveMae.toFixed(2)} points. The model
-          cannot predict long-term T₈₀.
+          {choice.description} Its mean absolute error was{' '}
+          <strong>{r.mae.toFixed(2)} percentage points</strong> on {fmt(r.n)} held-out traces. Carrying
+          the 24-hour reading forward gave {r.naiveMae.toFixed(2)} points. The model cannot predict
+          long-term T₈₀.
         </p>
         <details>
           <summary>Training, validation and sources</summary>
+          <p>
+            Models are ranked by mean absolute error (MAE) in percentage points. These five folds were
+            also used for model comparison. Small differences may not carry over to other experiments.
+          </p>
+          {choice.teacher && (
+            <p>
+              The <a href={choice.teacher.source}>{choice.teacher.name}</a> foundation model (
+              <a href={choice.teacher.license}>license</a>) was run offline. Its standalone MAE was{' '}
+              {choice.teacher.mae.toFixed(2)} pp. The student learned from teacher predictions made with
+              the target block excluded. The entire outer test block was excluded from both models.
+            </p>
+          )}
           <p>
             The first six measurements set the reference. The first 144 ten-minute readings supply the
             features, including hourly means, recent variation and early changes. The target is the 900th
@@ -118,15 +119,15 @@ export function RetentionLab() {
           </p>
           <p>
             Hartono et al. · <a href="https://doi.org/10.5281/zenodo.8185883">Zenodo v1.0</a> ·{' '}
-            <a href={r.license}>CC BY 4.0</a>. Atlas computed features, fit 80 boosted trees and
-            evaluated predictions.
+            <a href={r.license}>CC BY 4.0</a>. Atlas computed features, fitted models and evaluated
+            predictions.
           </p>
           <p>
-            <a href="./curves/retention.json" download>
+            <a href={asset(choice.model)} download>
               Model · JSON
             </a>{' '}
             ·{' '}
-            <a href="./curves/forecast.json" download>
+            <a href={asset(choice.validation)} download>
               Validation data · JSON
             </a>
           </p>
@@ -135,9 +136,18 @@ export function RetentionLab() {
     </div>
   )
 }
-function TraceInput({ sid, model, results }: { sid: number } & ModelData) {
-  const [upload, set] = useState<Import>()
-  const [error, report] = useState('')
+function TraceInput({ sid, model, results, choice }: { sid: number; choice: Choice } & ModelData) {
+  const [input, set] = useState<Import>()
+  const { upload, failure } = useMemo(() => {
+    if (!input) return {}
+    try {
+      return { upload: { file: input.file, result: predictRetention(model, input.values) } }
+    } catch (e) {
+      return { failure: e instanceof Error ? e.message : 'Could not evaluate these readings.' }
+    }
+  }, [input, model])
+  const [parseError, report] = useState('')
+  const error = parseError || failure
   const [busy, wait] = useState(false)
   const generation = useRef(0)
   const browse = useRef<HTMLInputElement>(null)
@@ -156,8 +166,7 @@ function TraceInput({ sid, model, results }: { sid: number } & ModelData) {
     try {
       if (file.size > 2 * 1024 * 1024) throw Error('Use a CSV file up to 2 MB.')
       const values = parseRetentionCSV(await file.text())
-      const result = predictRetention(model, values)
-      if (generation.current === n) set({ file: file.name, result })
+      if (generation.current === n) set({ file: file.name, values })
     } catch (e) {
       if (generation.current === n) report(e instanceof Error ? e.message : 'Could not read this file.')
     } finally {
@@ -170,11 +179,13 @@ function TraceInput({ sid, model, results }: { sid: number } & ModelData) {
   const label = upload ? 'Uploaded data · full model' : 'Trace #' + sid + ' · held out'
   const exportResult = () =>
     download(
-      'atlas-retention.csv',
+      'atlas-retention-' + choice.id + '.csv',
       '\ufeff' +
         csvText(
           [
             'input',
+            'model',
+            'validation_mae_pp',
             'predicted_retention_pct',
             'first_hour_pce_pct',
             'retention_at_24h_pct',
@@ -186,6 +197,8 @@ function TraceInput({ sid, model, results }: { sid: number } & ModelData) {
           [
             [
               label,
+              choice.name,
+              choice.mae,
               prediction!,
               reference!,
               last!,
@@ -206,7 +219,7 @@ function TraceInput({ sid, model, results }: { sid: number } & ModelData) {
           Predict 150 h retention
         </h2>
       </div>
-      <p className="labLead">Histogram gradient boosting · First 24 h of MPPT</p>
+      <p className="labLead">{choice.name} · First 24 h of MPPT</p>
       <div className="exampleRow">
         <label>
           Example

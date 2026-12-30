@@ -613,3 +613,25 @@ These source data are licensed under CC BY 4.0.
 https://creativecommons.org/licenses/by/4.0/
 Two daily stability series are selected from the PERLA Extract v2 reference
 set for DOI 10.1021/acsaem.9b01928. The plotted series use day 1 as reference.
+
+Atlas 1.4 model comparisons
+The pce-* files use the same Jacobsson et al. PDP data and license as
+design.json. Atlas linked devices by Ref_ID, selected additional inputs
+and representative records, trained regressors, and computed validation
+pairs and paper-level summaries. doi:10.5281/zenodo.5837035 (CC BY 4.0).
+
+The ret-* files use the Hartono et al. MPPT measurements, with derived
+features, normalization, model fitting and five-fold validation by Atlas.
+doi:10.5281/zenodo.8185883 (CC BY 4.0).
+https://creativecommons.org/licenses/by/4.0/
+
+The two distillation options use predictions from offline teachers.
+TabDPT v1.3 by Layer 6, Apache-2.0
+https://huggingface.co/Layer6/TabDPT
+https://www.apache.org/licenses/LICENSE-2.0
+TabICLv2 by Qu et al., BSD-3-Clause
+https://huggingface.co/jingang/TabICL
+https://github.com/soda-inria/tabicl/blob/main/LICENSE
+https://arxiv.org/abs/2602.11139
+Only the independently fitted tree students are served for these options.
+Neither teacher code nor pretrained checkpoints are redistributed here.

@@ -123,15 +123,7 @@ export function parseRetentionCSV(text: string): number[] {
 }
 const mean = (values: readonly number[]) => values.reduce((total, v) => total + v, 0) / values.length
 
-export function predictRetention(model: RetentionModel, values: readonly number[]): RetentionPrediction {
-  if (
-    model.early !== count ||
-    model.binsPerHour !== perHour ||
-    model.minReference !== 1 ||
-    model.samples !== 900 ||
-    model.trees.length !== 80
-  )
-    throw Error('Incompatible retention model. Reload the page.')
+export function retentionFeatures(values: readonly number[]) {
   const reference = referencePce(values)
   const early = values.slice(0, count)
   const last = early[count - 1]
@@ -158,6 +150,24 @@ export function predictRetention(model: RetentionModel, values: readonly number[
     Math.sqrt(mean(recent.map((v) => (v - avg) ** 2))),
     Math.max(...r) - r[23],
   ]
+  return { reference, early, persistence, x }
+}
+
+export function predictRetention(model: RetentionModel, values: readonly number[]): RetentionPrediction {
+  if (
+    model.early !== count ||
+    model.binsPerHour !== perHour ||
+    model.minReference !== 1 ||
+    model.samples !== 900 ||
+    model.trees.length !== 80
+  )
+    throw Error('Incompatible retention model. Reload the page.')
+  const input = retentionFeatures(values)
+  const predicted = Math.max(0, input.persistence + treeDelta(model, input.x))
+  return retentionResult(input, model, predicted)
+}
+
+export function treeDelta(model: RetentionModel, x: number[]) {
   let delta = model.intercept
   for (const tree of model.trees) {
     let node = tree[0]
@@ -169,7 +179,14 @@ export function predictRetention(model: RetentionModel, values: readonly number[
     }
     delta += node
   }
-  const predicted = Math.max(0, persistence + delta)
+  return delta
+}
+
+export function retentionResult(
+  { reference, early, persistence, x }: ReturnType<typeof retentionFeatures>,
+  model: Pick<RetentionModel, 'maxPce' | 'bounds'>,
+  predicted: number,
+): RetentionPrediction {
   const finalPce = (predicted * reference) / 100
   if (!Number.isFinite(finalPce) || finalPce > 100)
     throw Error('The estimated PCE is outside physical bounds. Check input units and sampling.')

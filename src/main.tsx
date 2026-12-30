@@ -60,9 +60,7 @@ function Subnav({ keys, page, source }: { keys: readonly Page[]; page: Page; sou
                 ? 'PCE prediction'
                 : k === 'screening'
                   ? 'Design screening'
-                  : k === 'retention'
-                    ? 'Retention'
-                    : pages[k]}
+                  : pages[k]}
           </a>
         ))}
       </div>
@@ -241,7 +239,7 @@ function App() {
       </main>
       <footer className="container">
         <span>
-          Perovskite Atlas v1.3 · <a href="https://tmm-group.github.io/">TMM Group</a>
+          Perovskite Atlas v1.4 · <a href="https://tmm-group.github.io/">TMM Group</a>
         </span>
         <div>
           <a href="#download">Data sources &amp; licenses</a>
