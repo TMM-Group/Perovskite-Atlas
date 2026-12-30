@@ -90,6 +90,9 @@ export function Forecast({ id }: { id: number }) {
         <strong style={{ color: 'var(--ink)' }}>{results.mae.toFixed(2)} percentage points</strong> for
         the model and {results.naiveMae.toFixed(2)} for persistence.
       </p>
+      <p>
+        <a href={'#retention/' + id}>View validation and predict from your own trace →</a>
+      </p>
       <details className="forecastHelp" style={{ marginTop: 8, fontSize: '.84rem' }}>
         <summary>How the estimates were tested</summary>
         <p>

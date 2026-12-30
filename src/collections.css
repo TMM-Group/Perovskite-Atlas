@@ -1,0 +1,443 @@
+/* An overview of the independent record and measurement collections. */
+.top > .container {
+  gap: clamp(28px, 8vw, 150px);
+}
+.top nav {
+  gap: clamp(24px, 3vw, 56px);
+}
+.top nav a {
+  font-size: 1rem;
+  padding: 0 3px;
+}
+.atlasMain {
+  padding-top: clamp(16px, 1.8vw, 28px);
+}
+.atlasMain .heading {
+  padding: 0 3px var(--gap);
+}
+.atlasMain .heading p {
+  margin: 0;
+  font-size: 0.95rem;
+}
+.atlasMain .heading .actions .btn {
+  min-height: 39px;
+}
+.catalog {
+  display: grid;
+  grid-template-columns: 1fr 1.19fr;
+  gap: var(--gap);
+}
+.catalogCard {
+  padding: clamp(17px, 1.65vw, 26px) clamp(16px, 2.05vw, 34px);
+  --accent: var(--brand);
+}
+.curveCatalog {
+  --accent: var(--cv-alt);
+}
+.catalogLink {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  margin-bottom: 19px;
+}
+.catalogLink small {
+  color: var(--muted);
+  font-size: 0.79rem;
+  font-weight: 500;
+  padding: 3px 9px;
+  border-radius: 12px;
+  background: var(--soft);
+  letter-spacing: 0;
+}
+.catalogLink h2 {
+  font-size: 1.08rem;
+  font-weight: 670;
+  letter-spacing: -0.028em;
+}
+.catalogLink svg {
+  color: var(--accent);
+}
+.catalogLink svg:last-child {
+  margin-left: auto;
+  transition: transform 0.15s;
+}
+.catalogLink:hover,
+.catalogMetrics a:hover {
+  text-decoration: none;
+  color: var(--accent);
+}
+.catalogLink:hover svg:last-child {
+  transform: translate(2px, -2px);
+}
+.catalogMetrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.curveCatalog .catalogMetrics,
+.curveSourcesRow {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.catalogMetrics > * {
+  text-align: left;
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  color: var(--ink);
+}
+.catalogMetrics > * + * {
+  padding-left: clamp(16px, 1.9vw, 32px);
+  border-left: 1px solid var(--line);
+}
+.catalogMetrics b {
+  font-size: clamp(1.6rem, 2.18vw, 2.22rem);
+  letter-spacing: -0.045em;
+  font-weight: 710;
+  line-height: 1.15;
+}
+.catalogMetrics span {
+  font-size: 0.89rem;
+  color: var(--muted);
+  font-weight: 500;
+}
+.catalogMetrics > *:hover b {
+  color: var(--accent);
+}
+.catalogSources {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+  padding-top: 13px;
+  border-top: 1px solid var(--line);
+  font-size: 0.81rem;
+  color: var(--muted);
+}
+.catalogSources a {
+  color: var(--muted);
+  font-weight: 500;
+}
+.catalogSources a:hover {
+  color: var(--accent);
+}
+.curveSourcesRow {
+  display: grid;
+  gap: 0;
+}
+.curveSourcesRow a:first-child {
+  grid-column: span 2;
+}
+.curveSourcesRow a + a {
+  padding-left: calc(clamp(16px, 1.9vw, 32px) + 1px);
+}
+.cv-shell.cv-guide {
+  margin-top: var(--gap);
+}
+.sectionBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin: 0 0 var(--gap);
+  padding: 0 2px;
+  flex-wrap: wrap;
+}
+.sectionLinks,
+.curveBar .cv-tabs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: clamp(16px, 1.9vw, 34px);
+  border: none;
+  margin: 0;
+}
+.sectionLinks a,
+.curveBar .cv-tabs a {
+  color: var(--muted);
+  font-size: 0.95rem;
+  font-weight: 550;
+  padding: 7px 0;
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  border: none;
+}
+.sectionLinks a[aria-current],
+.curveBar .cv-tabs a[aria-current] {
+  color: var(--brand);
+  font-weight: 670;
+}
+.sectionLinks a[aria-current]:before,
+.curveBar .cv-tabs a[aria-current]:before {
+  display: none;
+}
+.sectionLinks a:hover,
+.curveBar .cv-tabs a:hover {
+  color: var(--brand);
+  text-decoration: none;
+}
+.sectionLinks a[aria-current] {
+  box-shadow: inset 0 -2px var(--brand);
+}
+.curveBar .cv-tabs a[aria-current] {
+  box-shadow: inset 0 -2px currentColor;
+}
+.curveBar .cv-tabs small {
+  font-size: 0.76rem;
+  font-weight: 580;
+  letter-spacing: 0;
+  background: var(--header);
+  padding: 2px 7px;
+  border-radius: 6px;
+}
+.curveBar .cv-tabs a[aria-current] small {
+  background: var(--tint);
+}
+.sectionSource,
+.guideSource {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+  font-weight: 570;
+  font-size: 0.85rem;
+}
+.sectionSource span,
+.guideSource span {
+  color: var(--muted);
+  font-weight: 450;
+}
+.sectionSource span:after,
+.guideSource span:after {
+  content: '';
+  display: inline-block;
+  vertical-align: -0.15em;
+  width: 1px;
+  height: 1em;
+  background: var(--field);
+  margin-left: 9px;
+}
+.sectionSource svg {
+  color: var(--cv-alt);
+}
+.guideSource {
+  margin-bottom: 14px;
+}
+.curveTail {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 20px;
+  align-items: center;
+  margin: 12px 2px;
+}
+.curveTail a {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 0.85rem;
+}
+.curveTail p {
+  margin: 0;
+}
+@media (max-width: 1190px) {
+  .catalog {
+    grid-template-columns: 0.87fr 1.13fr;
+  }
+  .catalogMetrics span {
+    font-size: 0.81rem;
+  }
+  .catalogSources {
+    font-size: 0.77rem;
+  }
+  .curveBar .cv-tabs a {
+    font-size: 0.86rem;
+  }
+  .curveBar .cv-tabs {
+    gap: 17px;
+  }
+  .top > .container {
+    gap: 5vw;
+  }
+  .top nav {
+    gap: 2.5vw;
+  }
+}
+@media (max-width: 1000px) {
+  .catalogMetrics > * + * {
+    padding-left: 12px;
+  }
+  .curveSourcesRow a + a {
+    padding-left: 13px;
+  }
+  .catalogSources {
+    font-size: 0.75rem;
+    gap: 4px;
+  }
+  .curveSourcesRow {
+    gap: 0;
+  }
+  .top nav a {
+    font-size: 0.9rem;
+  }
+  .curveBar .cv-tabs a {
+    gap: 4px;
+  }
+}
+@media (max-width: 890px) {
+  .top > .container {
+    gap: 0;
+  }
+  .top nav {
+    gap: 12px;
+  }
+  .catalog {
+    grid-template-columns: 1fr;
+  }
+  .catalogCard {
+    padding: 17px 20px;
+  }
+  .catalogLink {
+    margin-bottom: 12px;
+  }
+  .catalogSources {
+    padding-top: 10px;
+    margin-top: 11px;
+  }
+  .catalogMetrics > * + * {
+    padding-left: 20px;
+  }
+  .curveSourcesRow a + a {
+    padding-left: 21px;
+  }
+  .atlasMain .heading p {
+    font-size: 0.89rem;
+  }
+}
+@media (max-width: 680px) {
+  .sectionLinks {
+    width: 100%;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .sectionLinks a {
+    font-size: clamp(0.75rem, 3.18vw, 0.91rem);
+  }
+  .sectionSource,
+  .guideSource {
+    font-size: 0.8rem;
+  }
+  .curveBar .cv-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+    width: 100%;
+  }
+  .curveBar .cv-tabs a {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: 9px 8px;
+    gap: 5px;
+    font-size: 0.81rem;
+  }
+  .curveBar .cv-tabs a[aria-current] {
+    box-shadow: none;
+    border-color: var(--brand);
+    background: var(--tint);
+  }
+  .curveBar .cv-tabs small {
+    margin-left: auto;
+    background: transparent;
+    padding: 0;
+    font-size: 0.72rem;
+  }
+  .top nav a {
+    padding: 0 1px;
+  }
+}
+@media (max-width: 560px) {
+  .top nav {
+    flex-wrap: nowrap;
+    gap: 0;
+    justify-content: space-between;
+    height: 42px;
+    padding-bottom: 0;
+  }
+  .top nav a,
+  .top nav a:nth-child(n + 5) {
+    flex-basis: auto;
+    font-size: clamp(0.72rem, 3.22vw, 0.88rem);
+    height: 100%;
+  }
+  .top nav a[aria-current]::after {
+    left: 0;
+    right: 0;
+  }
+  .catalogMetrics > * + * {
+    padding-left: 12px;
+  }
+  .curveSourcesRow a + a {
+    padding-left: 13px;
+  }
+  .catalogMetrics span {
+    font-size: 0.8rem;
+  }
+  .catalogCard {
+    padding: 15px;
+  }
+  .catalogLink h2 {
+    font-size: 1rem;
+  }
+  .curveCatalog .catalogMetrics span {
+    font-size: clamp(0.65rem, 2.85vw, 0.78rem);
+  }
+  .curveCatalog .catalogMetrics b {
+    font-size: clamp(1.18rem, 5.1vw, 1.46rem);
+  }
+  .curveCatalog .catalogMetrics,
+  .curveSourcesRow {
+    grid-template-columns: 1fr 1.28fr 1.43fr 1.1fr;
+  }
+  .curveCatalog .catalogMetrics > * + * {
+    padding-left: 9px;
+  }
+  .curveSourcesRow a + a {
+    padding-left: 10px;
+  }
+  .curveSourcesRow {
+    font-size: 0.73rem;
+  }
+  .atlasMain .heading .actions {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 395px) {
+  .curveBar .cv-tabs svg {
+    display: none;
+  }
+  .curveBar .cv-tabs a {
+    font-size: 0.755rem;
+  }
+  .sectionLinks a {
+    font-size: 0.735rem;
+  }
+}
+@media (max-width: 352px) {
+  .sectionLinks a {
+    font-size: 0.68rem;
+  }
+  .top nav a {
+    font-size: 0.68rem;
+  }
+  .curveCatalog .catalogMetrics span {
+    font-size: 0.62rem;
+  }
+  .catalogCard {
+    padding: 12px;
+  }
+  .catalogSources {
+    font-size: 0.69rem;
+  }
+}

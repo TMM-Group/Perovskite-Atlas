@@ -603,6 +603,13 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 Atlas calculated the additional retention forecasts from the published MPPT
 series. Source and changes accompany curves/forecast.json. Atlas calculated
 the device screening estimates from the CC BY 4.0 PDP v1.0.1 collection.
-Both model files provide internal validation estimates only.
+Atlas 1.3 includes separate internal validation predictions and full fits
+for local use. Jacobsson et al. (doi:10.5281/zenodo.5837035) supply the PDP
+records used for design.json and design-parity.json. Hartono et al.
+(doi:10.5281/zenodo.8185883) supply the measurements for forecast.json,
+retention.json and the 144-reading excerpt early-mppt-402.csv. Atlas
+filtered records, trained models, and calculated the validation scores.
+These source data are licensed under CC BY 4.0.
+https://creativecommons.org/licenses/by/4.0/
 Two daily stability series are selected from the PERLA Extract v2 reference
 set for DOI 10.1021/acsaem.9b01928. The plotted series use day 1 as reference.

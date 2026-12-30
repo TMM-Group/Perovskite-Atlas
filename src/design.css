@@ -109,3 +109,305 @@
     padding: 14px;
   }
 }
+.modelPage {
+  display: grid;
+  gap: var(--gap);
+}
+.modelPair {
+  display: grid;
+  grid-template-columns: minmax(0, 0.98fr) minmax(0, 1.12fr);
+  gap: var(--gap);
+}
+.modelBlock {
+  padding: clamp(18px, 1.8vw, 28px);
+  min-width: 0;
+}
+.modelTop,
+.modelTop h2,
+.toolLink,
+.labButtons,
+.exampleRow,
+.exampleRow label,
+.useDesign {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.modelTop {
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.modelTop h2 {
+  font-size: clamp(1.05rem, 1.36vw, 1.26rem);
+}
+.modelTop h2 svg {
+  color: var(--brand);
+}
+.toolLink {
+  font-size: 0.82rem;
+  gap: 5px;
+}
+.labLead {
+  font-size: 0.88rem;
+  margin: 6px 0 20px;
+}
+.predictFields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 14px;
+}
+.predictFields label,
+.exampleRow label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  min-width: 0;
+}
+.predictFields label span {
+  display: block;
+  margin-bottom: 7px;
+}
+.predictFields select,
+.exampleRow select {
+  appearance: auto;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--field);
+  padding: 9px;
+  border-radius: 8px;
+  width: 100%;
+  font-size: 0.92rem;
+  min-width: 0;
+  font-weight: 460;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  height: 42px;
+}
+.exampleRow {
+  gap: 14px;
+}
+.exampleRow label {
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+}
+.exampleRow {
+  align-items: flex-end;
+}
+.exampleRow .btn {
+  min-height: 42px;
+}
+.stackDetail {
+  font-size: 0.845rem;
+  color: var(--muted);
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  margin: 14px 0;
+}
+.stackDetail span,
+.stackDetail b {
+  margin-left: 0.66em;
+}
+.stackDetail span {
+  color: var(--brand);
+  font-size: 0.82rem;
+  font-weight: 550;
+}
+.inference {
+  background: color-mix(in srgb, var(--tint) 55%, var(--panel));
+  border: 1px solid color-mix(in srgb, var(--brand) 14%, var(--panel));
+  border-radius: 11px;
+  padding: 17px 18px;
+  margin: 18px 0 14px;
+  overflow-wrap: anywhere;
+}
+.inference.unsupported,
+.inference.unseen {
+  border-color: color-mix(in srgb, var(--cv-warm) 32%, var(--panel));
+  background: color-mix(in srgb, var(--cv-warm) 6%, var(--panel));
+}
+.predictionNumbers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+.predictionNumbers div {
+  display: grid;
+  align-content: space-between;
+  gap: 4px;
+}
+.predictionNumbers div + div {
+  padding-left: 16px;
+  border-left: 1px solid color-mix(in srgb, var(--brand) 18%, var(--line));
+}
+.predictionNumbers span {
+  font-size: 0.84rem;
+  font-weight: 520;
+  color: var(--muted);
+}
+.predictionNumbers strong {
+  font-size: clamp(1.6rem, 2.15vw, 2.08rem);
+  letter-spacing: -0.045em;
+  color: var(--brand);
+}
+.predictionNumbers div + div strong {
+  color: var(--ink);
+}
+.inference p,
+.labSmall,
+.labLinks,
+.modelWarn,
+.inputHelp p {
+  font-size: 0.84rem;
+  line-height: 1.55;
+}
+.inference b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.inference p,
+.labSmall,
+.modelWarn {
+  margin-top: 12px;
+}
+.labLinks {
+  margin-top: 6px;
+}
+.modelWarn {
+  color: var(--cv-warm);
+}
+.labButtons {
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+.labButtons .btn,
+.exampleRow .btn {
+  font-size: 0.88rem;
+  min-height: 40px;
+  gap: 7px;
+}
+.modelPage summary {
+  cursor: pointer;
+  color: var(--brand);
+  font-size: 0.87rem;
+  font-weight: 550;
+  margin-top: 14px;
+}
+.methodBlock h3 {
+  font-size: 1rem;
+}
+.methodBlock p {
+  margin-top: 8px;
+  font-size: 0.89rem;
+  line-height: 1.6;
+}
+.methodBlock strong {
+  color: var(--ink);
+}
+.inputHelp p {
+  margin-top: 8px;
+}
+.useDesign {
+  display: inline-flex;
+  white-space: nowrap;
+  gap: 2px;
+}
+@media (max-width: 1110px) and (min-width: 941px) {
+  .modelPair {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  }
+  .predictFields {
+    gap: 12px;
+  }
+  .predictFields label {
+    font-size: 0.78rem;
+  }
+  .exampleRow {
+    gap: 8px;
+  }
+  .predictionNumbers span {
+    font-size: 0.78rem;
+  }
+}
+@media (max-width: 940px) {
+  .modelPair {
+    grid-template-columns: 1fr;
+  }
+  .modelBlock {
+    padding: 20px;
+  }
+  .labLead {
+    margin-bottom: 15px;
+  }
+}
+@media (max-width: 560px) {
+  .modelBlock {
+    padding: 16px;
+  }
+  .predictFields {
+    gap: 12px 10px;
+  }
+  .predictFields label {
+    font-size: 0.795rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+  .predictFields select,
+  .exampleRow select {
+    font-size: 0.85rem;
+    padding: 7px;
+  }
+  .predictionNumbers strong {
+    font-size: 1.45rem;
+  }
+  .predictionNumbers {
+    gap: 8px;
+  }
+  .predictionNumbers div + div {
+    padding-left: 10px;
+  }
+  .predictionNumbers span {
+    font-size: 0.78rem;
+  }
+  .labButtons .btn,
+  .exampleRow .btn {
+    padding: 0 10px;
+    font-size: 0.82rem;
+  }
+  .labButtons .link {
+    font-size: 0.86rem;
+  }
+  .labLead {
+    font-size: 0.8rem;
+  }
+  .inference {
+    padding: 13px;
+  }
+}
+@media (max-width: 370px) {
+  .modelBlock {
+    padding: 12px;
+  }
+  .predictionNumbers span {
+    font-size: 0.72rem;
+  }
+  .toolLink {
+    font-size: 0.76rem;
+  }
+  .modelTop {
+    gap: 5px;
+  }
+  .modelTop h2 {
+    font-size: 1rem;
+  }
+  .exampleRow {
+    gap: 8px;
+  }
+}
+.stackDetail .printFormula {
+  font-size: inherit;
+  color: var(--ink);
+  margin: 0;
+}

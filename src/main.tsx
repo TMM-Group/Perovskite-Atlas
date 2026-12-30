@@ -19,7 +19,9 @@ import Landscape from './Landscape'
 import { Stability } from './Stability'
 import { Curves } from './Curves'
 import { Design } from './Design'
+import { RetentionLab } from './RetentionLab'
 import './revision.css'
+import './collections.css'
 
 const pages = {
   overview: 'Overview',
@@ -27,16 +29,59 @@ const pages = {
   materials: 'Materials',
   curves: 'Curves',
   stability: 'Stability',
-  design: 'Design',
+  design: 'PCE prediction',
+  retention: 'Retention prediction',
+  screening: 'Design screening',
   download: 'Download',
 }
 type Page = keyof typeof pages
+const devicePages = ['explorer', 'materials', 'stability'] as const
+const modelPages = ['design', 'retention', 'screening'] as const
+const primary = [
+  ['overview', 'Overview'],
+  ['explorer', 'Devices'],
+  ['curves', 'Curves'],
+  ['design', 'Models'],
+  ['download', 'Download'],
+] as const
+function Subnav({ keys, page, source }: { keys: readonly Page[]; page: Page; source: string }) {
+  return (
+    <div className="sectionBar">
+      <div
+        className="sectionLinks"
+        role="navigation"
+        aria-label={keys === devicePages ? 'Device views' : 'Model views'}
+      >
+        {keys.map((k) => (
+          <a href={'#' + k} key={k} aria-current={k === page ? 'page' : undefined}>
+            {k === 'explorer'
+              ? 'Explorer'
+              : k === 'design'
+                ? 'PCE prediction'
+                : k === 'screening'
+                  ? 'Design screening'
+                  : k === 'retention'
+                    ? 'Retention'
+                    : pages[k]}
+          </a>
+        ))}
+      </div>
+      <a className="sectionSource" href="#download">
+        <span>{keys === devicePages ? 'Device data' : 'Training data'}</span>
+        {source}
+      </a>
+    </div>
+  )
+}
 const pageNow = (): Page =>
   Object.hasOwn(pages, location.hash.slice(1).split('/')[0])
     ? (location.hash.slice(1).split('/')[0] as Page)
     : 'overview'
 function App() {
   const [page, setPage] = useState(pageNow)
+  const deviceView = devicePages.some((k) => k === page)
+  const modelView = modelPages.some((k) => k === page)
+  const section = deviceView ? 'explorer' : modelView ? 'design' : page
   const [dark, setDark] = useState(() => localStorage.getItem('atlas-theme') === 'dark')
   const [popup, show] = useState<'help' | 'compare' | 'filters' | Device | null>(null)
   const [all, setAll] = useState<Device[]>([]),
@@ -89,16 +134,10 @@ function App() {
             <img width="37" height="37" src="./crystal.svg" alt="" />
             Perovskite Atlas
           </a>
-          <nav>
-            {Object.entries(pages).map(([key, name]) => (
-              <a key={key} href={'#' + key} aria-current={key === page ? 'page' : undefined}>
-                {key === 'explorer' ? (
-                  <>
-                    <span className="navLong">Device </span>Explorer
-                  </>
-                ) : (
-                  name
-                )}
+          <nav aria-label="Primary">
+            {primary.map(([key, name]) => (
+              <a key={key} href={'#' + key} aria-current={key === section ? 'page' : undefined}>
+                {name}
               </a>
             ))}
           </nav>
@@ -116,11 +155,28 @@ function App() {
           </div>
         </div>
       </header>
-      <main className="container">
+      <main className={'container atlasMain route-' + page}>
+        <h1 className="visuallyHidden">{pages[page]}</h1>
+        {deviceView && (
+          <Subnav
+            page={page}
+            keys={devicePages}
+            source={page === 'stability' ? 'PDP · reported tests' : 'PDP + PERLA'}
+          />
+        )}
+        {modelView && (
+          <Subnav
+            page={page}
+            keys={modelPages}
+            source={page === 'retention' ? 'Hartono et al. · Zenodo' : 'PDP v1.0.1'}
+          />
+        )}
         {page === 'curves' ? (
           <Curves />
-        ) : page === 'design' ? (
-          <Design explore={explore} />
+        ) : page === 'retention' ? (
+          <RetentionLab />
+        ) : page === 'design' || page === 'screening' ? (
+          <Design explore={explore} screening={page === 'screening'} />
         ) : !all.length ? (
           <div className="empty" role="status">
             {error ? (
@@ -152,7 +208,6 @@ function App() {
           <>
             <div className="heading">
               <div>
-                <h1>Device Explorer</h1>
                 <p role="status">
                   {fmt(rows.length)} device record{rows.length === 1 ? '' : 's'} · {fmt(pubs)}{' '}
                   publication DOI{pubs === 1 ? '' : 's'}
@@ -186,7 +241,7 @@ function App() {
       </main>
       <footer className="container">
         <span>
-          Perovskite Atlas v1.2 · <a href="https://tmm-group.github.io/">TMM Group</a>
+          Perovskite Atlas v1.3 · <a href="https://tmm-group.github.io/">TMM Group</a>
         </span>
         <div>
           <a href="#download">Data sources &amp; licenses</a>

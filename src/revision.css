@@ -1,4 +1,4 @@
-/* Seven views, including deep links to individual experimental traces. */
+/* Shared layout, including deep links to individual experimental traces. */
 .top > .container {
   gap: clamp(28px, 5vw, 90px);
 }

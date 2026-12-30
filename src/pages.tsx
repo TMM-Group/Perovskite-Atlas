@@ -1,16 +1,15 @@
-import { PVGuide, CurveSources } from './Curves'
+import { PVGuide, CurveSources, seriesInfo } from './Curves'
 import { useMemo, useState } from 'react'
 import {
   Database,
-  BookOpen,
+  ArrowUpRight,
   FileJson,
   FileSpreadsheet,
   ExternalLink,
   Download,
   Check,
   Copy,
-  Sun,
-  Layers,
+  ChartSpline,
 } from 'lucide-react'
 import {
   type Device,
@@ -83,12 +82,6 @@ export function Materials({ all, explore }: Props) {
   const filtered = groupsData.filter(([v]) => norm(v).includes(norm(q)))
   return (
     <>
-      <div className="heading">
-        <div>
-          <h1>Materials</h1>
-          <p>Browse reported compositions and layer sequences across the full snapshot.</p>
-        </div>
-      </div>
       <section className="panel directory">
         <div className="switcher">
           {(Object.keys(groups) as MaterialKey[]).map((k) => (
@@ -191,49 +184,62 @@ export function Overview({ all, explore }: Props) {
     [all],
   )
   const high = Math.max(...annual.map((x) => x[metric] || 0)) || 1
-  const overall = useMemo(() => stats(all, 'pce'), [all])
-  const indicators = [
-    { icon: Database, name: 'Device records', value: fmt(all.length) },
-    { icon: BookOpen, name: 'Distinct DOIs', value: fmt(publications(all)) },
-    {
-      icon: Layers,
-      name: 'Absorber labels',
-      value: fmt(new Set(all.map((d) => d.composition).filter(Boolean)).size),
-    },
-    {
-      icon: Sun,
-      name: 'Median PCE',
-      value: overall.middle == null ? '—' : overall.middle.toFixed(2) + '%',
-    },
-  ]
   return (
     <>
-      <div className="heading">
-        <div>
-          <h1>Overview</h1>
-          <p>Perovskite photovoltaics · Snapshot 1.1 · 30 December 2026</p>
-        </div>
-        <button className="btn primary" onClick={() => explore({})}>
-          Explore devices
-        </button>
-      </div>
-      <div className="panel metrics">
-        {indicators.map(({ icon: Icon, name, value }) => (
-          <div key={name}>
-            <span>
-              <Icon size={19} />
-              {name}
-            </span>
-            <b>
-              {value}
-              {name === 'Median PCE' && (
-                <small className="overallCount">
-                  <i>n</i> = {fmt(overall.count)}
-                </small>
-              )}
-            </b>
+      <div className="catalog">
+        <section className="panel catalogCard deviceCatalog">
+          <a href="#explorer" className="catalogLink">
+            <Database size={19} />
+            <h2>Device database</h2>
+            <ArrowUpRight size={18} />
+          </a>
+          <div className="catalogMetrics">
+            <button onClick={() => explore({})}>
+              <b>{fmt(all.length)}</b>
+              <span>Device records</span>
+            </button>
+            <a href="#explorer">
+              <b>{fmt(publications(all))}</b>
+              <span>Distinct DOIs</span>
+            </a>
           </div>
-        ))}
+          <div className="catalogSources">
+            <a href="#download">Perovskite Database Project (PDP)</a>
+            <span>·</span>
+            <a href="#download">PERLA Extract</a>
+          </div>
+        </section>
+        <section className="panel catalogCard curveCatalog">
+          <a href="#curves" className="catalogLink">
+            <ChartSpline size={20} />
+            <h2>Curve library</h2>
+            <small>{fmt(Object.values(seriesInfo).reduce((sum, s) => sum + s.count, 0))} series</small>
+            <ArrowUpRight size={18} />
+          </a>
+          <div className="catalogMetrics">
+            <a href="#curves/jv">
+              <b>{fmt(seriesInfo.jv.count)}</b>
+              <span>J–V scans</span>
+            </a>
+            <a href="#curves/eqe">
+              <b>{fmt(seriesInfo.eqe.count)}</b>
+              <span>EQE spectra</span>
+            </a>
+            <a href="#curves/mppt">
+              <b>{fmt(seriesInfo.mppt.count)}</b>
+              <span>MPPT traces</span>
+            </a>
+            <a href="#curves/lifetime">
+              <b>{fmt(seriesInfo.lifetime.count)}</b>
+              <span>Daily series</span>
+            </a>
+          </div>
+          <div className="catalogSources curveSourcesRow">
+            <a href="#curves/jv">Cambridge · J–V &amp; EQE</a>
+            <a href="#curves/mppt">Zenodo</a>
+            <a href="#curves/lifetime">PERLA</a>
+          </div>
+        </section>
       </div>
       <PVGuide />
       <section className="panel article annual">
@@ -333,8 +339,8 @@ export function Overview({ all, explore }: Props) {
           <a href="#stability">Browse lifetime data →</a>
           <h3>Experimental curves</h3>
           <p>
-            Explore 3 J–V scans, 9 EQE spectra and 2,245 MPPT traces. These collections are counted
-            separately from the device table.
+            Cambridge supplies the J–V and EQE measurements, Zenodo hosts the MPPT traces, and PERLA
+            supplies the daily series. Curve IDs are local to each source.
           </p>
           <a href="#curves">Open experimental curves →</a>
           <h3>Compare under consistent light</h3>
@@ -414,14 +420,13 @@ export function Attribution() {
 export function Downloads({ all, rows }: { all: Device[]; rows: Device[] }) {
   const [copied, set] = useState(false)
   const citation =
-    'Perovskite Atlas v1.2, device snapshot 1.1, TMM Group (2026). Sources: T. J. Jacobsson et al., doi:10.1038/s41560-021-00941-3, archive v1.0.1 doi:10.5281/zenodo.5837035 and NOMAD (CC BY 4.0). S. Shabih et al., doi:10.48550/arXiv.2601.17807, PERLA Extract public-v2-2026-10-23. Accessed 2026-12-29 to 2026-12-30. Selected fields, normalized units and linked records. ' +
+    'Perovskite Atlas v1.3, device snapshot 1.1, TMM Group (2026). Sources: T. J. Jacobsson et al., doi:10.1038/s41560-021-00941-3, archive v1.0.1 doi:10.5281/zenodo.5837035 and NOMAD (CC BY 4.0). S. Shabih et al., doi:10.48550/arXiv.2601.17807, PERLA Extract public-v2-2026-10-23. Accessed 2026-12-29 to 2026-12-30. Selected fields, normalized units and linked records. ' +
     GIT
   return (
     <>
       <div className="heading">
         <div>
-          <h1>Download</h1>
-          <p>Snapshot 1.1 · 30 December 2026 · {Object.keys(all[0]).length} fields</p>
+          <p>Device snapshot 1.1 · 30 December 2026 · {Object.keys(all[0]).length} fields</p>
         </div>
       </div>
       <div className="downloadGrid">
@@ -511,7 +516,18 @@ export function Downloads({ all, rows }: { all: Device[]; rows: Device[] }) {
 export function Help() {
   return (
     <div className="guide">
-      <h2>Using the explorer</h2>
+      <h2>Finding measurements</h2>
+      <p>
+        <a href="#explorer">Devices</a> combines the PDP and PERLA device tables. See{' '}
+        <a href="#materials">Materials</a> for common stacks and <a href="#stability">Stability</a> for
+        reported tests. Each series in <a href="#curves">Curves</a> uses its source’s identifiers. A
+        shared composition cannot establish a device match.
+      </p>
+      <p>
+        <a href="#design">Models</a> predicts efficiency from four design inputs, screens reported
+        combinations and estimates short-term retention from an early MPPT trace.
+      </p>
+      <h3>Using the explorer</h3>
       <p>
         Search by composition, DOI, device ID, transport layer or author. A complete DOI returns the
         records associated with that paper. You can also paste a DOI URL or use subscripts such as

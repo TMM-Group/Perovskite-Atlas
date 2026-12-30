@@ -77,14 +77,13 @@ export function Stability({ all, chosen, toggle, open, compare }: Props) {
     <>
       <div className="heading">
         <div>
-          <h1>Stability</h1>
           <p role="status">
             {fmt(rows.length)} device records · {fmt(publications(rows))} publication DOIs
           </p>
         </div>
         <div className="actions">
           <a className="btn" href="#curves/mppt">
-            MPPT curves
+            Zenodo MPPT
           </a>
           <button className="btn" onClick={compare}>
             <Scale size={20} />

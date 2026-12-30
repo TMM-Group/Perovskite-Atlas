@@ -1,4 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useMemo } from 'react'
+import { ArrowUpRight, Download, RotateCcw, ChartScatter, Cpu } from 'lucide-react'
+import { Parity } from './Parity'
+import { predictPCE, type DesignInput, type DesignParity, type DesignModel as Model } from './predict'
+import { download } from './TracePlot'
+import { csvText } from './curves'
 import { fmt, type Query } from './data'
 import { Formula, Pager } from './ui'
 import './design.css'
@@ -11,28 +16,16 @@ const labels = {
   etl: 'Electron transport layer',
   htl: 'Hole transport layer',
 }
-type Combination = Record<Field, string> & {
-  estimate: number
-  observed: number
-  papers: number
-  records: number
-  doi: string
-}
-type Model = {
-  records: number
-  papers: number
-  first: number
-  last: number
-  mae: number
-  r2: number
-  baselineMae: number
-  baselineR2: number
-  designs: Combination[]
-}
 const defaults = { architecture: '', composition: '', etl: '', htl: '', target: '', papers: '5' }
 type SortKey = 'estimate' | 'observed' | 'papers'
 
-export function Design({ explore }: { explore: (v: Partial<Query>) => void }) {
+export function Design({
+  explore,
+  screening,
+}: {
+  screening: boolean
+  explore: (v: Partial<Query>) => void
+}) {
   const [model, setModel] = useState<Model>()
   const [error, setError] = useState(false)
   const [attempt, retry] = useState(0)
@@ -43,7 +36,7 @@ export function Design({ explore }: { explore: (v: Partial<Query>) => void }) {
   useEffect(() => {
     const controller = new AbortController()
     setError(false)
-    fetch('./curves/design.json', { signal: controller.signal })
+    fetch('./curves/design.json?v=1.3', { signal: controller.signal })
       .then((response) => {
         if (!response.ok) throw Error()
         return response.json()
@@ -64,6 +57,7 @@ export function Design({ explore }: { explore: (v: Partial<Query>) => void }) {
       </div>
     )
   if (!model) return <p role="status">Loading design estimates…</p>
+  if (!screening) return <Prediction model={model} />
   const update = (key: keyof typeof filters, value: string) => {
     setFilters({ ...filters, [key]: value })
     go(1)
@@ -83,53 +77,12 @@ export function Design({ explore }: { explore: (v: Partial<Query>) => void }) {
     .sort((a, b) => b[sort] - a[sort] || b.papers - a.papers)
   return (
     <>
-      <div className="heading">
-        <div>
-          <h1>Design screening</h1>
-          <p>Find reported layer combinations that meet a target power conversion efficiency (PCE).</p>
-        </div>
-      </div>
       <div className="stack designScreen">
-        <section className="panel designModel">
-          <h2>How reliable are these estimates?</h2>
-          <p>
-            Across {fmt(model.records)} devices in {fmt(model.papers)} papers, the model missed measured
-            PCE by <strong>{model.mae.toFixed(2)} percentage points</strong> on average. Use the ranking
-            to shortlist published designs. It cannot validate new materials or predict fabrication
-            outcomes.
-          </p>
-          <details>
-            <summary>Model, validation and data source</summary>
-            <p>
-              Five-fold cross-validation kept each DOI in one fold. On held-out devices, ridge regression
-              achieved a mean absolute error (MAE) of {model.mae.toFixed(3)} percentage points and R² of{' '}
-              {model.r2.toFixed(3)}. Predicting the training fold’s median gave MAE{' '}
-              {model.baselineMae.toFixed(3)} and R² {model.baselineR2.toFixed(3)}.
-            </p>
-            <p>
-              Inputs are architecture, absorber and both transport layer sequences, plus pairwise
-              combinations of the three material labels. Each training fold has its own one-hot encoder.
-              Processing conditions, publication year and measured device metrics are excluded. Nearby
-              estimates may differ by less than the typical error.
-            </p>
-            <p>
-              The cohort covers rigid, opaque single cells with reported AM 1.5 illumination at 100
-              mW/cm², a DOI, PCE and all four design labels, excluding flagged compositions. Source data
-              from <a href="https://doi.org/10.1038/s41560-021-00941-3">Jacobsson et al.</a>,{' '}
-              <a href="https://doi.org/10.5281/zenodo.5837035">PDP v1.0.1</a> ({model.first}–{model.last}
-              ), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, filtered and
-              aggregated by Perovskite Atlas.{' '}
-              <a href="./curves/design.json" download>
-                Download estimates (JSON)
-              </a>
-            </p>
-          </details>
-        </section>
         <section className="panel">
           <div className="designTools">
             <div className="designHead">
               <h2 aria-live="polite">
-                {fmt(rows.length)} of {fmt(model.designs.length)} combinations
+                {fmt(rows.length)} of {fmt(model.designs.length)} published designs
               </h2>
               <button className="link" onClick={reset}>
                 Reset
@@ -187,9 +140,9 @@ export function Design({ explore }: { explore: (v: Partial<Query>) => void }) {
               </label>
             </div>
             <p>
-              Each paper counts once per combination. Estimated PCE averages predictions made while
-              holding out each paper. Measured PCE is the median of paper-level medians. Select an
-              absorber to explore all devices with that composition.
+              Each paper counts once. Held-out estimates exclude the paper being predicted. The measured
+              value is the median of paper-level medians. Choose <strong>Use design</strong> to edit a
+              stack in the model fitted to all papers.
             </p>
           </div>
           {rows.length ? (
@@ -202,11 +155,12 @@ export function Design({ explore }: { explore: (v: Partial<Query>) => void }) {
                       <th>Architecture</th>
                       <th>ETL</th>
                       <th>HTL</th>
-                      <th>Estimated PCE</th>
+                      <th>Held-out PCE</th>
                       <th>Measured PCE</th>
                       <th>Papers</th>
                       <th>Devices</th>
                       <th>Example</th>
+                      <th>Predict</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -243,6 +197,11 @@ export function Design({ explore }: { explore: (v: Partial<Query>) => void }) {
                             DOI
                           </a>
                         </td>
+                        <td>
+                          <a className="useDesign" href={'#design/' + model.designs.indexOf(row)}>
+                            Use design <ArrowUpRight size={14} />
+                          </a>
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -261,5 +220,246 @@ export function Design({ explore }: { explore: (v: Partial<Query>) => void }) {
         </section>
       </div>
     </>
+  )
+}
+
+function Prediction({ model }: { model: Model }) {
+  const [data, set] = useState<DesignParity>()
+  const [err, failed] = useState(false)
+  const [attempt, again] = useState(0)
+  useEffect(() => {
+    const c = new AbortController()
+    failed(false)
+    fetch('./curves/design-parity.json?v=1.3', { signal: c.signal })
+      .then((r) => {
+        if (!r.ok) throw Error()
+        return r.json() as Promise<DesignParity>
+      })
+      .then((d) => {
+        if (d.dataSha256 !== model.dataSha256 || d.points.length !== model.records) throw Error()
+        set(d)
+      })
+      .catch(() => {
+        if (!c.signal.aborted) failed(true)
+      })
+    return () => c.abort()
+  }, [model, attempt])
+  const points = useMemo(() => data?.points.map(([x, y]): [number, number] => [x, y]), [data])
+  const [hash, route] = useState(location.hash)
+  useEffect(() => {
+    const change = () => route(location.hash)
+    window.addEventListener('hashchange', change)
+    return () => window.removeEventListener('hashchange', change)
+  }, [])
+  const sid = hash.split('/')[1]
+  const chosen = sid && /^\d+$/.test(sid) ? model.designs[Number(sid)] : undefined
+  return (
+    <div className="modelPage">
+      <div className="modelPair">
+        <PceInputs key={hash} model={model} initial={chosen ?? model.example} />
+        <section className="panel modelBlock validation">
+          <div className="modelTop">
+            <h2>
+              <ChartScatter size={20} />
+              Measured vs predicted
+            </h2>
+          </div>
+          <p className="labLead">Five-fold validation grouped by publication DOI</p>
+          {points ? (
+            <Parity kind="pce" points={points} />
+          ) : err ? (
+            <p role="alert">
+              Validation data unavailable.{' '}
+              <button className="link" onClick={() => again(attempt + 1)}>
+                Retry
+              </button>
+            </p>
+          ) : (
+            <p role="status">Loading held-out results…</p>
+          )}
+        </section>
+      </div>
+      <section className="panel modelBlock methodBlock">
+        <h3>How to interpret this model</h3>
+        <p>
+          Ridge regression predicted PCE with an average absolute error of{' '}
+          <strong>{model.mae.toFixed(2)} percentage points</strong> on devices from held-out papers.
+          Differences smaller than this are difficult to interpret. The model can help rank experiments,
+          but it cannot verify a new material.
+        </p>
+        <details>
+          <summary>Training, validation and sources</summary>
+          <p>
+            The training set covers {fmt(model.records)} rigid, opaque single cells from{' '}
+            {fmt(model.papers)} publications ({model.first}–{model.last}) measured under AM 1.5 at 100
+            mW/cm². Atlas excludes rows with missing design fields or flagged compositions.
+          </p>
+          <p>
+            The live estimator uses all eligible records. Inputs include four categorical fields and
+            three pairwise material interactions. The model pools labels seen fewer than five times. A
+            new stack needs at least five training records for each material and two previously reported
+            material pairs in that architecture. This support check cannot establish physical
+            compatibility.
+          </p>
+          <p>
+            Each plotted point is a device predicted without training on its paper. Each fold uses its
+            own encoder. Predicting the training median gave MAE {model.baselineMae.toFixed(2)} pp and R²{' '}
+            {model.baselineR2.toFixed(3)}. Processing conditions and year are excluded. The chart
+            preserves negative model errors and any negative predictions. The estimator withholds
+            nonphysical PCE values.
+          </p>
+          <p>
+            Jacobsson et al. ·{' '}
+            <a href="https://doi.org/10.5281/zenodo.5837035" target="_blank" rel="noreferrer">
+              Perovskite Database Project v1.0.1
+            </a>{' '}
+            · <a href={model.license}>CC BY 4.0</a>. Atlas filtered the data, fitted ridge regression and
+            calculated validation estimates.
+          </p>
+          <p>
+            <a href="./curves/design.json?v=1.3" download>
+              Coefficients and designs · JSON
+            </a>{' '}
+            ·{' '}
+            <a href="./curves/design-parity.json?v=1.3" download>
+              All validation pairs · JSON
+            </a>
+          </p>
+        </details>
+      </section>
+    </div>
+  )
+}
+
+const formula = (s: string) => s.replace(/\d/g, (c) => '₀₁₂₃₄₅₆₇₈₉'[+c])
+function PceInputs({ model, initial }: { model: Model; initial: DesignInput }) {
+  const [input, change] = useState<DesignInput>(initial)
+  const estimate = predictPCE(model, input)
+  const { pce, observed, records, papers, support, reason } = estimate
+  const display = (v: number | null) => (v === null ? '—' : v.toFixed(2) + '%')
+  const reset = () => change(model.example)
+  const update = (key: Field, value: string) => change((prev) => ({ ...prev, [key]: value }))
+  const save = () =>
+    download(
+      'atlas-device-estimate.csv',
+      '\ufeff' +
+        csvText(
+          [
+            ...fields,
+            'predicted_pce_pct',
+            'measured_paper_median_pct',
+            'records',
+            'papers',
+            'support',
+            'model',
+            'validation_mae_pp',
+            'source',
+            'license',
+          ],
+          [
+            [
+              ...fields.map((k) => input[k]),
+              pce ?? '',
+              observed ?? '',
+              records,
+              papers,
+              support,
+              'Atlas ridge regression, full fit',
+              model.mae,
+              model.source,
+              model.license,
+            ],
+          ],
+        ),
+      'text/csv;charset=utf-8',
+    )
+  return (
+    <section className="panel modelBlock predictor">
+      <div className="modelTop">
+        <h2>
+          <Cpu size={20} />
+          Predict device efficiency
+        </h2>
+        <button onClick={reset} className="link toolLink">
+          <RotateCcw size={15} />
+          Reset
+        </button>
+      </div>
+      <p className="labLead">{model.algorithm} · AM 1.5 · 100 mW/cm²</p>
+      <div className="predictFields">
+        {fields.map((k) => {
+          const seen = new Set(
+            model.designs
+              .filter((d) => fields.every((g) => g === k || d[g] === input[g]))
+              .map((d) => d[k]),
+          )
+          const opts = (vs: string[]) =>
+            vs.map((v) => (
+              <option value={v} key={v}>
+                {k === 'composition' ? formula(v) : v}
+              </option>
+            ))
+          return (
+            <label key={k}>
+              <span>{labels[k]}</span>
+              <select title={input[k]} value={input[k]} onChange={(e) => update(k, e.target.value)}>
+                {k === 'architecture' || !seen.size ? (
+                  opts(model.options[k])
+                ) : (
+                  <>
+                    <optgroup label="Reported with your other inputs">
+                      {opts(model.options[k].filter((v) => seen.has(v)))}
+                    </optgroup>
+                    <optgroup label="Other options">
+                      {opts(model.options[k].filter((v) => !seen.has(v)))}
+                    </optgroup>
+                  </>
+                )}
+              </select>
+            </label>
+          )
+        })}
+      </div>
+      <div className="stackDetail">
+        <span className="printFormula">
+          <Formula v={input.composition} />
+        </span>
+        <span>{input.architecture}</span>
+        <b>ETL</b> {input.etl} <b>HTL</b> {input.htl}
+      </div>
+      <div aria-live="polite" className={'inference ' + support}>
+        <div className="predictionNumbers">
+          <div>
+            <span>Predicted PCE</span>
+            <strong>{display(pce)}</strong>
+          </div>
+          <div>
+            <span>Measured median</span>
+            <strong>{display(observed)}</strong>
+          </div>
+        </div>
+        <p>
+          {papers > 0 && (
+            <b>
+              {fmt(records)} record{records === 1 ? '' : 's'} · {fmt(papers)} paper
+              {papers === 1 ? '' : 's'}.{' '}
+            </b>
+          )}
+          {reason}
+        </p>
+      </div>
+      <p className="labSmall">
+        Edits update the prediction immediately. The model uses all eligible papers. The chart shows
+        held-out predictions. Each paper has equal weight in the measured median.
+      </p>
+      <div className="labButtons">
+        <a className="btn primary" href="#screening">
+          Screen designs <ArrowUpRight size={16} />
+        </a>
+        <button className="btn" disabled={pce === null} onClick={save}>
+          <Download size={16} /> CSV
+        </button>
+      </div>
+    </section>
   )
 }

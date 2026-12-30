@@ -1,10 +1,14 @@
 # Perovskite Atlas
 
-[Overview](https://tmm-group.github.io/Perovskite-Atlas/) · [Device Explorer](https://tmm-group.github.io/Perovskite-Atlas/#explorer) · [Curves](https://tmm-group.github.io/Perovskite-Atlas/#curves) · [Design](https://tmm-group.github.io/Perovskite-Atlas/#design) · [Stability](https://tmm-group.github.io/Perovskite-Atlas/#stability) · [Download and cite](https://tmm-group.github.io/Perovskite-Atlas/#download) · [Snapshot metadata](public/data/manifest.json)
+[Overview](https://tmm-group.github.io/Perovskite-Atlas/) · [Device Explorer](https://tmm-group.github.io/Perovskite-Atlas/#explorer) · [Curves](https://tmm-group.github.io/Perovskite-Atlas/#curves) · [PCE prediction](https://tmm-group.github.io/Perovskite-Atlas/#design) · [Retention](https://tmm-group.github.io/Perovskite-Atlas/#retention) · [Design screening](https://tmm-group.github.io/Perovskite-Atlas/#screening) · [Stability](https://tmm-group.github.io/Perovskite-Atlas/#stability) · [Download and cite](https://tmm-group.github.io/Perovskite-Atlas/#download) · [Snapshot metadata](public/data/manifest.json)
 
 A browser-based explorer for perovskite photovoltaic device records from TMM Group. The static v1.1 snapshot covers **43,315 records, 7,450 distinct publication DOIs and 49 fields**. Its publication years span 2009–2025. Coverage is uneven, especially after 2020. The snapshot date is 30 December 2026.
 
-## Experimental curves in Atlas 1.2
+## Atlas 1.3
+
+The **Devices** tab groups Explorer, Materials and Stability. **Curves** holds 2,259 experimental series, identified by their original collections. **Models** displays the training source for each prediction. The device count and the curve count measure different things. A shared publication or material name alone does not link a curve to a device.
+
+## Experimental curves
 
 The [Overview](https://tmm-group.github.io/Perovskite-Atlas/#overview) illustrates regular and inverted device stacks, carrier-selective layers and performance metrics. The diagrams use schematic layer examples informed by [Sharif et al., Fig. 4](https://doi.org/10.1039/D3NA00319A). They do not assign those stacks to other sources. Curve IDs are local to each collection. No counts have been added to the 43,315 device rows.
 
@@ -16,6 +20,11 @@ The [Overview](https://tmm-group.github.io/Perovskite-Atlas/#overview) illustrat
 Credit the relevant source and authors, retain license links and state changes when redistributing data or graphs. The MIT software license does not apply to third-party data. No Cambridge data enter either model or the main device exports.
 
 ## Exploratory models
+
+All inference runs in the browser. The parity plots compare measurements on the horizontal axis with five-fold held-out predictions on the vertical axis. The diagonal indicates agreement. PNG exports include source credit and validation scores. Both plots score every eligible point, including points beyond the initial zoom. Extreme retention ratios can have a large effect on R².
+
+- **PCE prediction** uses the [full-cohort ridge model](public/curves/design.json). Choose an architecture, absorber, ETL and HTL or select **Use design** on a screening result. The panel gives measured evidence where available. An unreported combination needs at least five records per material and two material pairs seen in the selected architecture. Estimates outside 0–100% are withheld. The [parity data](public/curves/design-parity.json) and design rankings come from separate held-out fits.
+- **Retention** reads a CSV locally with a pce_percent column and optionally elapsed_h. Supply 144 or more PCE readings at ten-minute intervals, in percent. The first 144 are used. The [example file](public/curves/early-mppt-402.csv) contains the first 24 hours of trace #402. Imported files use a [full-cohort boosted tree model](public/curves/retention.json), while built-in examples show held-out estimates. Reimporting the same trace can therefore give a different result.
 
 - [Short-term retention](public/curves/forecast.json). The gradient boosting model uses the first 144 readings and predicts the final PCE relative to the mean of the first six readings. This reference differs from the threshold plot. A minimum first-hour PCE of 1% avoids near-zero denominators. 2,209 traces qualify. Five consecutive trace ID groups were held out in turn. Mean absolute error was 10.95 percentage points compared with 18.15 for carrying the 144th reading forward. Shared batches and upstream interpolation can convey information across observations. These internal results have no prospective validation. The model does not estimate long-term T80.
 - [Design screen](public/curves/design.json). Five-fold ridge regression grouped by DOI on 34,011 PDP records from 6,153 papers. One-hot inputs use absorber, transport layers, architecture and pairs of material labels. See [selection and aggregation](scripts/build_design.py). MAE 3.49 PCE percentage points, R² 0.258. The screen ranks 665 existing combinations with at least two papers. Each paper contributes equally to a design summary. This is a tool for reviewing prior evidence and choosing follow-up experiments. It cannot validate new compositions or prove causal effects.
@@ -94,6 +103,7 @@ python scripts/build_cam.py -o public/curves/cambridge.json
 python scripts/build_age.py --archive-mirror --out public/curves/age
 python scripts/build_checkpoints.py
 python scripts/build_forecast.py
+python scripts/build_retention.py
 python scripts/build_design.py
 npm test
 npm run build

@@ -544,7 +544,7 @@ function MPPT({
   return (
     <>
       <div className="cv-tools">
-        <h3>Operational stability {guide ? '· Trace 402' : '· 2,245 traces'}</h3>
+        <h3>Operational stability {guide ? '· Trace 402' : ''}</h3>
         {!guide && <AgeSelect key={id} id={id} max={index.count - 1} navigate={navigate!} />}
       </div>
       {!guide && (
@@ -714,6 +714,12 @@ function View({
     </File>
   )
 }
+export const seriesInfo = {
+  jv: { source: 'University of Cambridge', count: 3, href: cam },
+  eqe: { source: 'University of Cambridge', count: 9, href: cam },
+  mppt: { source: 'Hartono et al. · Zenodo', count: 2245, href: age },
+  lifetime: { source: 'PERLA Extract v2', count: 2, href: 'https://doi.org/10.1021/acsaem.9b01928' },
+} as const
 function Tabs({ active, select }: { active: Tab; select?: (v: Tab) => void }) {
   return (
     <div role="group" aria-label="Measurement guide" className="cv-tabs">
@@ -734,6 +740,7 @@ function Tabs({ active, select }: { active: Tab; select?: (v: Tab) => void }) {
           ) : (
             <a key={k} aria-current={k === active ? 'page' : undefined} href={'#curves/' + k}>
               {title}
+              {k !== 'structure' && <small>{seriesInfo[k].count.toLocaleString('en-US')}</small>}
             </a>
           )
         })}
@@ -751,6 +758,11 @@ export function PVGuide() {
         </a>
       </div>
       <Tabs active={active} select={select} />
+      {active !== 'structure' && (
+        <div className="guideSource">
+          <span>Curve data</span> <DOI href={seriesInfo[active].href}>{seriesInfo[active].source}</DOI>
+        </div>
+      )}
       {active === 'structure' ? <DeviceStack /> : <View mode={active} guide />}
     </section>
   )
@@ -766,17 +778,15 @@ export function Curves() {
   const active: Mode = mode === 'eqe' || mode === 'mppt' || mode === 'lifetime' ? mode : 'jv'
   return (
     <>
-      <div className="heading">
-        <div>
-          <h1>Experimental curves</h1>
-          <p>3 J–V scans · 9 EQE spectra · 2,245 MPPT traces · 2 daily stability series</p>
-        </div>
-        <a href="#download" className="btn">
-          <Download size={18} /> Data &amp; licenses
+      <div className="sectionBar curveBar">
+        <Tabs active={active} />
+        <a className="sectionSource" href={seriesInfo[active].href} target="_blank" rel="noreferrer">
+          <span>Curve data</span>
+          {seriesInfo[active].source}
+          <ArrowUpRight size={14} />
         </a>
       </div>
       <section className="panel cv-shell">
-        <Tabs active={active} />
         <View
           mode={active}
           initial={initial}
@@ -786,10 +796,16 @@ export function Curves() {
           }}
         />
       </section>
-      <p className="footnote">
-        Each collection retains its own sample identifiers and measurement conditions. Curves are
-        separate from the 43,315 device records.
-      </p>
+      <div className="curveTail">
+        <p className="footnote">
+          Each collection uses its own sample IDs. The 2,259 series are counted separately from the
+          43,315 device records.
+        </p>
+        <a href="#download">
+          <Download size={15} />
+          Data &amp; licenses
+        </a>
+      </div>
     </>
   )
 }
