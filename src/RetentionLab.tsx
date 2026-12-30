@@ -1,3 +1,4 @@
+import { RetentionGuide, type RetentionResults as Results } from './ModelGuide'
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { ChartScatter, Clock3, Download, FileUp } from 'lucide-react'
 import { Parity } from './Parity'
@@ -10,17 +11,6 @@ import {
 import { useModels, readAsset, asset } from './ModelPicker'
 import { download } from './TracePlot'
 import { csvText } from './curves'
-import { fmt } from './data'
-type Results = {
-  rows: ([number, number, number, number] | null)[]
-  n: number
-  mae: number
-  naiveMae: number
-  medianAe: number
-  above100: number
-  source: string
-  license: string
-}
 type Import = { file: string; values: number[] }
 type ModelData = { model: RetentionModel; results: Results }
 async function loadRetention(choice: Choice, signal: AbortSignal): Promise<ModelData> {
@@ -79,60 +69,7 @@ export function RetentionLab() {
           <Parity kind="retention" points={points} key={choice.id} modelName={choice.name} />
         </section>
       </div>
-      <section className="panel modelBlock methodBlock">
-        <h3>How to interpret this model</h3>
-        <p>
-          {choice.description} Its mean absolute error was{' '}
-          <strong>{r.mae.toFixed(2)} percentage points</strong> on {fmt(r.n)} held-out traces. Carrying
-          the 24-hour reading forward gave {r.naiveMae.toFixed(2)} points. The model cannot predict
-          long-term T₈₀.
-        </p>
-        <details>
-          <summary>Training, validation and sources</summary>
-          <p>
-            Models are ranked by mean absolute error (MAE) in percentage points. These five folds were
-            also used for model comparison. Small differences may not carry over to other experiments.
-          </p>
-          {choice.teacher && (
-            <p>
-              The <a href={choice.teacher.source}>{choice.teacher.name}</a> foundation model (
-              <a href={choice.teacher.license}>license</a>) was run offline. Its standalone MAE was{' '}
-              {choice.teacher.mae.toFixed(2)} pp. The student learned from teacher predictions made with
-              the target block excluded. The entire outer test block was excluded from both models.
-            </p>
-          )}
-          <p>
-            The first six measurements set the reference. The first 144 ten-minute readings supply the
-            features, including hourly means, recent variation and early changes. The target is the 900th
-            reading as a percentage of the reference. The first and last samples are 149 h 50 min apart.
-            The Curves page uses the first reading alone for threshold times.
-          </p>
-          <p>
-            Atlas excluded {r.rows.length - r.n} traces below 1% mean PCE in the first hour. Retention
-            exceeded 100% in {r.above100} traces. High gains strongly affect R². Median absolute error
-            was {r.medianAe.toFixed(2)} percentage points. Interpolation in the source may use later
-            values, and ID blocks can share batches. These are internal tests.
-          </p>
-          <p>
-            Built-in examples show held-out predictions. Uploaded files use a model fitted to all
-            eligible traces. Reimporting a training trace cannot provide an independent evaluation.
-          </p>
-          <p>
-            Hartono et al. · <a href="https://doi.org/10.5281/zenodo.8185883">Zenodo v1.0</a> ·{' '}
-            <a href={r.license}>CC BY 4.0</a>. Atlas computed features, fitted models and evaluated
-            predictions.
-          </p>
-          <p>
-            <a href={asset(choice.model)} download>
-              Model · JSON
-            </a>{' '}
-            ·{' '}
-            <a href={asset(choice.validation)} download>
-              Validation data · JSON
-            </a>
-          </p>
-        </details>
-      </section>
+      <RetentionGuide choice={choice} results={r} />
     </div>
   )
 }

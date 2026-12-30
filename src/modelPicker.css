@@ -3,12 +3,12 @@
 .cv-forecast > section {
   container: modelInput / inline-size;
 }
-.withPicker.withPicker {
+.panel .withPicker {
   display: flex;
   align-items: center;
   justify-content: flex-start;
   flex-wrap: wrap;
-  gap: 10px 14px;
+  gap: 10px;
 }
 .withPicker > :is(h2, h3) {
   margin: 0;
@@ -16,16 +16,29 @@
 .withPicker > button {
   margin-left: auto;
 }
+.modelField {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 8px;
+}
+.modelField label {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 550;
+  white-space: nowrap;
+}
 .modelPicker {
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
-  gap: 9px;
-  flex-shrink: 0;
+  gap: 7px;
+  min-width: 0;
   max-width: 100%;
   min-height: 34px;
-  padding: 6px 9px 6px 12px;
+  padding: 6px 8px 6px 10px;
   border: 1px solid color-mix(in srgb, var(--brand) 20%, var(--panel));
   background: color-mix(in srgb, var(--tint) 73%, var(--panel));
   border-radius: 8px;
@@ -81,14 +94,17 @@
 .modelBlock.validation .modelTop {
   min-height: 34px;
 }
-@container modelInput (max-width:530px) {
-  .withPicker.withPicker {
+@container modelInput (max-width:540px) {
+  .panel .withPicker {
     gap: 9px;
   }
-  .withPicker .modelPicker {
+  .withPicker .modelField {
     order: 3;
-    min-height: 36px;
     flex-basis: 100%;
+  }
+  .modelField .modelPicker {
+    min-height: 36px;
+    flex: 1;
   }
   .withPicker h2 {
     flex: 1 1 0;

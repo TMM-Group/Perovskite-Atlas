@@ -1,3 +1,4 @@
+import { PceGuide } from './ModelGuide'
 import { type ReactNode, useEffect, useState, useMemo } from 'react'
 import { ArrowUpRight, Download, RotateCcw, ChartScatter, Cpu } from 'lucide-react'
 import { Parity } from './Parity'
@@ -228,6 +229,7 @@ export function Design({
             </p>
           )}
         </section>
+        <PceGuide choice={choice} model={model} screening />
       </div>
     </>
   )
@@ -306,68 +308,7 @@ function Prediction({ bundle, choice, picker }: { bundle: Bundle; choice: Choice
           )}
         </section>
       </div>
-      <section className="panel modelBlock methodBlock">
-        <h3>How to interpret this model</h3>
-        <p>
-          {choice.description} Mean absolute error was{' '}
-          <strong>{choice.mae.toFixed(2)} percentage points</strong> on devices from held-out papers.
-          Differences smaller than this are difficult to interpret. The model can help rank experiments,
-          but it cannot verify a new material.
-        </p>
-        <details>
-          <summary>Training, validation and sources</summary>
-          <p>
-            The training set covers {fmt(model.records)} rigid, opaque single cells from{' '}
-            {fmt(model.papers)} publications ({model.first}–{model.last}) measured under AM 1.5 at 100
-            mW/cm². Atlas excludes rows with missing design fields or flagged compositions.
-          </p>
-          <p>
-            The live estimator uses all eligible records. Enhanced models use four stack labels and 14
-            optional device and fabrication fields linked by PDP record ID. The original ridge baseline
-            uses the stack alone. Blank values are encoded as missing. A new stack needs at least five
-            training records for each material and two previously reported material pairs in that
-            architecture. This support check cannot establish physical compatibility.
-          </p>
-          <p>
-            Each plotted point is a device predicted without training on its paper. Each fold uses its
-            own encoder. MAE is expressed in percentage points. Models are ranked by MAE on these same
-            folds. Small differences may not generalize to new papers. Predicting the training median
-            gave MAE {model.baselineMae.toFixed(2)} pp and R² {model.baselineR2.toFixed(3)}. Publication
-            year, DOI and J–V outputs are excluded from inputs. The chart preserves negative model errors
-            and any negative predictions. The estimator withholds nonphysical PCE values.
-          </p>
-          <p>
-            Jacobsson et al. ·{' '}
-            <a href="https://doi.org/10.5281/zenodo.5837035" target="_blank" rel="noreferrer">
-              Perovskite Database Project v1.0.1
-            </a>{' '}
-            · <a href={model.license}>CC BY 4.0</a>. Atlas selected and joined the input fields, fitted
-            the models and calculated validation estimates.
-          </p>
-          <p>
-            <a href={asset(choice.model)} download>
-              Model · JSON
-            </a>{' '}
-            ·{' '}
-            <a href={asset(choice.validation)} download>
-              All validation pairs · JSON
-            </a>
-            {bundle.advanced && (
-              <>
-                {' '}
-                ·{' '}
-                <a href={asset('pce-inputs.json')} download>
-                  Input definitions and presets · JSON
-                </a>{' '}
-                ·{' '}
-                <a href={asset('design.json')} download>
-                  Stack labels and evidence · JSON
-                </a>
-              </>
-            )}
-          </p>
-        </details>
-      </section>
+      <PceGuide choice={choice} model={model} />
     </div>
   )
 }

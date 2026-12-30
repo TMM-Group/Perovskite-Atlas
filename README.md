@@ -4,7 +4,7 @@
 
 A browser-based explorer for perovskite photovoltaic device records from TMM Group. The static v1.1 snapshot covers **43,315 records, 7,450 distinct publication DOIs and 49 fields**. Its publication years span 2009–2025. Coverage is uneven, especially after 2020. The snapshot date is 30 December 2026.
 
-## Atlas 1.4.1
+## Atlas 1.4.2
 
 The **Devices** tab groups Explorer, Materials and Stability. **Curves** holds 2,259 experimental series, identified by their original collections. **Models** displays the training source for each prediction. The device count and the curve count measure different things. A shared publication or material name alone does not link a curve to a device.
 
@@ -21,7 +21,7 @@ Credit the relevant source and authors, retain license links and state changes w
 
 ## Comparing models
 
-The [PCE](https://tmm-group.github.io/Perovskite-Atlas/#design) and [retention](https://tmm-group.github.io/Perovskite-Atlas/#retention) pages each offer five choices. Use the model dropdown beside the prediction heading to switch models. The same choice follows you into design screening or the MPPT forecast. A fresh visit selects the lowest five-fold mean absolute error (MAE). Changing models preserves the current inputs. The download buttons export the selected model name with the result or validation plot. Inference runs locally in the browser. The page needs neither a model API nor a GPU.
+The [PCE](https://tmm-group.github.io/Perovskite-Atlas/#design) and [retention](https://tmm-group.github.io/Perovskite-Atlas/#retention) pages each offer five choices. Use the **ML model** dropdown beside the prediction heading to switch models. At the bottom of each prediction, screening and MPPT page, the model guide explains the selected method, its validation and its limits. **Copy references** includes the active model, relevant papers and training dataset. The expandable methods section includes training code and validation files. The same choice follows you into design screening or the MPPT forecast. A fresh visit selects the lowest five-fold mean absolute error (MAE). Changing models preserves the current inputs. The download buttons export the selected model name with the result or validation plot. Inference runs locally in the browser. The page needs neither a model API nor a GPU.
 
 ### Device efficiency
 

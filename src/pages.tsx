@@ -7,8 +7,6 @@ import {
   Clock3,
   ExternalLink,
   Download,
-  Check,
-  Copy,
   ChartSpline,
 } from 'lucide-react'
 import {
@@ -25,7 +23,7 @@ import {
   PERLA,
   save,
 } from './data'
-import { Pager, Formula, SearchBox, Export, compositionHint } from './ui'
+import { CopyButton, Pager, Formula, SearchBox, Export, compositionHint } from './ui'
 import './stats.css'
 import './download.css'
 
@@ -418,27 +416,6 @@ export function Attribution() {
     </>
   )
 }
-function CopyButton({ label, text }: { label: string; text: string }) {
-  const [copied, set] = useState(false)
-  return (
-    <button
-      className="btn small"
-      onClick={async () => {
-        try {
-          await navigator.clipboard.writeText(text)
-          set(true)
-          setTimeout(() => set(false), 2200)
-        } catch {
-          window.prompt(label, text)
-        }
-      }}
-    >
-      {copied ? <Check size={16} /> : <Copy size={16} />}
-      <span aria-live="polite">{copied ? 'Copied' : label}</span>
-    </button>
-  )
-}
-
 function DeviceFormats({ data, subset = false }: { data: Device[]; subset?: boolean }) {
   const scope = subset ? 'PDP stability tests' : 'all device records'
   return (
@@ -479,7 +456,7 @@ export function Downloads({ all, rows }: { all: Device[]; rows: Device[] }) {
   const python =
     'import pandas as pd\n\ndf = pd.read_parquet(\n    "' + new URL(DATA, location.href).href + '"\n)'
   const citation =
-    'Perovskite Atlas v1.4.1, device snapshot 1.1, TMM Group (2026). T. J. Jacobsson et al., doi:10.1038/s41560-021-00941-3, archive v1.0.1 doi:10.5281/zenodo.5837035 and NOMAD (CC BY 4.0). S. Shabih et al., doi:10.48550/arXiv.2601.17807, PERLA Extract public-v2-2026-10-23. Accessed 2026-12-29 to 2026-12-30. Selected fields, normalized units and linked records. ' +
+    'Perovskite Atlas v1.4.2, device snapshot 1.1, TMM Group (2026). T. J. Jacobsson et al., doi:10.1038/s41560-021-00941-3, archive v1.0.1 doi:10.5281/zenodo.5837035 and NOMAD (CC BY 4.0). S. Shabih et al., doi:10.48550/arXiv.2601.17807, PERLA Extract public-v2-2026-10-23. Accessed 2026-12-29 to 2026-12-30. Selected fields, normalized units and linked records. ' +
     GIT
   return (
     <div className="downloadGrid dlCatalog">

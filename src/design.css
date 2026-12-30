@@ -139,7 +139,7 @@
   flex-wrap: wrap;
 }
 .modelTop h2 {
-  font-size: clamp(1.05rem, 1.36vw, 1.26rem);
+  font-size: clamp(1.05rem, 1.29vw, 1.26rem);
 }
 .modelTop h2 svg {
   color: var(--brand);
@@ -258,6 +258,42 @@
 .labSmall,
 .labLinks,
 .modelWarn,
+.inputHelp p {
+  font-size: 0.84rem;
+  line-height: 1.55;
+}
+.inference b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.inference p,
+.labSmall,
+.modelWarn {
+  margin-top: 12px;
+}
+.labLinks {
+  margin-top: 6px;
+}
+.modelWarn {
+  color: var(--cv-warm);
+}
+.labButtons {
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+.labButtons .btn,
+.exampleRow .btn {
+  font-size: 0.88rem;
+  min-height: 40px;
+  gap: 7px;
+}
+.modelPage summary {
+  cursor: pointer;
+  color: var(--brand);
+  font-size: 0.87rem;
+  font-weight: 550;
+  margin-top: 14px;
+}
 .inputHelp p {
   font-size: 0.84rem;
   line-height: 1.55;

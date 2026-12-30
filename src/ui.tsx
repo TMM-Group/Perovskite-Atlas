@@ -13,6 +13,7 @@ import {
   FileJson,
   FileSpreadsheet,
   Check,
+  Copy,
   Plus,
   SquareArrowOutUpRight,
   ChevronUp,
@@ -31,6 +32,27 @@ import {
   sourceNames,
   reportedT80,
 } from './data'
+
+export function CopyButton({ label, text }: { label: string; text: string }) {
+  const [copied, set] = useState(false)
+  return (
+    <button
+      className="btn small"
+      onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(text)
+          set(true)
+          setTimeout(() => set(false), 2200)
+        } catch {
+          window.prompt(label, text)
+        }
+      }}
+    >
+      {copied ? <Check size={16} /> : <Copy size={16} />}
+      <span aria-live="polite">{copied ? 'Copied' : label}</span>
+    </button>
+  )
+}
 
 export function Dialog({
   title,

@@ -558,12 +558,9 @@ function MPPT({
         {(block) => <Aging id={id} index={index} guide={guide} values={block[id % index.chunkSize]} />}
       </File>
       {!guide && (
-        <>
-          <div className="cv-forecast">
-            <Forecast id={id} />
-          </div>
+        <Forecast id={id}>
           <TraceDirectory index={index} id={id} />
-        </>
+        </Forecast>
       )}
     </>
   )

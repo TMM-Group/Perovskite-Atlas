@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { ChevronDown, LoaderCircle } from 'lucide-react'
 import type { RetentionChoice } from './retentionModels'
 import './modelPicker.css'
@@ -23,6 +23,7 @@ async function modelList(task: Task, signal: AbortSignal) {
 // tabs. A fresh visit always starts with the lowest validation MAE.
 const lastSelected: Partial<Record<Task, string>> = {}
 export function useModels<T>(task: Task, load: (choice: Choice, signal: AbortSignal) => Promise<T>) {
+  const selectId = useId()
   const [ready, setReady] = useState<{ choice: Choice; value: T; list: Choice[] }>()
   const [requested, select] = useState(lastSelected[task] ?? '')
   const [retry, again] = useState(0)
@@ -63,30 +64,35 @@ export function useModels<T>(task: Task, load: (choice: Choice, signal: AbortSig
   const { choice, list } = ready
   const picker = (
     <>
-      <div className="modelPicker" aria-busy={busy}>
-        <select
-          className="modelSelect"
-          aria-label="Prediction model"
-          value={choice.id}
-          title={choice.name + ' · MAE ' + choice.mae.toFixed(2) + ' pp · R² ' + choice.r2.toFixed(3)}
-          onChange={(e) => {
-            select(e.currentTarget.value)
-            if (failed) again((x) => x + 1)
-          }}
-        >
-          {list.map((item, i) => (
-            <option key={item.id} value={item.id}>
-              {item.name}
-              {i === 0 ? ' (default)' : ''} · MAE {item.mae.toFixed(2)} pp · R² {item.r2.toFixed(3)}
-            </option>
-          ))}
-        </select>
-        <span aria-hidden="true">{choice.name}</span>
-        {busy ? (
-          <LoaderCircle size={15} className="modelSpinner" aria-hidden="true" />
-        ) : (
-          <ChevronDown size={16} aria-hidden="true" />
-        )}
+      <div className="modelField" aria-busy={busy}>
+        <label htmlFor={selectId} title="Machine learning model">
+          ML model
+        </label>
+        <div className="modelPicker">
+          <select
+            className="modelSelect"
+            id={selectId}
+            value={choice.id}
+            title={choice.name + ' · MAE ' + choice.mae.toFixed(2) + ' pp · R² ' + choice.r2.toFixed(3)}
+            onChange={(e) => {
+              select(e.currentTarget.value)
+              if (failed) again((x) => x + 1)
+            }}
+          >
+            {list.map((item, i) => (
+              <option key={item.id} value={item.id}>
+                {item.name}
+                {i === 0 ? ' (default)' : ''} · MAE {item.mae.toFixed(2)} pp · R² {item.r2.toFixed(3)}
+              </option>
+            ))}
+          </select>
+          <span aria-hidden="true">{choice.name}</span>
+          {busy ? (
+            <LoaderCircle size={15} className="modelSpinner" aria-hidden="true" />
+          ) : (
+            <ChevronDown size={16} aria-hidden="true" />
+          )}
+        </div>
         <span className="visuallyHidden" role="status">
           {busy ? 'Loading model…' : choice.name + ' selected'}
         </span>
