@@ -1,3 +1,4 @@
+import { PVGuide, CurveSources } from './Curves'
 import { useMemo, useState } from 'react'
 import {
   Database,
@@ -173,6 +174,12 @@ export function Materials({ all, explore }: Props) {
 }
 export function Overview({ all, explore }: Props) {
   const [metric, choose] = useState<'records' | 'pce'>('records')
+  const otherDesigns = useMemo(() => {
+    const totals = new Map<string, number>()
+    for (const d of all)
+      if (d.architecture === 'Other' && d.design) totals.set(d.design, (totals.get(d.design) || 0) + 1)
+    return [...totals].sort((a, b) => b[1] - a[1])
+  }, [all])
   const annual = useMemo(
     () =>
       Array.from({ length: 17 }, (_, i) => {
@@ -228,6 +235,7 @@ export function Overview({ all, explore }: Props) {
           </div>
         ))}
       </div>
+      <PVGuide />
       <section className="panel article annual">
         <div className="row">
           <h2>{metric === 'pce' ? 'Median PCE' : 'Records'} by publication year</h2>
@@ -293,9 +301,28 @@ export function Overview({ all, explore }: Props) {
             )
           })}
           <p>
-            Other includes back and front contacts, Schottky devices, tandems and remaining reported
-            designs. Unspecified means no architecture was supplied.
+            Other groups designs outside the two standard layer sequences. Unspecified means the source
+            gave no architecture.
           </p>
+          <details className="otherList">
+            <summary>What does Other include?</summary>
+            {otherDesigns.map(([name, total]) => (
+              <div className="designRow" key={name}>
+                <span>{name === 'other' ? 'Labeled “other”' : name}</span>
+                <span>{fmt(total)}</span>
+              </div>
+            ))}
+          </details>
+          <h3>Device data sources</h3>
+          <p>
+            <strong>PDP</strong> · Perovskite Database Project, including the NOMAD supplement (
+            {fmt(all.filter((d) => d.source === 'PDP').length)} records).
+            <br />
+            <strong>PERLA</strong> · PERLA Extract v2 reference set (
+            {fmt(all.filter((d) => d.source === 'PERLA').length)} additional records). Linked records
+            stay in PDP.
+          </p>
+          <a href="#download">Sources, methods &amp; licenses →</a>
         </section>
         <section className="panel article">
           <h2>Device lifetime</h2>
@@ -303,7 +330,13 @@ export function Overview({ all, explore }: Props) {
             {fmt(all.filter((d) => d.stability).length)} records indicate stability testing. Explore
             reported T₈₀ and T₉₅ values by test protocol, light, load and atmosphere.
           </p>
-          <a href="#stability">Explore stability →</a>
+          <a href="#stability">Browse lifetime data →</a>
+          <h3>Experimental curves</h3>
+          <p>
+            Explore 3 J–V scans, 9 EQE spectra and 2,245 MPPT traces. These collections are counted
+            separately from the device table.
+          </p>
+          <a href="#curves">Open experimental curves →</a>
           <h3>Compare under consistent light</h3>
           <p>
             Indoor, concentrated and one-sun values appear together in the full table. Select an
@@ -381,7 +414,7 @@ export function Attribution() {
 export function Downloads({ all, rows }: { all: Device[]; rows: Device[] }) {
   const [copied, set] = useState(false)
   const citation =
-    'Perovskite Atlas v1.1, TMM Group (2026). Sources: T. J. Jacobsson et al., doi:10.1038/s41560-021-00941-3, archive v1.0.1 doi:10.5281/zenodo.5837035 and NOMAD (CC BY 4.0). S. Shabih et al., doi:10.48550/arXiv.2601.17807, PERLA Extract public-v2-2026-10-23. Accessed 2026-12-29 to 2026-12-30. Selected fields, normalized units and linked records. ' +
+    'Perovskite Atlas v1.2, device snapshot 1.1, TMM Group (2026). Sources: T. J. Jacobsson et al., doi:10.1038/s41560-021-00941-3, archive v1.0.1 doi:10.5281/zenodo.5837035 and NOMAD (CC BY 4.0). S. Shabih et al., doi:10.48550/arXiv.2601.17807, PERLA Extract public-v2-2026-10-23. Accessed 2026-12-29 to 2026-12-30. Selected fields, normalized units and linked records. ' +
     GIT
   return (
     <>
@@ -394,7 +427,7 @@ export function Downloads({ all, rows }: { all: Device[]; rows: Device[] }) {
       <div className="downloadGrid">
         <div className="stack">
           <section className="panel article">
-            <h2>Complete dataset</h2>
+            <h2>Device dataset</h2>
             <p>{fmt(all.length)} device records with source identifiers and publication metadata.</p>
             {(['CSV', 'JSON', 'Parquet'] as const).map((s, i) => {
               const Icon = [FileSpreadsheet, FileJson, Database][i],
@@ -435,6 +468,7 @@ export function Downloads({ all, rows }: { all: Device[]; rows: Device[] }) {
             </p>
             <PerlaTests />
           </section>
+          <CurveSources />
           <section className="panel article">
             <h2>Explorer selection</h2>
             <p>{fmt(rows.length)} records match your current filters.</p>
@@ -467,7 +501,7 @@ export function Downloads({ all, rows }: { all: Device[]; rows: Device[] }) {
             }}
           >
             {copied ? <Check size={16} /> : <Copy size={16} />}
-            {copied ? 'Copied' : 'Copy citation'}
+            {copied ? 'Copied' : 'Copy device citation'}
           </button>
         </section>
       </div>
@@ -493,6 +527,10 @@ export function Help() {
         hidden from the table.
       </p>
       <h3>Measurement guide</h3>
+      <p>
+        Explore the <a href="#overview">interactive layer diagram</a> and{' '}
+        <a href="#curves">experimental curves</a> to see how performance is measured.
+      </p>
       <p>
         PCE is power conversion efficiency. Voc is open-circuit voltage, Jsc is short-circuit current
         density and FF is fill factor. Bandgaps may be estimated from composition. See the basis and

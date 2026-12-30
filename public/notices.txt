@@ -526,3 +526,83 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
+
+
+Experimental collections in Perovskite Atlas v1.2
+--------------------------------------------------
+The software license above does not cover measurement data.
+
+Cambridge Apollo, University of Cambridge Repository (2025)
+Research data supporting: "Molecular Dipole Buffer Layer Enabling Compact Interfaces in Perovskite Solar Cells"
+Danbi Kim, Chieh-Szu Huang, Weidong Xu, LingXin Meng, Euidae Jung, Yoomi Ahn, Eunhye Yang, Yang Lu, Hongsuk Suh, Sung Herum Park, Samuel Stranks, Bo Ram Lee
+https://doi.org/10.17863/CAM.120938
+CC BY-NC 4.0 · https://creativecommons.org/licenses/by-nc/4.0/
+Noncommercial use under this license. Retain author and source credit.
+Perovskite Atlas selected worksheet columns, decoded the numerical values and converted them to JSON. Configuration names follow the source legends. No smoothing, resampling, clipping or polarity changes. Configuration labels do not establish individual device identity across measurements.
+Atlas also computes J–V figures of merit and replots the selected columns.
+See curves/cambridge.json for the source series and notices.
+
+Perovskite Solar Cells Ageing Dataset v1.0 (2023)
+Noor Titan Putri Hartono, Hans Köbler, Paolo Graniero, Mark Khenkin,
+Rutger Schlatmann, Carolin Ulbrich and Antonio Abate.
+Zenodo. https://doi.org/10.5281/zenodo.8185883
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Study https://doi.org/10.1038/s41467-023-40585-3
+Original file 20230303_mySeriesDrop.pkl
+Zenodo MD5 0984467a38e7181c51e77a355bdc0a1f
+Atlas SHA-256 217867a67eb7f5ac9481ca81eea00326578e62c1441be31f791654ed6a4f1a18
+Byte-identical archive https://raw.githubusercontent.com/TMM-Group/Perovskite-Atlas/c641157975a55b7b12528d02da569e9c67e8f71f/sources/zenodo-8185883/20230303_mySeriesDrop.pkl
+
+Atlas uses the original zero-based series indices. When provided, the MPPT
+traces reproduce the authors' cleaned, resampled and gap-interpolated PCE
+values in percent, converted to compressed JSON. Calendar timestamps are
+omitted. Samples correspond to 10-minute bins 1 to 900 of a nominal 150 h
+window. Elapsed time from the first retained sample is i / 6 hours for
+zero-based index i = 0 through 899, spanning 0 to 149 h 50 min.
+No further smoothing, interpolation or normalization has been applied.
+
+The index selects and renames companion PvkSOM fields. Peak PCE is the mean
+of the three highest readings. Final PCE is reading 900. Relative loss is
+100 times (peak - final) divided by peak. PCE and loss use percent units.
+The index also contains Atlas calculations from the first sample. The first
+reading is stored in first and final retention (%) in retained. m80 and m95
+are elapsed minutes to the first reading at or below 80% or 95% of that
+baseline. A null means the threshold was not reached in this window. Later
+recovery is possible. These fields do not represent author-reported lifetimes
+or identify devices in other datasets.
+https://raw.githubusercontent.com/noortitan/PvkSOM/0fa4045fdeda2fc8d012aa0d40291ac182ded0f8/dataset/PCE_df_grouping.csv
+https://github.com/noortitan/PvkSOM/blob/0fa4045fdeda2fc8d012aa0d40291ac182ded0f8/20230227_degradation_analysis_revision_10_cleaned.ipynb
+
+BSD 2-Clause License
+
+Copyright (c) 2022, noortitan
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+
+Atlas calculated the additional retention forecasts from the published MPPT
+series. Source and changes accompany curves/forecast.json. Atlas calculated
+the device screening estimates from the CC BY 4.0 PDP v1.0.1 collection.
+Both model files provide internal validation estimates only.
+Two daily stability series are selected from the PERLA Extract v2 reference
+set for DOI 10.1021/acsaem.9b01928. The plotted series use day 1 as reference.

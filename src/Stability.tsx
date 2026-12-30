@@ -83,6 +83,9 @@ export function Stability({ all, chosen, toggle, open, compare }: Props) {
           </p>
         </div>
         <div className="actions">
+          <a className="btn" href="#curves/mppt">
+            MPPT curves
+          </a>
           <button className="btn" onClick={compare}>
             <Scale size={20} />
             Compare ({chosen.length})

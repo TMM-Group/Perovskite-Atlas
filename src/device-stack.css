@@ -1,0 +1,179 @@
+.deviceStack {
+  container: devicestack / inline-size;
+  color: var(--ink);
+}
+.ds-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(290px, 1fr);
+  gap: 1.1rem clamp(1.15rem, 4cqw, 3.2rem);
+  align-items: center;
+}
+.ds-mode {
+  align-self: end;
+}
+.ds-toggle {
+  display: flex;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+.ds-toggle button {
+  background: var(--soft);
+  color: var(--muted);
+  border: 1px solid transparent;
+  padding: 0.55rem 0.78rem;
+  border-radius: 0.5rem;
+  font-weight: 570;
+  font-size: 0.88rem;
+  min-height: 40px;
+}
+.ds-toggle button[aria-pressed='true'],
+.ds-layer[aria-pressed='true'] .ds-key {
+  background: var(--tint);
+  color: var(--brand);
+  font-weight: 650;
+}
+.ds-toggle button:hover {
+  border-color: var(--brand);
+}
+.deviceStack p {
+  margin: 0.55rem 0 0;
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+.ds-drawing {
+  width: 100%;
+  position: relative;
+  grid-column: 1;
+  grid-row: 1/3;
+  justify-self: center;
+  max-width: 730px;
+  height: clamp(315px, 29cqw, 370px);
+  container: filmstack / inline-size;
+}
+.ds-drawing svg {
+  display: block;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.ds-drawing .ds-light {
+  position: absolute;
+  top: 5%;
+  left: 57%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  font-size: clamp(0.81rem, 2.5cqw, 0.98rem);
+  font-weight: 500;
+}
+.ds-layer {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  transform: translateY(-50%);
+  text-align: left;
+  display: flex;
+  align-items: center;
+  font-size: clamp(0.84rem, 2.6cqw, 1rem);
+  letter-spacing: -0.016em;
+  border-radius: 5px;
+}
+.ds-material {
+  position: absolute;
+  width: 37.66%;
+  left: 1.666%;
+  text-align: center;
+  color: #0c1935;
+  font-weight: 625;
+  font-size: clamp(0.83rem, 2.8cqw, 1.055rem);
+}
+.ds-key {
+  display: flex;
+  align-items: center;
+  line-height: 1.2;
+  color: var(--ink);
+  margin-left: 55.5%;
+  padding: 0.47rem 1.5cqw;
+  border-radius: 0.36rem;
+  font-weight: 530;
+}
+.ds-layer:hover .ds-key,
+.ds-layer:focus-visible .ds-key {
+  background: var(--soft);
+  color: var(--brand);
+}
+.ds-short {
+  display: none;
+}
+.ds-description {
+  align-self: start;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+.ds-description strong {
+  display: flex;
+  align-items: center;
+  gap: 0.57rem;
+  font-size: 1.11rem;
+  letter-spacing: -0.03em;
+}
+.ds-description strong span {
+  flex: none;
+  display: block;
+  width: 13px;
+  height: 13px;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px #0d15341a;
+}
+.ds-description p:first-of-type {
+  color: var(--ink);
+}
+.ds-source {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.3rem 1rem;
+  margin-top: 0.95rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+@container devicestack (max-width:760px) {
+  .ds-layout {
+    grid-template-columns: 1fr;
+    gap: 0.7rem;
+  }
+  .ds-drawing {
+    grid-row: auto;
+    height: clamp(290px, 54cqw, 345px);
+  }
+  .ds-description {
+    padding-top: 0.8rem;
+  }
+  .deviceStack p {
+    font-size: 0.9rem;
+  }
+}
+@container devicestack (max-width:340px) {
+  .ds-toggle button {
+    font-size: 0.78rem;
+    padding: 0.5rem 0.43rem;
+  }
+}
+@container filmstack (max-width:436px) {
+  .ds-long {
+    display: none;
+  }
+  .ds-short {
+    display: block;
+  }
+  .ds-material {
+    font-size: clamp(0.67rem, 3.75cqw, 0.92rem);
+  }
+  .ds-key {
+    padding: 0.45rem 2.5cqw;
+    font-size: clamp(0.75rem, 4cqw, 0.9rem);
+  }
+  .ds-drawing .ds-light {
+    left: 58%;
+  }
+}

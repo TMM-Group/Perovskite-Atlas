@@ -1,74 +1,105 @@
-/* The five primary views fit in a single row on desktop and under the logo on mobile. */
+/* Seven views, including deep links to individual experimental traces. */
 .top > .container {
-  gap: clamp(32px, 6.5vw, 112px);
+  gap: clamp(28px, 5vw, 90px);
 }
 nav {
-  gap: clamp(18px, 2.2vw, 35px);
+  gap: clamp(16px, 1.95vw, 33px);
+  position: relative;
+  min-width: 0;
 }
-@media (max-width: 1100px) {
+@media (max-width: 1180px) {
   .top > .container {
-    gap: 2.6vw;
+    gap: 24px;
   }
   nav {
-    gap: 16px;
+    gap: clamp(12px, 1.45vw, 16px);
   }
   nav a {
     font-size: 0.9rem;
   }
 }
-@media (max-width: 900px) {
-  .top > .container {
-    gap: 12px;
-  }
-  nav a {
-    font-size: 0.845rem;
-  }
-  nav {
-    gap: 12px;
-  }
+@media (max-width: 1000px) {
   .navLong {
     display: none;
   }
-}
-@media (max-width: 780px) {
   .top > .container {
+    gap: 16px;
+  }
+  .utils {
+    gap: 7px;
+  }
+  nav a {
+    font-size: 0.84rem;
+  }
+}
+@media (max-width: 890px) {
+  .top > .container {
+    display: grid;
+    height: auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: 0;
+    padding-inline: 2px;
+  }
+  .brand {
+    height: 58px;
   }
   nav {
-    gap: 8px;
+    grid-row: 2;
+    grid-column: 1/3;
+    justify-content: space-between;
+    height: 43px;
     overflow-x: auto;
-    min-width: 0;
+    gap: 18px;
+    scrollbar-width: thin;
   }
   nav a {
-    font-size: clamp(0.7rem, 3.1vw, 0.915rem);
+    font-size: 0.89rem;
+  }
+  nav a[aria-current]::after {
+    bottom: 0;
+    left: 0;
+    right: 0;
   }
 }
-@media (max-width: 365px) {
+@media (max-width: 560px) {
   nav {
-    gap: 5px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    height: auto;
+    gap: 0;
+    justify-content: space-between;
+    padding-bottom: 6px;
   }
   nav a {
-    font-size: 0.67rem;
+    font-size: clamp(0.78rem, 3.3vw, 0.91rem);
+    height: 34px;
+    justify-content: center;
+    flex-basis: 25%;
+  }
+  nav a:nth-child(n + 5) {
+    flex-basis: 33%;
+  }
+  nav a[aria-current]::after {
+    left: 10%;
+    right: 10%;
   }
 }
-.filterHelp {
-  font-size: 0.79rem;
-  line-height: 1.45;
+@media (max-width: 350px) {
+  .brand {
+    font-size: 1.1rem;
+    gap: 7px;
+  }
+}
+.otherList {
+  font-size: 0.91rem;
+  line-height: 1.55;
   color: var(--muted);
 }
-a.filterHelp {
+.otherList summary {
   color: var(--brand);
-}
-.filterHelp summary {
   cursor: pointer;
-  color: var(--brand);
-  user-select: none;
-}
-.filterHelp[open] summary {
-  margin-bottom: 0.5rem;
-}
-.filterHelp p {
-  margin-top: 0.5rem;
+  margin-bottom: 6px;
 }
 .designRow {
   display: flex;

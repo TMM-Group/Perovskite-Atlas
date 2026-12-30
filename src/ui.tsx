@@ -344,12 +344,6 @@ export function Filters({
     x.t80 = all.filter(reportedT80).length
     return x
   }, [all])
-  const otherDesigns = useMemo(() => {
-    const totals = new Map<string, number>()
-    for (const d of all)
-      if (d.architecture === 'Other' && d.design) totals.set(d.design, (totals.get(d.design) || 0) + 1)
-    return [...totals].sort((a, b) => b[1] - a[1])
-  }, [all])
   const bins = useMemo(() => {
     const x = new Array(37).fill(0)
     for (const d of rows) if (d.pce != null) x[Math.floor(d.pce)]++
@@ -381,33 +375,13 @@ export function Filters({
           Reset
         </button>
       </div>
-      <Block label="Data source">
-        {options('sources', ['PDP', 'PERLA'])}
-        <a className="filterHelp" href="#download">
-          PDP · Perovskite Database Project
-        </a>
-      </Block>
-      <Block label="Architecture">
-        {options('arches', architectures)}
-        <details className="filterHelp">
-          <summary>What does Other include?</summary>
-          {otherDesigns.map(([name, total]) => (
-            <div className="designRow" key={name}>
-              <span>{name === 'other' ? 'Labeled “other”' : name}</span>
-              <span>{fmt(total)}</span>
-            </div>
-          ))}
-          <p>Unspecified means the source gives no architecture label.</p>
-        </details>
-      </Block>
+      <Block label="Data source">{options('sources', ['PDP', 'PERLA'])}</Block>
+      <Block label="Architecture">{options('arches', architectures)}</Block>
       <Block label="Stability">
         <label className="check">
           <input type="checkbox" checked={f.t80} onChange={() => patch({ t80: !f.t80 })} />
           Reported T₈₀ <span className="count">{fmt(counts.t80)}</span>
         </label>
-        <a className="filterHelp" href="#stability">
-          Browse lifetime data →
-        </a>
       </Block>
       <Block label="PCE (%)">
         <Slider

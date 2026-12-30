@@ -17,18 +17,24 @@ import { Dialog, Filters, Results, Inspect, Export } from './ui'
 import { Overview, Materials, Downloads, Help } from './pages'
 import Landscape from './Landscape'
 import { Stability } from './Stability'
+import { Curves } from './Curves'
+import { Design } from './Design'
 import './revision.css'
 
 const pages = {
-  explorer: 'Device Explorer',
   overview: 'Overview',
+  explorer: 'Device Explorer',
   materials: 'Materials',
+  curves: 'Curves',
   stability: 'Stability',
+  design: 'Design',
   download: 'Download',
 }
 type Page = keyof typeof pages
 const pageNow = (): Page =>
-  Object.hasOwn(pages, location.hash.slice(1)) ? (location.hash.slice(1) as Page) : 'explorer'
+  Object.hasOwn(pages, location.hash.slice(1).split('/')[0])
+    ? (location.hash.slice(1).split('/')[0] as Page)
+    : 'overview'
 function App() {
   const [page, setPage] = useState(pageNow)
   const [dark, setDark] = useState(() => localStorage.getItem('atlas-theme') === 'dark')
@@ -67,6 +73,9 @@ function App() {
   }, [])
   useEffect(() => {
     document.title = 'Perovskite Atlas · ' + pages[page]
+    const selected = document.querySelector<HTMLElement>('nav a[aria-current]')
+    if (selected && selected.parentElement)
+      selected.parentElement.scrollLeft = selected.offsetLeft - selected.parentElement.offsetLeft - 24
   }, [page])
   useEffect(() => {
     document.documentElement.classList.toggle('dark', dark)
@@ -76,7 +85,7 @@ function App() {
     <>
       <header className="top">
         <div className="container">
-          <a className="brand" href="#explorer">
+          <a className="brand" href="#overview">
             <img width="37" height="37" src="./crystal.svg" alt="" />
             Perovskite Atlas
           </a>
@@ -108,7 +117,11 @@ function App() {
         </div>
       </header>
       <main className="container">
-        {!all.length ? (
+        {page === 'curves' ? (
+          <Curves />
+        ) : page === 'design' ? (
+          <Design explore={explore} />
+        ) : !all.length ? (
           <div className="empty" role="status">
             {error ? (
               <>
@@ -173,7 +186,7 @@ function App() {
       </main>
       <footer className="container">
         <span>
-          Perovskite Atlas v1.1 · <a href="https://tmm-group.github.io/">TMM Group</a>
+          Perovskite Atlas v1.2 · <a href="https://tmm-group.github.io/">TMM Group</a>
         </span>
         <div>
           <a href="#download">Data sources &amp; licenses</a>

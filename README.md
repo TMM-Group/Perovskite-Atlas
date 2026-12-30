@@ -1,8 +1,24 @@
 # Perovskite Atlas
 
-[Open the device explorer](https://tmm-group.github.io/Perovskite-Atlas/) · [Stability](https://tmm-group.github.io/Perovskite-Atlas/#stability) · [Download and cite](https://tmm-group.github.io/Perovskite-Atlas/#download) · [Snapshot metadata](public/data/manifest.json)
+[Overview](https://tmm-group.github.io/Perovskite-Atlas/) · [Device Explorer](https://tmm-group.github.io/Perovskite-Atlas/#explorer) · [Curves](https://tmm-group.github.io/Perovskite-Atlas/#curves) · [Design](https://tmm-group.github.io/Perovskite-Atlas/#design) · [Stability](https://tmm-group.github.io/Perovskite-Atlas/#stability) · [Download and cite](https://tmm-group.github.io/Perovskite-Atlas/#download) · [Snapshot metadata](public/data/manifest.json)
 
 A browser-based explorer for perovskite photovoltaic device records from TMM Group. The static v1.1 snapshot covers **43,315 records, 7,450 distinct publication DOIs and 49 fields**. Its publication years span 2009–2025. Coverage is uneven, especially after 2020. The snapshot date is 30 December 2026.
+
+## Experimental curves in Atlas 1.2
+
+The [Overview](https://tmm-group.github.io/Perovskite-Atlas/#overview) illustrates regular and inverted device stacks, carrier-selective layers and performance metrics. The diagrams use schematic layer examples informed by [Sharif et al., Fig. 4](https://doi.org/10.1039/D3NA00319A). They do not assign those stacks to other sources. Curve IDs are local to each collection. No counts have been added to the 43,315 device rows.
+
+- [J–V](https://tmm-group.github.io/Perovskite-Atlas/#curves/jv) and [EQE](https://tmm-group.github.io/Perovskite-Atlas/#curves/eqe). D. Kim et al. (2025), [research data for Molecular Dipole Buffer Layer Enabling Compact Interfaces in Perovskite Solar Cells](https://doi.org/10.17863/CAM.120938), Apollo, University of Cambridge. [Article](https://doi.org/10.1021/acsenergylett.5c02004). **[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/), noncommercial use only under this license.** Atlas decoded 3 J–V and 9 EQE worksheet series into [JSON](public/curves/cambridge.json). It retains authors, units, source column references and values, including negative signals. Only 3 EQE columns have an unambiguous legend group. Identical group labels do not establish identical devices. Jsc is the magnitude of the signed density at zero bias. Voc uses linear interpolation across zero current. Maximum power is the largest measured −VJ in the generating quadrant. FF divides that maximum by Voc × |Jsc| and PCE divides by the incident 100 mW/cm². See [fill factor](https://www.pveducation.org/pvcdrom/solar-cell-operation/fill-factor), [efficiency](https://www.pveducation.org/pvcdrom/solar-cell-operation/solar-cell-efficiency) and [quantum efficiency](https://www.pveducation.org/pvcdrom/solar-cell-operation/quantum-efficiency).
+- [MPPT](https://tmm-group.github.io/Perovskite-Atlas/#curves/mppt/402). N. T. P. Hartono, H. Köbler, P. Graniero, M. Khenkin, R. Schlatmann, C. Ulbrich and A. Abate (2023), [Perovskite Solar Cells Ageing Dataset v1.0](https://doi.org/10.5281/zenodo.8185883), Zenodo, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Study](https://doi.org/10.1038/s41467-023-40585-3). Atlas preserves all 2,245 published series of 900 PCE readings in 45 gzip JSON files. The authors cleaned the data, resampled and interpolated gaps. Sample i is i/6 hours from the first retained reading, 0 ≤ i < 900. The nominal 150-hour window spans 149 h 50 min between the first and last retained readings. No calendar timestamps are published in the interface. For trace n, load the zero-padded block floor(n/50) and select array n mod 50. The [index](public/curves/age/index.json) includes summary data checked against the authors’ [PvkSOM](https://github.com/noortitan/PvkSOM/tree/0fa4045fdeda2fc8d012aa0d40291ac182ded0f8) CSV. Keep its [BSD-2-Clause notice](public/curves/age/NOTICE.txt). The defined peak for final loss is the mean of the three highest readings.
+- MPPT **first crossings** use the first reading for normalization. Fields m80 and m95 are elapsed minutes to the first sample at or below 80% or 95%. Null means the threshold was never reached in the observed window. 1,303 traces crossed 80%, including 166 that ended above it. These are descriptive thresholds on processed data. They cannot establish irreversible failure, a particular mechanism or source-reported T80. Experimental conditions vary.
+- [Degradation](https://tmm-group.github.io/Perovskite-Atlas/#curves/lifetime). Atlas selected two explicitly device-linked PERLA series of daily checkpoints in air from [one paper](https://doi.org/10.1021/acsaem.9b01928). PCE, Voc, Jsc and FF are shown relative to day 1. Daily readings are distinct from continuous tracking. Consult the original measurements for mechanism studies.
+
+Credit the relevant source and authors, retain license links and state changes when redistributing data or graphs. The MIT software license does not apply to third-party data. No Cambridge data enter either model or the main device exports.
+
+## Exploratory models
+
+- [Short-term retention](public/curves/forecast.json). The gradient boosting model uses the first 144 readings and predicts the final PCE relative to the mean of the first six readings. This reference differs from the threshold plot. A minimum first-hour PCE of 1% avoids near-zero denominators. 2,209 traces qualify. Five consecutive trace ID groups were held out in turn. Mean absolute error was 10.95 percentage points compared with 18.15 for carrying the 144th reading forward. Shared batches and upstream interpolation can convey information across observations. These internal results have no prospective validation. The model does not estimate long-term T80.
+- [Design screen](public/curves/design.json). Five-fold ridge regression grouped by DOI on 34,011 PDP records from 6,153 papers. One-hot inputs use absorber, transport layers, architecture and pairs of material labels. See [selection and aggregation](scripts/build_design.py). MAE 3.49 PCE percentage points, R² 0.258. The screen ranks 665 existing combinations with at least two papers. Each paper contributes equally to a design summary. This is a tool for reviewing prior evidence and choosing follow-up experiments. It cannot validate new compositions or prove causal effects.
 
 ## Explore
 
@@ -67,6 +83,19 @@ Use Node 24 and npm. The browser reads Snappy-compressed Parquet with hyparquet 
 npm ci
 npm test
 npm run dev
+npm run build
+```
+
+For the curve collections and optional model refresh, run the following from the repository root. The source archive branch contains the attributed, checksum-verified Zenodo v1.0 file. The importer reads only numeric buffers and never executes pickle instructions. Replace --archive-mirror with --download to fetch directly from Zenodo.
+
+```sh
+python -m pip install -r requirements.txt
+python scripts/build_cam.py -o public/curves/cambridge.json
+python scripts/build_age.py --archive-mirror --out public/curves/age
+python scripts/build_checkpoints.py
+python scripts/build_forecast.py
+python scripts/build_design.py
+npm test
 npm run build
 ```
 
