@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { ChartScatter, Clock3, Download, FileUp } from 'lucide-react'
 import { Parity } from './Parity'
 import {
@@ -57,12 +57,12 @@ export function RetentionLab() {
   const valid = /^\d+$/.test(sid) && +sid < r.rows.length
   return (
     <div className="modelPage">
-      {picker}
       <div className="modelPair">
         {valid ? (
-          <TraceInput key={sid} choice={choice} sid={+sid} {...data} />
+          <TraceInput picker={picker} key={sid} choice={choice} sid={+sid} {...data} />
         ) : (
           <section className="panel modelBlock">
+            {picker}
             <p>
               Trace unavailable. <a href="#retention/402">Open trace 402</a>
             </p>
@@ -136,7 +136,13 @@ export function RetentionLab() {
     </div>
   )
 }
-function TraceInput({ sid, model, results, choice }: { sid: number; choice: Choice } & ModelData) {
+function TraceInput({
+  sid,
+  model,
+  results,
+  choice,
+  picker,
+}: { sid: number; choice: Choice; picker: ReactNode } & ModelData) {
   const [input, set] = useState<Import>()
   const { upload, failure } = useMemo(() => {
     if (!input) return {}
@@ -213,13 +219,14 @@ function TraceInput({ sid, model, results, choice }: { sid: number; choice: Choi
     )
   return (
     <section className="panel modelBlock predictor">
-      <div className="modelTop">
+      <div className="modelTop withPicker">
         <h2>
           <Clock3 size={20} />
           Predict 150 h retention
         </h2>
+        {picker}
       </div>
-      <p className="labLead">{choice.name} · First 24 h of MPPT</p>
+      <p className="labLead">First 24 h of MPPT</p>
       <div className="exampleRow">
         <label>
           Example

@@ -1,5 +1,4 @@
-import { asset, modelList, readAsset, selectedModel } from './ModelPicker'
-import { useEffect, useState } from 'react'
+import { asset, readAsset, useModels, type Choice } from './ModelPicker'
 
 type Results = {
   n: number
@@ -12,27 +11,17 @@ type Results = {
 
 const percent = (value: number) => value.toFixed(1) + '%'
 
+async function loadForecast(choice: Choice, signal: AbortSignal) {
+  const results = await readAsset<Results>(choice.validation, signal)
+  if (results.n !== choice.n || !results.rows?.length || Math.abs(results.mae - choice.mae) > 0.001)
+    throw Error('Retention data mismatch')
+  return results
+}
 export function Forecast({ id }: { id: number }) {
-  const [data, set] = useState<{ results: Results; url: string; name: string }>()
-  const [failed, setFailed] = useState(false)
-
-  useEffect(() => {
-    const controller = new AbortController()
-    modelList('ret', controller.signal)
-      .then(async (list) => {
-        const best = selectedModel('ret', list)
-        const results = await readAsset<Results>(best.validation, controller.signal)
-        if (!controller.signal.aborted) set({ results, name: best.name, url: asset(best.validation) })
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setFailed(true)
-      })
-    return () => controller.abort()
-  }, [])
-
-  if (!data)
-    return <p role="status">{failed ? 'Forecast data unavailable.' : 'Loading retention estimates…'}</p>
-  const { results, name, url } = data
+  const { ready, picker } = useModels('ret', loadForecast)
+  if (!ready) return picker
+  const { value: results, choice } = ready
+  const url = asset(choice.validation)
   const row = results.rows[id]
   const metrics = row
     ? [
@@ -45,12 +34,14 @@ export function Forecast({ id }: { id: number }) {
 
   return (
     <section className="panel" style={{ padding: '1.1rem', fontSize: '.88rem' }}>
-      <h3>Predicting final retention from the first 24 h</h3>
+      <div className="withPicker">
+        <h3>Predict 150 h retention</h3>
+        {picker}
+      </div>
       {row ? (
         <>
           <p style={{ marginTop: 4 }}>
-            {name} · End of the 150 h window · Relative to the first-hour mean PCE of {row[3].toFixed(2)}
-            %
+            First 24 h of MPPT · Relative to the first-hour mean PCE of {row[3].toFixed(2)}%
           </p>
           <dl
             style={{

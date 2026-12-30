@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo } from 'react'
+import { type ReactNode, useEffect, useState, useMemo } from 'react'
 import { ArrowUpRight, Download, RotateCcw, ChartScatter, Cpu } from 'lucide-react'
 import { Parity } from './Parity'
 import { predictPCE, type DesignInput, type DesignParity, type DesignModel as Model } from './predict'
@@ -62,13 +62,7 @@ export function Design({
   if (!ready) return picker
   const { choice, value } = ready
   const { model } = value
-  if (!screening)
-    return (
-      <div className="modelPage">
-        {picker}
-        <Prediction bundle={value} choice={choice} />
-      </div>
-    )
+  if (!screening) return <Prediction bundle={value} choice={choice} picker={picker} />
   const update = (key: keyof typeof filters, value: string) => {
     setFilters({ ...filters, [key]: value })
     go(1)
@@ -89,13 +83,13 @@ export function Design({
   return (
     <>
       <div className="stack designScreen">
-        {picker}
         <section className="panel">
           <div className="designTools">
-            <div className="designHead">
+            <div className="designHead withPicker">
               <h2 aria-live="polite">
                 {fmt(rows.length)} of {fmt(model.designs.length)} published designs
               </h2>
+              {picker}
               <button className="link" onClick={reset}>
                 Reset
               </button>
@@ -152,8 +146,8 @@ export function Design({
               </label>
             </div>
             <p>
-              {choice.name} · Each paper counts once. Held-out estimates use reported inputs and exclude
-              the paper being predicted. The measured value is the median of paper-level medians. Choose{' '}
+              Each paper counts once. Held-out estimates use reported inputs and exclude the paper being
+              predicted. The measured value is the median of paper-level medians. Choose{' '}
               <strong>Use design</strong> to edit a stack with the full model and review its settings.
             </p>
           </div>
@@ -239,7 +233,7 @@ export function Design({
   )
 }
 
-function Prediction({ bundle, choice }: { bundle: Bundle; choice: Choice }) {
+function Prediction({ bundle, choice, picker }: { bundle: Bundle; choice: Choice; picker: ReactNode }) {
   const { model } = bundle
   const [data, set] = useState<{ id: string; payload: DesignParity }>()
   const [err, failed] = useState(false)
@@ -283,7 +277,13 @@ function Prediction({ bundle, choice }: { bundle: Bundle; choice: Choice }) {
   return (
     <div className="modelPage">
       <div className="modelPair">
-        <PceInputs key={hash} bundle={bundle} choice={choice} initial={chosen ?? model.example} />
+        <PceInputs
+          key={hash}
+          picker={picker}
+          bundle={bundle}
+          choice={choice}
+          initial={chosen ?? model.example}
+        />
         <section className="panel modelBlock validation">
           <div className="modelTop">
             <h2>
@@ -374,6 +374,7 @@ function Prediction({ bundle, choice }: { bundle: Bundle; choice: Choice }) {
 
 const formula = (s: string) => s.replace(/\d/g, (c) => '₀₁₂₃₄₅₆₇₈₉'[+c])
 function PceInputs({
+  picker,
   bundle,
   choice,
   initial,
@@ -381,6 +382,7 @@ function PceInputs({
   bundle: Bundle
   choice: Choice
   initial: DesignInput
+  picker: ReactNode
 }) {
   const { model, advanced, spec } = bundle
   const [input, change] = useState<DesignInput>(initial)
@@ -443,17 +445,18 @@ function PceInputs({
     )
   return (
     <section className="panel modelBlock predictor">
-      <div className="modelTop">
+      <div className="modelTop withPicker">
         <h2>
           <Cpu size={20} />
           Predict device efficiency
         </h2>
+        {picker}
         <button onClick={reset} className="link toolLink">
           <RotateCcw size={15} />
           Reset
         </button>
       </div>
-      <p className="labLead">{choice.name} · AM 1.5 · 100 mW/cm²</p>
+      <p className="labLead">AM 1.5 · 100 mW/cm²</p>
       <div className="predictFields">
         {fields.map((k) => {
           const seen = new Set(

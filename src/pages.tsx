@@ -479,7 +479,7 @@ export function Downloads({ all, rows }: { all: Device[]; rows: Device[] }) {
   const python =
     'import pandas as pd\n\ndf = pd.read_parquet(\n    "' + new URL(DATA, location.href).href + '"\n)'
   const citation =
-    'Perovskite Atlas v1.4, device snapshot 1.1, TMM Group (2026). T. J. Jacobsson et al., doi:10.1038/s41560-021-00941-3, archive v1.0.1 doi:10.5281/zenodo.5837035 and NOMAD (CC BY 4.0). S. Shabih et al., doi:10.48550/arXiv.2601.17807, PERLA Extract public-v2-2026-10-23. Accessed 2026-12-29 to 2026-12-30. Selected fields, normalized units and linked records. ' +
+    'Perovskite Atlas v1.4.1, device snapshot 1.1, TMM Group (2026). T. J. Jacobsson et al., doi:10.1038/s41560-021-00941-3, archive v1.0.1 doi:10.5281/zenodo.5837035 and NOMAD (CC BY 4.0). S. Shabih et al., doi:10.48550/arXiv.2601.17807, PERLA Extract public-v2-2026-10-23. Accessed 2026-12-29 to 2026-12-30. Selected fields, normalized units and linked records. ' +
     GIT
   return (
     <div className="downloadGrid dlCatalog">
