@@ -1,6 +1,6 @@
 # Perovskite Atlas
 
-[**Open Perovskite Atlas**](https://tmm-group.github.io/Perovskite-Atlas/) · TMM Group · v1.4.3
+[**Open Perovskite Atlas**](https://tmm-group.github.io/Perovskite-Atlas/) · TMM Group · v1.4.4
 
 Perovskite Atlas is an open-source website for exploring perovskite solar cell data. Compare published devices side by side, read photovoltaic parameters directly from experimental curves and test design choices with machine learning. Predictions run in your browser, so your uploaded measurements stay on your device.
 
@@ -36,5 +36,7 @@ We thank the researchers who published the measurements and the teams who curate
 The [device snapshot](public/data/manifest.json) is dated **30 December 2026**. Publication coverage spans 2009–2025 and is uneven, especially after 2020. Atlas counts device records and experimental series separately. A shared publication or material name alone cannot establish that a curve belongs to a particular device.
 
 Please cite the relevant dataset, original papers and Atlas. Retain source notices and license links, and describe any changes when sharing data or figures. The [MIT license](LICENSE) covers the Atlas software. Each dataset retains its original terms.
+
+For questions, data corrections or feedback about Perovskite Atlas, contact Gang Tang at [gtang@bit.edu.cn](mailto:gtang@bit.edu.cn) or visit the [TMM Group website](https://tmm-group.github.io/).
 
 [Model benchmarks](METHODS.md#comparing-models) · [Sources and processing](METHODS.md#data-sources-and-credit) · [Field definitions and Python access](METHODS.md#fields-and-access) · [Build and reproduce](METHODS.md#development)

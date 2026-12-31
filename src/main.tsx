@@ -2,6 +2,7 @@ import React, { useEffect, useState, useMemo, useDeferredValue } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Scale, Sun, Moon, CircleHelp, SlidersHorizontal } from 'lucide-react'
 import './style.css'
+import { atlasName, contactEmail, groupHome } from './site'
 import {
   type Query,
   type Device,
@@ -239,10 +240,11 @@ function App() {
       </main>
       <footer className="container">
         <span>
-          Perovskite Atlas v1.4.3 · <a href="https://tmm-group.github.io/">TMM Group</a>
+          {atlasName} · <a href={groupHome}>TMM Group</a>
         </span>
         <div>
           <a href="#download">Data sources &amp; licenses</a>
+          <a href={'mailto:' + contactEmail} title={contactEmail}>Contact</a>
           <a href={GIT} target="_blank" rel="noreferrer">
             GitHub
           </a>

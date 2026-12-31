@@ -1,7 +1,8 @@
-/* Keep files in the same order as the credits. The wider column holds the format controls. */
+/* Each grid row follows its tallest panel, including expanded disclosure content. */
 .downloadGrid.dlCatalog {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: start;
+  align-items: stretch;
+  --dl-header: 35px;
   --dl-pad: clamp(18px, 1.65vw, 26px);
 }
 .dlCatalog .panel {
@@ -20,6 +21,11 @@
   gap: 10px;
   font-size: 1.1rem;
   letter-spacing: -0.028em;
+}
+.dlCollection > section:first-child .dlHeading h2,
+.dlCredits > .dlHeading h2,
+.dlAtlas h2 {
+  min-height: var(--dl-header);
 }
 .dlCatalog h2 svg {
   color: var(--brand);
@@ -80,7 +86,7 @@
 .dlFile,
 .dlCatalog .btn,
 .dlCatalog .btn.small {
-  min-height: 35px;
+  min-height: var(--dl-header);
   gap: 6px;
   padding: 0 11px;
   border-radius: 7px;
@@ -139,6 +145,55 @@
 }
 .dlCredits p + p {
   margin-top: 8px;
+}
+.dlAtlas {
+  grid-column: 1 / -1;
+}
+.dlAtlasContent {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(225px, 1fr);
+  gap: var(--dl-pad);
+}
+.dlAtlas blockquote {
+  margin: 14px 0 8px;
+  padding-left: 14px;
+  border-left: 3px solid color-mix(in srgb, var(--brand) 42%, var(--panel));
+  font-size: 0.94rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.dlAtlas p {
+  font-size: 0.86rem;
+}
+.dlContact {
+  border-left: 1px solid var(--line);
+  padding-left: var(--dl-pad);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+}
+.dlContact p {
+  font-weight: 600;
+  color: var(--ink);
+  font-size: 0.93rem;
+}
+.dlContact a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.9rem;
+  min-height: 22px;
+}
+@container (max-width: 790px) {
+  .dlAtlasContent {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dlContact {
+    border-left: none;
+    border-top: 1px solid var(--line);
+    padding: 12px 0 0;
+  }
 }
 @media (max-width: 900px) {
   .downloadGrid.dlCatalog {

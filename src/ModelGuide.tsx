@@ -4,6 +4,7 @@ import { fmt, GIT } from './data'
 import { CopyButton } from './ui'
 import { asset, type Choice, type Task } from './ModelPicker'
 import type { DesignModel } from './predict'
+import { atlasName } from './site'
 import './modelGuide.css'
 
 type Citation = {
@@ -124,7 +125,7 @@ function Guide({
   const pce = task === 'pce'
   const references = [...(methods[choice.id] ?? []), datasets[task]]
   const citation = [
-    'TMM Group (2026). Perovskite Atlas v1.4.3. ' +
+    'TMM Group (2026). ' + atlasName + '. ' +
       (pce ? 'Device PCE' : '150 h retention') +
       ' prediction with ' +
       choice.name +

@@ -8,6 +8,10 @@ import {
   ExternalLink,
   Download,
   ChartSpline,
+  ContactRound,
+  Globe,
+  Mail,
+  Quote,
 } from 'lucide-react'
 import {
   type Device,
@@ -24,6 +28,7 @@ import {
   save,
 } from './data'
 import { CopyButton, Pager, Formula, SearchBox, Export, compositionHint } from './ui'
+import { atlasHome, atlasName, contactEmail, groupHome } from './site'
 import './stats.css'
 import './download.css'
 
@@ -451,12 +456,50 @@ function DeviceFormats({ data, subset = false }: { data: Device[]; subset?: bool
   )
 }
 
+function AtlasCredits() {
+  const acknowledgement =
+    'We acknowledge the use of ' + atlasName + ' (' + atlasHome +
+    '), developed by the TMM Group at Beijing Institute of Technology.'
+  return (
+    <section className="panel dlAtlas" aria-label="Acknowledgements and contact">
+      <div className="dlAtlasContent">
+        <div>
+          <div className="dlHeading">
+            <h2>
+              <Quote size={19} aria-hidden="true" />
+              Acknowledge Perovskite Atlas
+            </h2>
+            <CopyButton label="Copy acknowledgement" text={acknowledgement} />
+          </div>
+          <blockquote>{acknowledgement}</blockquote>
+          <p>Please also cite the original datasets and papers you used.</p>
+        </div>
+        <div className="dlContact">
+          <h2>
+            <ContactRound size={19} aria-hidden="true" />
+            Contact
+          </h2>
+          <p>Gang Tang</p>
+          <a href={'mailto:' + contactEmail}>
+            <Mail size={16} aria-hidden="true" /> {contactEmail}
+          </a>
+          <a href={groupHome} target="_blank" rel="noreferrer">
+            <Globe size={16} aria-hidden="true" /> TMM Group
+            <ArrowUpRight size={14} aria-hidden="true" />
+          </a>
+        </div>
+      </div>
+    </section>
+  )
+}
+
 export function Downloads({ all, rows }: { all: Device[]; rows: Device[] }) {
   const tested = useMemo(() => all.filter((d) => d.source === 'PDP' && d.stability === true), [all])
   const python =
     'import pandas as pd\n\ndf = pd.read_parquet(\n    "' + new URL(DATA, location.href).href + '"\n)'
   const citation =
-    'Perovskite Atlas v1.4.3, device snapshot 1.1, TMM Group (2026). T. J. Jacobsson et al., doi:10.1038/s41560-021-00941-3, archive v1.0.1 doi:10.5281/zenodo.5837035 and NOMAD (CC BY 4.0). S. Shabih et al., doi:10.48550/arXiv.2601.17807, PERLA Extract public-v2-2026-10-23. Accessed 2026-12-29 to 2026-12-30. Selected fields, normalized units and linked records. ' +
+    atlasName +
+    ', device snapshot 1.1, TMM Group (2026). T. J. Jacobsson et al., doi:10.1038/s41560-021-00941-3, archive v1.0.1 doi:10.5281/zenodo.5837035 and NOMAD (CC BY 4.0). S. Shabih et al., doi:10.48550/arXiv.2601.17807, PERLA Extract public-v2-2026-10-23. Accessed 2026-12-29 to 2026-12-30. Selected fields, normalized units and linked records. ' +
     GIT
   return (
     <div className="downloadGrid dlCatalog">
@@ -547,6 +590,7 @@ export function Downloads({ all, rows }: { all: Device[]; rows: Device[] }) {
         <Attribution />
         <CurveSources view="credits" />
       </section>
+      <AtlasCredits />
     </div>
   )
 }
