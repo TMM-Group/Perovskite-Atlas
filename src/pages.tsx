@@ -1,3 +1,5 @@
+import { SourceStrip, CollectionCredits, totalJV, totalSeries } from './SourceNav'
+import counts from './collectionCounts.json'
 import { PVGuide, CurveSources, seriesInfo } from './Curves'
 import { useMemo, useState } from 'react'
 import {
@@ -40,9 +42,9 @@ function stats(rows: Device[], key: 'pce' | 'gap' | 'voc') {
 function MedianNote() {
   return (
     <p className="medianNote">
-      The <strong>median</strong> is the middle value after sorting. For an even count, it is the average
-      of the two middle values. Each metric excludes missing values. <i>n</i> is the number of values
-      used.
+      The <strong>median</strong> is the middle value after sorting. For an even count, it is the
+      average of the two middle values. Each metric excludes missing values. <i>n</i> is the number of
+      values used.
     </p>
   )
 }
@@ -193,13 +195,13 @@ export function Overview({ all, explore }: Props) {
         <section className="panel catalogCard deviceCatalog">
           <a href="#explorer" className="catalogLink">
             <Database size={19} />
-            <h2>Device database</h2>
+            <h2>Published devices</h2>
             <ArrowUpRight size={18} />
           </a>
           <div className="catalogMetrics">
             <button onClick={() => explore({})}>
               <b>{fmt(all.length)}</b>
-              <span>Device records</span>
+              <span>PDP + PERLA records</span>
             </button>
             <a href="#explorer">
               <b>{fmt(publications(all))}</b>
@@ -216,12 +218,12 @@ export function Overview({ all, explore }: Props) {
           <a href="#curves" className="catalogLink">
             <ChartSpline size={20} />
             <h2>Curve library</h2>
-            <small>{fmt(Object.values(seriesInfo).reduce((sum, s) => sum + s.count, 0))} series</small>
+            <small>{fmt(totalSeries)} series</small>
             <ArrowUpRight size={18} />
           </a>
           <div className="catalogMetrics">
-            <a href="#curves/jv">
-              <b>{fmt(seriesInfo.jv.count)}</b>
+            <a href="#curves/solar">
+              <b>{fmt(totalJV)}</b>
               <span>J–V scans</span>
             </a>
             <a href="#curves/eqe">
@@ -229,21 +231,26 @@ export function Overview({ all, explore }: Props) {
               <span>EQE spectra</span>
             </a>
             <a href="#curves/mppt">
-              <b>{fmt(seriesInfo.mppt.count)}</b>
+              <b>{fmt(seriesInfo.mppt.count + counts.age)}</b>
               <span>MPPT traces</span>
             </a>
             <a href="#curves/lifetime">
-              <b>{fmt(seriesInfo.lifetime.count)}</b>
-              <span>Daily series</span>
+              <b>
+                {fmt(
+                  seriesInfo.lifetime.count + counts.hzbSeries - counts.hzbScans + counts.outdoorSeries,
+                )}
+              </b>
+              <span>Other series</span>
             </a>
           </div>
           <div className="catalogSources curveSourcesRow">
-            <a href="#curves/jv">Cambridge · J–V &amp; EQE</a>
-            <a href="#curves/mppt">Zenodo</a>
-            <a href="#curves/lifetime">PERLA</a>
+            <a href="#curves/solar">SolarChemDX</a>
+            <a href="#curves/field">HZB</a>
+            <a href="#curves/outdoor">TESTARE</a>
           </div>
         </section>
       </div>
+      <SourceStrip />
       <PVGuide />
       <section className="panel article annual">
         <div className="row">
@@ -458,7 +465,10 @@ function DeviceFormats({ data, subset = false }: { data: Device[]; subset?: bool
 
 function AtlasCredits() {
   const acknowledgement =
-    'We acknowledge the use of ' + atlasName + ' (' + atlasHome +
+    'We acknowledge the use of ' +
+    atlasName +
+    ' (' +
+    atlasHome +
     '), developed by the TMM Group at Beijing Institute of Technology.'
   return (
     <section
@@ -583,6 +593,17 @@ export function Downloads({ all, rows }: { all: Device[]; rows: Device[] }) {
           </div>
         </section>
         <CurveSources view="files" />
+        <section className="ex-download">
+          <h2>Experimental collections</h2>
+          <p>
+            Select a source to export records and measurements. The device Parquet file covers PDP and
+            PERLA only.
+          </p>
+          <SourceStrip />
+          <a className="link" href="./expanded/manifest.json" download>
+            Collection files and checksums
+          </a>
+        </section>
       </div>
       <section
         id="download/sources"
@@ -599,6 +620,7 @@ export function Downloads({ all, rows }: { all: Device[]; rows: Device[] }) {
         </div>
         <Attribution />
         <CurveSources view="credits" />
+        <CollectionCredits />
       </section>
       <AtlasCredits />
     </div>
@@ -651,10 +673,10 @@ export function Help() {
       </p>
       <h3>Absorber formulas</h3>
       <p>
-        Labels such as CsFAPbBrI identify species without giving ratios. In mixed halides, subscripts can
-        refer to individual ion amounts or fractions. Atlas keeps the reported convention. Select a row
-        to see the composition note. “Not specified” means the source has no usable absorber label for
-        this device.
+        Labels such as CsFAPbBrI identify species without giving ratios. In mixed halides, subscripts
+        can refer to individual ion amounts or fractions. Atlas keeps the reported convention. Select a
+        row to see the composition note. “Not specified” means the source has no usable absorber label
+        for this device.
       </p>
       <a href={GIT} target="_blank" rel="noreferrer">
         Source code and methods <ExternalLink size={15} />

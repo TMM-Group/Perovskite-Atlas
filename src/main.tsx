@@ -2,6 +2,8 @@ import React, { useEffect, useLayoutEffect, useState, useMemo, useDeferredValue 
 import { createRoot } from 'react-dom/client'
 import { Scale, Sun, Moon, CircleHelp, SlidersHorizontal } from 'lucide-react'
 import './style.css'
+import { ExtraView } from './SourceNav'
+import counts from './collectionCounts.json'
 import { atlasName, contactEmail, groupHome } from './site'
 import {
   type Query,
@@ -24,9 +26,14 @@ import { RetentionLab } from './RetentionLab'
 import './revision.css'
 import './collections.css'
 
+const AgeModel = React.lazy(() => import('./AgeModel'))
 const pages = {
+  ageing: 'Ageing & field',
   overview: 'Overview',
   explorer: 'Device Explorer',
+  solar: 'Lab devices',
+  tandems: 'Tandems',
+  endpoints: 'T₈₀ evidence',
   materials: 'Materials',
   curves: 'Curves',
   stability: 'Stability',
@@ -36,8 +43,8 @@ const pages = {
   download: 'Download & Cite',
 }
 type Page = keyof typeof pages
-const devicePages = ['explorer', 'materials', 'stability'] as const
-const modelPages = ['design', 'retention', 'screening'] as const
+const devicePages = ['explorer', 'solar', 'tandems', 'materials', 'stability', 'endpoints'] as const
+const modelPages = ['design', 'retention', 'ageing', 'screening'] as const
 const primary = [
   ['overview', 'Overview'],
   ['explorer', 'Devices'],
@@ -53,17 +60,19 @@ function Subnav({ keys, page, source }: { keys: readonly Page[]; page: Page; sou
         role="navigation"
         aria-label={keys === devicePages ? 'Device views' : 'Model views'}
       >
-        {keys.map((k) => (
-          <a href={'#' + k} key={k} aria-current={k === page ? 'page' : undefined}>
-            {k === 'explorer'
-              ? 'Explorer'
-              : k === 'design'
-                ? 'PCE prediction'
-                : k === 'screening'
-                  ? 'Design screening'
-                  : pages[k]}
-          </a>
-        ))}
+        {keys
+          .filter((k) => k !== 'endpoints' || counts.t80)
+          .map((k) => (
+            <a href={'#' + k} key={k} aria-current={k === page ? 'page' : undefined}>
+              {k === 'explorer'
+                ? 'Explorer'
+                : k === 'design'
+                  ? 'PCE prediction'
+                  : k === 'screening'
+                    ? 'Design screening'
+                    : pages[k]}
+            </a>
+          ))}
       </div>
       <a className="sectionSource" href="#download">
         <span>{keys === devicePages ? 'Device data' : 'Training data'}</span>
@@ -142,7 +151,9 @@ function App() {
         <div className="container">
           <a className="brand" href="#overview">
             <img width="37" height="37" src="./crystal.svg" alt="" />
-            <span>Perovskite <span className="brandAccent">Atlas</span></span>
+            <span>
+              Perovskite <span className="brandAccent">Atlas</span>
+            </span>
           </a>
           <nav aria-label="Primary">
             {primary.map(([key, name]) => (
@@ -171,20 +182,42 @@ function App() {
           <Subnav
             page={page}
             keys={devicePages}
-            source={page === 'stability' ? 'PDP · reported tests' : 'PDP + PERLA'}
+            source={
+              page === 'solar'
+                ? 'SolarChemDX'
+                : page === 'tandems'
+                  ? 'Oxford PVData'
+                  : page === 'endpoints'
+                    ? 'SUSTech'
+                    : page === 'stability'
+                      ? 'PDP · reported tests'
+                      : 'PDP + PERLA'
+            }
           />
         )}
         {modelView && (
           <Subnav
             page={page}
             keys={modelPages}
-            source={page === 'retention' ? 'Hartono et al. · Zenodo' : 'PDP v1.0.1'}
+            source={
+              page === 'ageing'
+                ? 'Hartono · TESTARE'
+                : page === 'retention'
+                  ? 'Hartono et al. · Zenodo'
+                  : 'PDP v1.0.1'
+            }
           />
         )}
         {page === 'curves' ? (
           <Curves />
+        ) : page === 'solar' || page === 'tandems' || page === 'endpoints' ? (
+          <ExtraView mode={page} />
         ) : page === 'retention' ? (
           <RetentionLab />
+        ) : page === 'ageing' ? (
+          <React.Suspense fallback={<p>Loading model…</p>}>
+            <AgeModel outdoor={hash === '#ageing/outdoor'} />
+          </React.Suspense>
         ) : page === 'design' || page === 'screening' ? (
           <Design explore={explore} screening={page === 'screening'} />
         ) : !all.length ? (
@@ -255,8 +288,12 @@ function App() {
         </span>
         <div>
           <a href="#download/sources">Data sources &amp; licenses</a>
-          <a href="#download/cite" className="citeLink">Cite Perovskite Atlas</a>
-          <a href={'mailto:' + contactEmail} title={contactEmail}>Contact</a>
+          <a href="#download/cite" className="citeLink">
+            Cite Perovskite Atlas
+          </a>
+          <a href={'mailto:' + contactEmail} title={contactEmail}>
+            Contact
+          </a>
           <a href={GIT} target="_blank" rel="noreferrer">
             GitHub
           </a>

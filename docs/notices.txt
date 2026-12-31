@@ -635,3 +635,49 @@ https://github.com/soda-inria/tabicl/blob/main/LICENSE
 https://arxiv.org/abs/2602.11139
 Only the independently fitted tree students are served for these options.
 Neither teacher code nor pretrained checkpoints are redistributed here.
+
+Perovskite Atlas v1.5.0 additional experimental collections · 2027-01-01
+
+Each source retains its own terms. Cite the named authors, original dataset,
+version, license and processing steps when using a selection or plot.
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
+
+SolarChemDX, Korea Research Institute of Chemical Technology (KRICT) and
+contributing groups CAU, CNU_EEML, CNU_HEMD, JBNU, KAIST, KNU, KRICT,
+KU_SECL, SKKU, UNIST, UNIST_passivation. https://solar.chemdx.org/
+CC BY 4.0. Contributions remain the property of their contributors.
+Selected public recipe fields and best results, acquisition-order J–V
+scans with current density converted to mA/cm². Group names and IDs remain
+with the records. See expanded/solar-notice.json and the original device
+pages for contributor credit. No endorsement implied.
+
+HZB Data Service · CC0 1.0
+Farias-Basulto et al. https://doi.org/10.5442/ND000012
+Chakar et al. https://doi.org/10.5442/ND000013
+Erdil et al. https://doi.org/10.5442/ND000015
+Atlas retains all J–V point sequences and summarizes time series as daily
+peaks or hourly medians. Processing and inferred units accompany each group.
+
+N. T. P. Hartono et al. Accelerated Perovskite Solar Cells Ageing Dataset.
+https://doi.org/10.5281/zenodo.10902908 and https://doi.org/10.5281/zenodo.21242242
+CC BY 4.0. Atlas selects measured points for plots and derives cycle-level
+statistics and regression predictions. See expanded/life-mppt-notice.json.
+
+X. Peng and A. K. K. Kyaw, Evidence-pipeline benchmark for literature-trained
+perovskite solar-cell stability prediction, v2.1.0 (2026).
+https://doi.org/10.5281/zenodo.22158454 · CC BY 4.0 for derived data.
+Copyright © 2026 Xiangkai Peng. Atlas extracts perovskite outcomes, labels
+censoring, links identifiers and calculates bounds. See expanded/life-t80-notice.json.
+Original publications and third-party material retain their respective rights.
+
+V. Paraskeva et al. (2026) · TESTARE · https://doi.org/10.5281/zenodo.20923161
+Study https://doi.org/10.1021/acsenergylett.4c01943 · CC BY 4.0.
+Atlas groups scans by logger ID and year, preserves peak power and irradiance,
+samples complete I–V loops and calculates daily summaries and weekly forecasts.
+
+PVData · J. O’Sullivan, M. Wright, B. V. Stefani et al., Nature Reviews Physics
+8, 344–364 (2026). https://doi.org/10.1038/s42254-026-00938-5
+The browser loads the authors’ tandem table from https://johnosullivan887.github.io/pvdata/
+for research use. It is not included in the Atlas data archive. Consult the
+authors’ terms for any further use.

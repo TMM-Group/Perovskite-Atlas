@@ -17,6 +17,8 @@ type Props = {
   second?: number[]
   labels?: string[]
   filename: string
+  creditText?: string
+  gap?: number
 }
 function ticks(lo: number, hi: number, n: number) {
   const raw = (hi - lo) / n,
@@ -50,6 +52,8 @@ export function TracePlot({
   second,
   labels,
   filename,
+  creditText,
+  gap,
 }: Props) {
   const id = useId()
   const ref = useRef<SVGSVGElement>(null)
@@ -57,7 +61,9 @@ export function TracePlot({
     [cursor, select] = useState(start ?? 0)
   useEffect(() => {
     const el = ref.current!
-    const observer = new ResizeObserver((e) => resize(Math.max(240, Math.floor(e[0].contentRect.width))))
+    const observer = new ResizeObserver((e) =>
+      resize(Math.max(240, Math.floor(e[0].contentRect.width))),
+    )
     observer.observe(el)
     return () => observer.disconnect()
   }, [])
@@ -73,11 +79,26 @@ export function TracePlot({
     span = ymax - ymin || 1
   const hi = ymax + 0.13 * span,
     lo = ymin - 0.1 * span
-  const from = x[0],
-    to = x.at(-1)!
+  const from = Math.min(...x),
+    to = Math.max(...x) === from ? from + 1 : Math.max(...x)
   const X = (a: number) => l + ((a - from) / (to - from)) * (r - l)
   const Y = (a: number) => b - ((a - lo) / (hi - lo)) * (b - t)
   const i = Math.min(cursor, x.length - 1)
+  // Scans can run in reverse and field samples need not be uniformly spaced.
+  const nearest = (e: React.PointerEvent<SVGSVGElement>) => {
+    const px = e.clientX - e.currentTarget.getBoundingClientRect().left
+    const py = e.clientY - e.currentTarget.getBoundingClientRect().top
+    let best = Infinity,
+      at = 0
+    x.forEach((v, k) => {
+      const dist = Math.abs(X(v) - px) + 0.0001 * Math.abs(Y(y[k]) - py)
+      if (dist < best) {
+        best = dist
+        at = k
+      }
+    })
+    select(at)
+  }
   const reading =
     +x[i].toFixed(2) +
     ' ' +
@@ -102,22 +123,26 @@ export function TracePlot({
     )
     clone.querySelector('.cv-cursor')?.remove()
     const svgNS = 'http://www.w3.org/2000/svg'
-    const credit = filename.startsWith('cam-')
-      ? 'Kim et al. · 10.17863/CAM.120938 · CC BY-NC 4.0'
-      : filename.startsWith('mppt-')
-        ? 'Hartono et al. · 10.5281/zenodo.8185883 · CC BY 4.0'
-        : 'PERLA Extract v2 · 10.1021/acsaem.9b01928'
+    const credit =
+      creditText ??
+      (filename.startsWith('cam-')
+        ? 'Kim et al. · 10.17863/CAM.120938 · CC BY-NC 4.0'
+        : filename.startsWith('mppt-')
+          ? 'Hartono et al. · 10.5281/zenodo.8185883 · CC BY 4.0'
+          : 'PERLA Extract v2 · 10.1021/acsaem.9b01928')
     for (const [text, y] of [
       [title, -7],
       [credit, h + 10],
       [
         'Perovskite Atlas · replotted · ' +
           filename +
-          (filename.startsWith('cam-')
-            ? ' · creativecommons.org/licenses/by-nc/4.0/'
-            : filename.startsWith('mppt-')
-              ? ' · creativecommons.org/licenses/by/4.0/'
-              : ' · Shabih et al.'),
+          (creditText
+            ? ''
+            : filename.startsWith('cam-')
+              ? ' · creativecommons.org/licenses/by-nc/4.0/'
+              : filename.startsWith('mppt-')
+                ? ' · creativecommons.org/licenses/by/4.0/'
+                : ' · Shabih et al.'),
         h + 25,
       ],
     ] as const) {
@@ -144,28 +169,9 @@ export function TracePlot({
         aria-label={title}
         role="img"
         onPointerMove={(e) => {
-          if (e.pointerType !== 'touch')
-            select(
-              Math.round(
-                Math.max(
-                  0,
-                  Math.min(1, (e.clientX - e.currentTarget.getBoundingClientRect().left - l) / (r - l)),
-                ) *
-                  (x.length - 1),
-              ),
-            )
+          if (e.pointerType !== 'touch') nearest(e)
         }}
-        onPointerDown={(e) =>
-          select(
-            Math.round(
-              Math.max(
-                0,
-                Math.min(1, (e.clientX - e.currentTarget.getBoundingClientRect().left - l) / (r - l)),
-              ) *
-                (x.length - 1),
-            ),
-          )
-        }
+        onPointerDown={nearest}
       >
         <title>{title}</title>
         <g fill="var(--muted)" fontSize={sm ? 10.5 : 12}>
@@ -233,8 +239,16 @@ export function TracePlot({
           (s, j) =>
             s && (
               <g key={j} color={j === 0 ? 'var(--brand)' : 'var(--cv-alt)'}>
-                <polyline
-                  points={s.map((v, i) => X(x[i]).toFixed(2) + ',' + Y(v).toFixed(2)).join(' ')}
+                <path
+                  d={s
+                    .map(
+                      (v, i) =>
+                        (!i || (gap && x[i] - x[i - 1] >= gap) ? 'M' : 'L') +
+                        X(x[i]).toFixed(2) +
+                        ',' +
+                        Y(v).toFixed(2),
+                    )
+                    .join(' ')}
                   stroke="currentColor"
                   strokeWidth={x.length > 150 ? 1.6 : 2.2}
                   strokeLinejoin="round"

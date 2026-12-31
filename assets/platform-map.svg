@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 384" width="1260" height="384" role="img" aria-labelledby="title desc">
+  <title id="title">The five sections of Perovskite Atlas</title>
+  <desc id="desc">Overview explains the cell stack. Devices lets you filter published, laboratory and tandem records. Curves shows scans and ageing. Models estimates efficiency and retention. Download and Cite provides data, methods and attribution.</desc>
+  <defs>
+    <linearGradient id="paper" x2="0.2" y2="1"><stop stop-color="#f1f4ff"/><stop offset="1" stop-color="#fafbff"/></linearGradient>
+    <linearGradient id="glass" x2="1" y2=".1"><stop stop-color="#c1e4ed"/><stop offset="1" stop-color="#e9f9ff"/></linearGradient>
+    <linearGradient id="film"><stop stop-color="#413bea"/><stop offset="1" stop-color="#928bff"/></linearGradient>
+    <pattern id="grid" width="24" height="20" patternUnits="userSpaceOnUse"><path d="M0 20V0H24" fill="none" stroke="#dce3f6" stroke-width="1.4"/></pattern>
+    <style>
+      text{font-family:Inter,"Segoe UI",Arial,sans-serif;text-anchor:middle;fill:#111c3d}
+      .name{font-size:24px;font-weight:700;letter-spacing:-.7px}
+      .copy{font-size:17px;fill:#425471}
+      .index{font-size:15px;letter-spacing:1px;fill:#413be1;font-weight:700}
+      .axis{fill:none;stroke:#58688d;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+      .line{fill:none;stroke:#413be1;stroke-linecap:round;stroke-linejoin:round;stroke-width:4}
+      .paper{stroke:#8d9dc2;stroke-width:2;fill:#fff}
+    </style>
+  </defs>
+  <rect x="1" y="1" width="1258" height="382" rx="20" fill="url(#paper)" stroke="#dbe1f0" stroke-width="2"/>
+  <path d="M134 39H1126" stroke="#b9bdee" stroke-width="2"/>
+  <g fill="#f1f4ff" stroke="#aaaef5" stroke-width="1.5">
+    <rect x="108" y="23" width="52" height="32" rx="16"/><rect x="356" y="23" width="52" height="32" rx="16"/>
+    <rect x="604" y="23" width="52" height="32" rx="16"/><rect x="852" y="23" width="52" height="32" rx="16"/>
+    <rect x="1100" y="23" width="52" height="32" rx="16"/>
+  </g>
+  <g class="index"><text class="index" x="134" y="44">01</text><text class="index" x="382" y="44">02</text><text class="index" x="630" y="44">03</text><text class="index" x="878" y="44">04</text><text class="index" x="1126" y="44">05</text></g>
+  <path d="M258 88v247M506 88v247M754 88v247M1002 88v247" stroke="#dce2f3" stroke-width="1.5"/>
+  <!-- Exploded photovoltaic layer stack -->
+  <g transform="translate(134 157)" stroke-linejoin="round">
+    <path d="M-72 22 0-6 72 22V34L0 62-72 34Z" fill="#95a8be"/><path d="M-72 22 0-6 72 22 0 49Z" fill="url(#glass)"/>
+    <path d="M-72 3 0-24 72 3V12L0 40-72 12Z" fill="#0d938b"/><path d="M-72 3 0-24 72 3 0 30Z" fill="#75d8c7"/>
+    <path d="M-72-23 0-50 72-23V-7L0 21-72-7Z" fill="url(#film)"/><path d="M-72-23 0-50 72-23 0 4Z" fill="#b2afff"/>
+    <path d="M-72-41 0-68 72-41V-34L0-7-72-34Z" fill="#af7523"/><path d="M-72-41 0-68 72-41 0-14Z" fill="#ffda89"/>
+    <path d="m-48-50 72 27m-48-36 72 27" stroke="#fff6d2" stroke-width="3"/>
+  </g>
+  <!-- Device records with electrodes, parameters and selection -->
+  <g transform="translate(309 94)">
+    <rect width="146" height="116" rx="10" class="paper"/>
+    <path d="M0 10Q0 0 10 0H136Q146 0 146 10V25H0Z" fill="#423be8"/>
+    <path d="M17 13h45m58 0h8" stroke="#fcfbff" stroke-linecap="round" stroke-width="5"/>
+    <path d="M3 68H143M53 26v86" stroke="#dde4f4" stroke-width="2"/>
+    <g fill="#a7b4cf"><rect x="15" y="42" width="25" height="8" rx="3"/><rect x="15" y="83" width="25" height="8" rx="3"/></g>
+    <path d="M69 47h51M69 88h26" stroke="#8f91ed" stroke-linecap="round" stroke-width="8"/>
+    <circle cx="126" cy="91" r="26" fill="#effffb" fill-opacity=".9" stroke="#07897e" stroke-width="5"/>
+    <path d="m145 110 19 19" stroke="#07897e" stroke-linecap="round" stroke-width="8"/>
+  </g>
+  <!-- Schematic current-density vs voltage sweeps -->
+  <g transform="translate(556 95)">
+    <path fill="url(#grid)" d="M0 0h150v115H0Z"/>
+    <path class="axis" d="M0-3V115H154"/>
+    <path class="line" stroke-dasharray="6 6" style="stroke:#008d82;stroke-width:3" d="M1 34C88 36 95 36 107 55S122 95 127 115"/>
+    <path class="line" d="M1 15C86 16 111 14 123 42S136 85 143 115"/>
+    <path d="M115 115V29H0" stroke="#8b89e4" stroke-dasharray="4 4" stroke-width="1.5" fill="none"/>
+    <circle fill="#413be1" stroke="#fff" stroke-width="3" cx="115" cy="29" r="7"/>
+  </g>
+  <!-- Model parity -->
+  <g transform="translate(809 91)">
+    <path fill="url(#grid)" d="M0 0h138v122H0Z"/><path fill="#e2e3fd" d="M0 121V100L116 0H138V22L23 121Z"/>
+    <path class="axis" d="M0-1V122H145"/><path d="M0 122 138 0" fill="none" stroke="#787ddd" stroke-width="2.5" stroke-dasharray="6 5"/>
+    <g fill="#413be1"><circle cx="16" cy="101" r="5"/><circle cx="42" cy="95" r="6"/><circle cx="53" cy="68" r="5"/><circle cx="80" cy="64" r="6"/><circle cx="94" cy="35" r="5"/><circle cx="121" cy="28" r="5"/><circle cx="130" cy="9" r="5"/></g>
+    <g fill="#00958a"><circle cx="27" cy="108" r="4"/><circle cx="33" cy="83" r="5"/><circle cx="60" cy="83" r="5"/><circle cx="73" cy="46" r="4"/><circle cx="95" cy="54" r="5"/><circle cx="110" cy="16" r="5"/></g>
+  </g>
+  <!-- Archive and citation -->
+  <g transform="translate(1063 86)">
+    <rect x="3" y="11" width="103" height="122" rx="9" fill="#c9d0fb" transform="rotate(-8 54 72)"/>
+    <path d="M28 0H96L123 27V114Q123 123 114 123H28Q19 123 19 114V9Q19 0 28 0Z" class="paper"/>
+    <path d="M96 0V27H123" fill="#e2e7ff" stroke="#8d9dc2" stroke-width="2"/>
+    <path d="M37 27H58M37 45H94M37 60H82" stroke="#a7b3d0" stroke-linecap="round" stroke-width="6"/>
+    <path d="M36 79h14v12l-7 10h-7l6-10h-6zm20 0h14v12l-7 10h-7l6-10h-6z" fill="#413be1"/>
+    <circle cx="115" cy="105" r="32" fill="#443ee5"/><path d="M115 88v25m-10-10 10 10 10-10m-25 19h30" class="line" style="stroke:#fff"/>
+  </g>
+  <g class="name"><text x="134" y="268">Overview</text><text x="382" y="268">Devices</text><text x="630" y="268">Curves</text><text x="878" y="268">Models</text><text x="1126" y="268">Download &amp; Cite</text></g>
+  <g class="copy">
+    <text class="copy" x="134" y="307">Cell architecture</text><text class="copy" x="134" y="334">and data coverage</text>
+    <text class="copy" x="382" y="307">Recipes, tandems</text><text class="copy" x="382" y="334">and stability tests</text>
+    <text class="copy" x="630" y="307">J–V, EQE, MPPT</text><text class="copy" x="630" y="334">and outdoor data</text>
+    <text class="copy" x="878" y="307">Efficiency, retention</text><text class="copy" x="878" y="334">and design screening</text>
+    <text class="copy" x="1126" y="307">Exports, licenses</text><text class="copy" x="1126" y="334">and references</text>
+  </g>
+</svg>

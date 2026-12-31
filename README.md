@@ -1,10 +1,33 @@
-# Perovskite Atlas
+<h1 align="center"><a href="https://tmm-group.github.io/Perovskite-Atlas/"><img src="public/crystal.svg" width="46" height="46" alt="Perovskite Atlas crystal logo" align="absmiddle"></a> Perovskite Atlas</h1>
 
-[**Open Perovskite Atlas**](https://tmm-group.github.io/Perovskite-Atlas/) · TMM Group · v1.4.6
+<p align="center"><strong>Experimental data and prediction tools for perovskite solar cells</strong></p>
+
+[![Overview, Devices, Curves, Models, and Download and Cite — a guide to Perovskite Atlas](assets/platform-map.svg)](https://tmm-group.github.io/Perovskite-Atlas/)
+
+<p align="center">
+  <a href="https://tmm-group.github.io/Perovskite-Atlas/"><strong>Open Atlas ↗</strong></a> ·
+  <a href="https://tmm-group.github.io/Perovskite-Atlas/#explorer">Devices</a> ·
+  <a href="https://tmm-group.github.io/Perovskite-Atlas/#curves">Curves</a> ·
+  <a href="https://tmm-group.github.io/Perovskite-Atlas/#design">Models</a> ·
+  <a href="https://tmm-group.github.io/Perovskite-Atlas/#download">Download &amp; Cite</a>
+</p>
 
 Perovskite Atlas is an open-source website for exploring perovskite solar cell data. Compare published devices side by side, read photovoltaic parameters directly from experimental curves and test design choices with machine learning. Predictions run in your browser, so your uploaded measurements stay on your device.
 
-**43,315 device records** · **7,450 distinct publication DOIs** · **2,259 experimental series**
+**v1.5.0 · TMM Group**　|　**43,315 literature records**　|　**8,195 lab records**　|　**30,425 experimental series**
+
+## Explore the collections
+
+| Collection | What you can inspect |
+| --- | --- |
+| [SolarChemDX](https://tmm-group.github.io/Perovskite-Atlas/#solar) | Recipes and performance summaries for 8,195 public records from 11 groups, including films and modules. [Browse 16,608 J–V scans](https://tmm-group.github.io/Perovskite-Atlas/#curves/solar) from 358 selected records. |
+| [HZB](https://tmm-group.github.io/Perovskite-Atlas/#curves/field) | Explore 10,215 [ageing and reference scans](https://tmm-group.github.io/Perovskite-Atlas/#curves/hzb-jv), along with indoor and outdoor power, irradiance and temperature histories. |
+| [Hartono accelerated ageing](https://tmm-group.github.io/Perovskite-Atlas/#curves/accelerated) | Inspect 290 cyclic MPPT traces at 25–65 °C. [Estimate cycle 10 retention](https://tmm-group.github.io/Perovskite-Atlas/#ageing) from three early light segments. |
+| [Oxford PVData](https://tmm-group.github.io/Perovskite-Atlas/#tandems) | A separate perovskite/silicon tandem explorer reads the authors’ CSV directly. The reviewed version contained 1,057 rows from 274 reference URLs, with 18 stability results. |
+| [SUSTech](https://tmm-group.github.io/Perovskite-Atlas/#endpoints) | Inspect 438 T₈₀ observations from 127 papers. Filter by test protocol or observation type to see how the bounds change. |
+| [TESTARE](https://tmm-group.github.io/Perovskite-Atlas/#curves/outdoor) | Browse power and irradiance from 105,147 intermittent outdoor measurements, 754 selected I–V loops and [one-week power forecasts](https://tmm-group.github.io/Perovskite-Atlas/#ageing/outdoor) for four logger IDs. |
+
+Atlas counts records and scans separately. The 30,425 series include 26,826 J–V entries, 9 EQE spectra, 2,535 MPPT traces and 1,055 other series, including module I–V loops and derived trends. Repeated tests on a sample remain linked to their source. A count of series does not imply the same number of independent devices.
 
 ## Website features
 
@@ -20,7 +43,7 @@ Perovskite Atlas is an open-source website for exploring perovskite solar cell d
 
 **Comparing predictions.** Open **ML model** to compare five models per task by mean absolute error (MAE) and R². The star marks the lowest five-fold MAE. A check mark shows your selection. Switch models without re-entering inputs, inspect measured versus predicted values and open **View model guide & references** to review limitations or copy citations.
 
-The PCE models use the Perovskite Database Project archive. The retention models use the ageing dataset from Hartono et al. Both tools help prioritize experiments.
+The PCE models use the Perovskite Database Project archive. The 150 h retention models use the 2023 ageing dataset. The separate cyclic model uses both accelerated-ageing archives. Its grouped validation MAE is 4.24 percentage points over 290 traces, versus 9.58 for carrying cycle 3 forward. At 65 °C, held-out R² is −0.287. Temperature and cycle duration vary together. Neither short-term forecast establishes a device’s service lifetime.
 
 ## Data sources and acknowledgements
 
@@ -32,8 +55,14 @@ We thank the researchers who published the measurements and the teams who curate
 | PERLA Extract | 196 additional device records, 60 matches retained under PDP, 208 separate stability checkpoints and two daily series | [S. Shabih et al.](https://doi.org/10.48550/arXiv.2601.17807) · [PERLA reference subset](https://github.com/lamalab-org/perla-extract/tree/f4302f916cd66ea8bfdba3427bcab340ff4696f6/data/study_extraction/ground_truth/v2) · [Source notices](public/notices.txt) |
 | University of Cambridge, Apollo | 3 J–V scans and 9 EQE spectra | [D. Kim et al.](https://doi.org/10.1021/acsenergylett.5c02004) · [Dataset](https://doi.org/10.17863/CAM.120938) · [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/), **noncommercial use only** |
 | Perovskite Solar Cells Ageing Dataset | 2,245 MPPT ageing traces | [N. T. P. Hartono et al.](https://doi.org/10.1038/s41467-023-40585-3) · [Zenodo v1.0](https://doi.org/10.5281/zenodo.8185883) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [Companion notice](public/curves/age/NOTICE.txt) |
+| KRICT SolarChemDX and contributing groups | Public recipes, best-cell metrics, selected J–V measurements | [Explore](https://solar.chemdx.org/explore) · [Group credits and processing](public/expanded/solar-notice.json) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Helmholtz-Zentrum Berlin | Indoor ageing and outdoor monitoring | [Farias-Basulto et al.](https://doi.org/10.5442/ND000012) · [Chakar et al.](https://doi.org/10.5442/ND000013) · [Erdil et al.](https://doi.org/10.5442/ND000015) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Hartono et al. | Temperature-dependent cycling and MPPT | [v1](https://doi.org/10.5281/zenodo.10902908) · [v2](https://doi.org/10.5281/zenodo.21242242) · [Credit and processing](public/expanded/life-mppt-notice.json) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| University of Oxford, PVData | Live tandem table for research | [O’Sullivan et al.](https://doi.org/10.1038/s42254-026-00938-5) · [Source terms and CSV](https://johnosullivan887.github.io/pvdata/) |
+| SUSTech | T₈₀ reports, bounds and censoring | [Peng and Kyaw, v2.1.0](https://doi.org/10.5281/zenodo.22158454) · [Processing](public/expanded/life-t80-notice.json) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| TESTARE | Outdoor power and irradiance, selected loops | [Paraskeva et al.](https://doi.org/10.5281/zenodo.20923161) · [Study](https://doi.org/10.1021/acsenergylett.4c01943) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 
-The [device snapshot](public/data/manifest.json) is dated **30 December 2026**. Publication coverage spans 2009–2025 and is uneven, especially after 2020. Atlas counts device records and experimental series separately. A shared publication or material name alone cannot establish that a curve belongs to a particular device.
+The [collection manifest](public/expanded/manifest.json) lists the additional source files and checksums. The [device snapshot](public/data/manifest.json) is dated **30 December 2026**. Publication coverage spans 2009–2025 and is uneven, especially after 2020. Atlas counts device records and experimental series separately. A shared publication or material name alone cannot establish that a curve belongs to a particular device.
 
 Please cite the relevant dataset, original papers and Atlas. Retain source notices and license links, and describe any changes when sharing data or figures. The [MIT license](LICENSE) covers the Atlas software. Each dataset retains its original terms.
 

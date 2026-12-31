@@ -1,0 +1,276 @@
+{
+  "snapshot": "2027-01-01",
+  "counts": {
+    "solar": 8195,
+    "solarSubset": 358,
+    "solarScans": 16608,
+    "hzbScans": 10215,
+    "hzbSeries": 10415,
+    "age": 290,
+    "v1": 146,
+    "t80": 438,
+    "outdoorSeries": 853
+  },
+  "documentation": "https://github.com/TMM-Group/Perovskite-Atlas/blob/main/METHODS.md",
+  "terms": "../notices.txt",
+  "dataFiles": [
+    {
+      "path": "field/0001.json.gz",
+      "bytes": 653128,
+      "sha256": "9d2dda303d129bf2fbb053cf7e8bc8949f6e7693a00d2b64f40b940b6af9b0a4"
+    },
+    {
+      "path": "field/0002.json.gz",
+      "bytes": 666154,
+      "sha256": "f21e430585118e8f71d4dc5a140902646ee0238be202801b7ba556f30f799dc1"
+    },
+    {
+      "path": "field/0003.json.gz",
+      "bytes": 670400,
+      "sha256": "e004a3439f119cb18177cb9492866a004a48d8ba076acee57f3937c2a1195b0e"
+    },
+    {
+      "path": "field/0004.json.gz",
+      "bytes": 696021,
+      "sha256": "4f452fa3991915a6643131b0df187902ae8a3f6c0ebf239b555811cb1a9c13a9"
+    },
+    {
+      "path": "field/0005.json.gz",
+      "bytes": 708388,
+      "sha256": "6287ec6c4c36e71333cf36f590801c8d8a08045e6d29981c8c7ee77481105809"
+    },
+    {
+      "path": "field/0006.json.gz",
+      "bytes": 651067,
+      "sha256": "f9d2ddf0ed8fdb68e1f3a51132cfc8c5433ebca6ce1fe2658876e080ac0bddcc"
+    },
+    {
+      "path": "field/0007.json.gz",
+      "bytes": 680125,
+      "sha256": "6769b199aa9e33de832f8656415e91d37dc07b16ca63af200717d2d86e7754cd"
+    },
+    {
+      "path": "field/0008.json.gz",
+      "bytes": 707143,
+      "sha256": "4094e88876bd33ec5bc3353a52aa7e68b47a4e1ff697097a50272e027160724c"
+    },
+    {
+      "path": "field/0009.json.gz",
+      "bytes": 378772,
+      "sha256": "7b6011a575b2039bf7414bc2992bc6414f29420fa3717c6d6a6b62a2bdac97b9"
+    },
+    {
+      "path": "field.json.gz",
+      "bytes": 2474,
+      "sha256": "7048dc505729070f7bdeaa7f4921d57a19747d95ff82f4aa0da288d38f3fe501"
+    },
+    {
+      "path": "life/0001.json.gz",
+      "bytes": 494380,
+      "sha256": "2fd26e7eedaa46cf3418690df14ae1347639689146ab33bcdb398f1f4e1419e2"
+    },
+    {
+      "path": "life/0002.json.gz",
+      "bytes": 430470,
+      "sha256": "05519fbbb6c64cb68d0f4dfc27cd293d27f5ba199ff8424ac256eadae3015ea3"
+    },
+    {
+      "path": "life/0003.json.gz",
+      "bytes": 436382,
+      "sha256": "9c4e5ca471c06cdf293867960482684643b61badf6eb98ca2c19e8412e2dce23"
+    },
+    {
+      "path": "life/0004.json.gz",
+      "bytes": 412907,
+      "sha256": "d6471d8ec795adeea9e5bfe506068550ba4f8faeaeee639200c1d4a12ab8f3e3"
+    },
+    {
+      "path": "life/0005.json.gz",
+      "bytes": 458876,
+      "sha256": "064469da252c8e8e3f23592ab3f975e657ddf70ee089cf2cece8c7252801de93"
+    },
+    {
+      "path": "life/0006.json.gz",
+      "bytes": 364877,
+      "sha256": "04f78edcce25f461b2407fca7d9f5c634e30515aee4f63442dafa1f905ee5318"
+    },
+    {
+      "path": "life/0007.json.gz",
+      "bytes": 409156,
+      "sha256": "cd8f73a3a673a322773bf65d8519e3bbc4839d8cb71954828aaba977a762a4be"
+    },
+    {
+      "path": "life/0008.json.gz",
+      "bytes": 92106,
+      "sha256": "f747a25cf8a78757531b96463fcc2d54376bfc6ae206c8e52854c97341a2b098"
+    },
+    {
+      "path": "life-model.json",
+      "bytes": 68867,
+      "sha256": "26434e4a330e0f6aec8e9201537a88cd0b4a7b63ad00b5cae0c448d9583530c1"
+    },
+    {
+      "path": "life-mppt-notice.json",
+      "bytes": 2884,
+      "sha256": "53ff9175f2d31a8d07463d625ed4c9ea84fe5f9cf2931a815f6b8a226d8bc46d"
+    },
+    {
+      "path": "life-mppt.json.gz",
+      "bytes": 4299,
+      "sha256": "c7bd9c596bca43c7f69048ca7081552e170e7ac6177e98176d3c472092845c6c"
+    },
+    {
+      "path": "life-t80-notice.json",
+      "bytes": 2177,
+      "sha256": "1d482a1e772897a89b85540a404a8f71c7cd0db37b32a014de5afc43467451c4"
+    },
+    {
+      "path": "life-t80.json.gz",
+      "bytes": 26075,
+      "sha256": "57ec19bd4c74333c2b9eae5071eb4fb5a1d62bdc1e4cb1dbee5e94145fe18e33"
+    },
+    {
+      "path": "outdoor/IMEC_478E-2022.json.gz",
+      "bytes": 93045,
+      "sha256": "ffbf2adbc0bf8e2cd7384aee509b3cb1916f3f8b4df7d739a6e983a93df8b413"
+    },
+    {
+      "path": "outdoor/IMEC_478E-2023.json.gz",
+      "bytes": 317053,
+      "sha256": "8c457ba58982e8a620fd93893f3c71453f6aa4cfa0262f60c7c2f5fa88e0c41c"
+    },
+    {
+      "path": "outdoor/IMEC_478E-2024.json.gz",
+      "bytes": 312489,
+      "sha256": "59df7a032de92f696c6f73edb3ff34fbc928791ffa1f35ab751619d038fdd236"
+    },
+    {
+      "path": "outdoor/IMEC_478F-2022.json.gz",
+      "bytes": 94137,
+      "sha256": "84728f3aeed247028723752f5c473f11a1679975945a30bfab726b4e70e00ce2"
+    },
+    {
+      "path": "outdoor/IMEC_478F-2023.json.gz",
+      "bytes": 319966,
+      "sha256": "e06e46ae8628026aefaa05c4e995a08559c9619fddd4f707b741c3a6a3092b8d"
+    },
+    {
+      "path": "outdoor/IMEC_478F-2024.json.gz",
+      "bytes": 375344,
+      "sha256": "43ca2c2a8bc5d7eac8bffcbe49e4edb27d598cb1bd59118bdabec46c1dde4582"
+    },
+    {
+      "path": "outdoor/IMEC_478F-2025.json.gz",
+      "bytes": 251250,
+      "sha256": "68f58deb0ef4a0cbd27160344eb0ae08f75e82bfdd15c2936627dd21406b2aff"
+    },
+    {
+      "path": "outdoor/IMEC_A68G-2021.json.gz",
+      "bytes": 188311,
+      "sha256": "28471af6080b49c7a9f7ad78b58432d49d337e9ade402d7011380082044948db"
+    },
+    {
+      "path": "outdoor/IMEC_A68G-2022.json.gz",
+      "bytes": 191880,
+      "sha256": "536c88604c6df1155f29cb218efe35f24fab65e8ead460ea402318499237e4a7"
+    },
+    {
+      "path": "outdoor/IMEC_A68J-2021.json.gz",
+      "bytes": 193232,
+      "sha256": "9496deaf4f397f89a98b0c0a399e921fa836aacfb5245579e5165233724ad042"
+    },
+    {
+      "path": "outdoor/IMEC_A68J-2022.json.gz",
+      "bytes": 197143,
+      "sha256": "76e54f1346575565070dac6b1f369ce39dabb80b227c5a718331bc61e5f0eb5c"
+    },
+    {
+      "path": "outdoor-model.json",
+      "bytes": 21725,
+      "sha256": "639687e63850121c77401a13044c5901361f9193721c55369c903ea8bcafbb50"
+    },
+    {
+      "path": "outdoor.json.gz",
+      "bytes": 1276,
+      "sha256": "42330126fbb4d1693299056c2572f3b5d64bb667b2c7f55dca36d56ce0d4da45"
+    },
+    {
+      "path": "solar/0001.json.gz",
+      "bytes": 592430,
+      "sha256": "704592fad95bd346078b860399fb62d02cf02fb426cc90ff26057f0287afc4ab"
+    },
+    {
+      "path": "solar/0002.json.gz",
+      "bytes": 565954,
+      "sha256": "6630f6ed0de8001e1956aff40f30d7f563911fd9ba1de916a53e82f08a520ced"
+    },
+    {
+      "path": "solar/0003.json.gz",
+      "bytes": 588488,
+      "sha256": "89be1b7c4191248a096a050f1bc6251571bfe3c63091e127b2c069bc111af7e9"
+    },
+    {
+      "path": "solar/0004.json.gz",
+      "bytes": 593958,
+      "sha256": "0dba5c37a3c816a234a7ff1e070bded3c70ee97fcb78a1a1d903e85f2eb84910"
+    },
+    {
+      "path": "solar/0005.json.gz",
+      "bytes": 536317,
+      "sha256": "f4f7024eeee26f76e3dc23f88d535bfe6feddaba8fb702683d78910fee570166"
+    },
+    {
+      "path": "solar/0006.json.gz",
+      "bytes": 601497,
+      "sha256": "1f3a62473657f22bd9dd88776448ddde1d96afd88c78a47bb7c19b6aed78cb3b"
+    },
+    {
+      "path": "solar/0007.json.gz",
+      "bytes": 526129,
+      "sha256": "15d25c7f20bc64487ad6e9fe48767fba8a51336f34880bfabc84f400a24fd732"
+    },
+    {
+      "path": "solar/0008.json.gz",
+      "bytes": 575400,
+      "sha256": "a26339d6707901f023e21c323218d533e9a97e899d78f7b790f10b489dcabd08"
+    },
+    {
+      "path": "solar/0009.json.gz",
+      "bytes": 555545,
+      "sha256": "889af3ec8dbda6b1167426b326734fcf307194ab545f0a69cbeea2a36d3b8102"
+    },
+    {
+      "path": "solar/0010.json.gz",
+      "bytes": 602627,
+      "sha256": "fc2419a4f8f807a515748edf425c2e2103cac4de9d784a5cdad0b48b185b50f5"
+    },
+    {
+      "path": "solar/0011.json.gz",
+      "bytes": 548503,
+      "sha256": "deb7a71da44b3d46910a4a8eb7a63c98ea4697b7913f4f5c408b73107117c4c5"
+    },
+    {
+      "path": "solar/0012.json.gz",
+      "bytes": 568384,
+      "sha256": "056514c43dcff86d94526e322f5192a6c219a4212122f379eab02e9a6727cd91"
+    },
+    {
+      "path": "solar/0013.json.gz",
+      "bytes": 294731,
+      "sha256": "80f415758f6ea8b733dffc0522e4116668702ac16fbbde55dfeab562a65f2f19"
+    },
+    {
+      "path": "solar-notice.json",
+      "bytes": 1807,
+      "sha256": "2eac6dc361b5035fa168cc37c06e7cfde8468f89d883d2be5001dac802f2d11f"
+    },
+    {
+      "path": "solar.json.gz",
+      "bytes": 279551,
+      "sha256": "228a644ad85a3e10fb2466efda84b19939d7633e20ef96514d0b1cea9d9b2697"
+    }
+  ],
+  "live": {
+    "PVData": "https://johnosullivan887.github.io/pvdata/data/tandem.csv"
+  }
+}

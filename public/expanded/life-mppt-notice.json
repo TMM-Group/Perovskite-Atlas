@@ -1,0 +1,79 @@
+{
+  "title": "Accelerated Perovskite Solar Cells Ageing Dataset",
+  "authors": "Noor Titan Putri Hartono et al.",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "sources": {
+    "v1": {
+      "doi": "10.5281/zenodo.10902908",
+      "year": 2024,
+      "authors": [
+        "Hartono, Noor Titan Putri",
+        "Musiienko, Artem",
+        "Erdil, Ulas",
+        "Loghman Nia, Zahra",
+        "Khenkin, Mark",
+        "K\u00f6bler, Hans",
+        "Beckedahl, Johannes",
+        "Ruske, Florian",
+        "Schlatmann, Rutger",
+        "Ulbrich, Carolin",
+        "Abate, Antonio"
+      ],
+      "deviceAssignment": "https://github.com/noortitan/AcceleratedCyclePSCs/tree/dc52584414d84efdae589ab421a68da69989cf5d",
+      "md5": "bb7a4b88f810966a929cb6032da2b2e0",
+      "sha256": "368290890bf313bf1b057b834caeb1f5552a763634cca180845edbff42b9779d",
+      "bytes": 74943174,
+      "csvByCelsius": {
+        "25": 41,
+        "35": 32,
+        "45": 38,
+        "55": 35
+      },
+      "effToPercentMultiplier": 1
+    },
+    "v2": {
+      "doi": "10.5281/zenodo.21242242",
+      "year": 2026,
+      "authors": [
+        "Hartono, Noor Titan Putri",
+        "Musiienko, Artem",
+        "Erdil, Ulas",
+        "Morita, Kazuki",
+        "Gries, Thomas William",
+        "Liu, Wentao",
+        "Duan, Yanyan",
+        "Thiesbrummel, Jarla",
+        "AKIN KARA, DUYGU",
+        "Zhang, Zhong",
+        "Hill, Siddha",
+        "Tang, Ying",
+        "Loghman Nia, Zahra",
+        "K\u00f6bler, Hans",
+        "Beckedahl, Johannes",
+        "Khenkin, Mark",
+        "Unger, Eva",
+        "Schlatmann, Rutger",
+        "Lang, Felix",
+        "Ulbrich, Carolin",
+        "Li, Meng",
+        "Abate, Antonio"
+      ],
+      "deviceAssignment": "https://github.com/noortitan/AcceleratedCyclePSCs/tree/1c8a3bd7e4be8434c188bb6bec713b73eca27aec",
+      "md5": "cf33b7094f22cfc14cc10870db2eac55",
+      "sha256": "7e69d7f6c1d1d49b7d4e44b99bf540a2db2f43834fb4d0180b60ef32fd25b683",
+      "bytes": 72076685,
+      "csvByCelsius": {
+        "25": 28,
+        "35": 24,
+        "45": 29,
+        "55": 24,
+        "65": 39
+      },
+      "effToPercentMultiplier": 1
+    }
+  },
+  "traces": 290,
+  "identicalReadings": [],
+  "changes": "Atlas uses author-filtered per-pixel files, with one-based D and P labels. Duration_h and MPPT_EFF are shown in hours and percent. The time axis is elapsed time, including the dark phases. No extrapolation, smoothing, cycle collapsing or model fitting. Layer names follow device mappings from the corresponding author code. For v1, Ulas maps to SAM, Zahra-Batch1 to NiOx-SAM and Zahra-Batch2 to NiOx. Non-finite pairs are omitted. Pairs are stably ordered by Duration_h. Display samples retain cycle boundaries and bucket extrema rounded to 7 decimals in hours and 5 in percent. Use the original CSVs for quantitative analysis."
+}

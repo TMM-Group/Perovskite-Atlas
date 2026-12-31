@@ -179,3 +179,51 @@ python scripts/build_retention_models.py --teacher ../tabicl.npz --tabdpt ../tab
 npm test
 npm run build
 ```
+
+## Experimental collections in v1.5.0
+
+Use [the file inventory and SHA-256 checksums](public/expanded/manifest.json) for this snapshot. Each index lives beside its own data blocks. Load a row's `chunk` relative to `public/expanded/` and select by the complete ID. The original PDP and PERLA snapshot, its split and the 150 h prediction task are unchanged. Atlas keeps these source namespaces separate. Shared papers, stack names, numbers and pixel IDs alone cannot establish sample identity. The additions are not appended to the PDP training set.
+
+### What is counted
+
+| Source | Records and selection | Interpretation |
+| --- | --- | --- |
+| [SolarChemDX](https://solar.chemdx.org/explore) | 8,195 public rows from 11 contributing groups. 7,521 carry a J–V label. 7,507 report best PCE. | The public index includes cells, films and modules. Full scans cover 358 records selected by group, architecture and device type, prioritizing high cell counts and best PCE. This selection is enriched for prolific and efficient records. |
+| [SolarChemDX scans](public/expanded/solar-notice.json) | 16,608 scan entries with 1,820,374 points. 16,532 distinct numeric sequences. | Published repeat entries stay with their parent records. Preserve reported direction and signed current, converting A/cm² to mA/cm². A best-cell summary need not describe the scan currently on screen. |
+| [HZB ND000012](https://doi.org/10.5442/ND000012), [ND000013](https://doi.org/10.5442/ND000013), [ND000015](https://doi.org/10.5442/ND000015) | 18 CSVs, 96 groups, 10,215 scans (10, 9,989 and 216 respectively) plus 200 monitoring and derived series. 72 scans are dark. | Includes repeated exposures and shared weather records. MPPT summaries use outdoor daily peaks with corresponding voltage and current, and indoor hourly medians. Some voltage, current and power units for ND000012 and ND000013 are inferred from scale and consistency with power. Metadata mark those records. Spatial PL image cubes remain at HZB. |
+| [Hartono accelerated ageing](public/expanded/life-mppt-notice.json) | 146 v1 and 144 v2 cyclic MPPT traces at five temperatures, 3,309,758 valid readings before plot selection. | H1 and H2 disambiguate local filenames. The plots and curve CSVs use measured samples selected within light segments, retaining segment boundaries and extrema. The model uses full-resolution observations. |
+| [Oxford PVData](https://johnosullivan887.github.io/pvdata/) | On review, 1,057 rows, 274 distinct reference URLs, 18 non-empty stability results. | The browser requests the live source CSV, with [the verified author revision](https://github.com/johnosullivan887/pvdata/blob/e67cd3a00fdb45235dd257d93516e04ba7c9717a/data/tandem.csv) as fallback. Both had SHA-256 d152501e2139359b6bb4bedc61e2624c168d931aa0c2738b05e539569d2124c2. The parser checks the layout, preserves duplicate column names by position and keeps control and scan labels. PV IDs describe row order. No copy of this table is distributed with Atlas. |
+| [SUSTech](public/expanded/life-t80-notice.json) | Development, renewal and external cohorts contribute 366, 57 and 15 observations from 127 papers. | Keep 26 exact times, 78 intervals, 93 left-censored and 241 right-censored observations. The 8 missing reference DOIs were recovered by paper ID or exact title. Excludes repeated analysis subsets and organic photovoltaic controls. |
+| [TESTARE](https://doi.org/10.5281/zenodo.20923161) | 105,147 paired Pmax and irradiance readings for four logger IDs in 11 logger-years. 754 full I–V loops and 99 monitoring series. | The archive spans 22 July 2021 to 8 October 2025. The published study covers a shorter window. Some archive folders contain multiple device IDs. Dates follow the recorded clock, with no assumed UTC offset. Keep zero values. Intermittent power observations differ from continuous tracking. |
+
+Each TESTARE loop preserves the full forward and reverse arrays in acquisition order. For each logger-year Atlas selects the first and last scan and the scans nearest 09:00 and 15:00 on the observed day nearest Wednesday in each ISO week, preferring earlier ties. This is a browsing sample. The time series and power benchmark use the full measurements.
+
+### Interpreting ageing measurements
+
+For a given HZB group, compare the earliest and latest illuminated scans in the same direction. Obtain short-circuit current density and open-circuit voltage by linear interpolation between measurements bracketing each intercept. The sign of short-circuit current determines the generation convention for this calculation only. Compute peak power density from the highest sampled generating power between zero voltage and open circuit. Divide by the product of open-circuit voltage and absolute short-circuit current density to obtain fill factor. Omit comparisons for unusable intercepts and nonphysical power or fill factor. Relative changes can guide investigation. They do not identify a unique microscopic degradation mechanism.
+
+At time t the SUSTech explorer counts each row whose lower bound exceeds t as above the threshold, and each row whose finite upper bound is at most t as having crossed it. Unresolved rows give the width of the displayed range. The range describes the filtered observations. It carries no population-level confidence or extrapolation guarantee.
+
+### Two new benchmarks
+
+* **Cycle 10 retention.** Divide light-segment 10 median efficiency by light-segment 1 median efficiency and multiply by 100. Ridge regression with penalty 1 uses the first segment's median PCE, relative segment 2 and 3 retention, temperature, hole contact and archive indicator. Standardize within each training fold. Hold out all pixels with the same device number across both versions and temperatures together. The eight folds give MAE 4.241 percentage points, RMSE 6.404 and R² 0.852. Repeating segment 3 gives MAE 9.584. The 65 °C group has R² −0.287. The interactive calculator fits all 290 traces and restricts inputs to observed marginal ranges within each protocol. Temperature and light duration co-vary. Neither these examples nor the internal validation demonstrate long-term outdoor lifetime prediction.
+* **One-week outdoor power.** In each logger's time series, take daily medians of peak power between 11:00 inclusive and 14:00 exclusive, requiring at least three scans. A Monday–Sunday week needs four eligible days. Estimate the week's median of daily medians using the median of its three preceding consecutive eligible weekly values. Compare with repeating the last eligible week on the same 288 targets. MAEs are 2.042 and 2.112 mW respectively. The three-week baseline improves two of four logger histories. Variable irradiance, weather and sampling frequency affect power. The benchmark relies on past measurements only and does not estimate T₈₀.
+
+### Rebuild the additions
+
+Use Python 3.11 or newer and install the project requirements. Download the four [TESTARE ZIP files](https://doi.org/10.5281/zenodo.20923161) into a local directory. The Hartono and SUSTech importers accept local ZIPs as an alternative to downloading. The SolarChemDX source is live and an updated listing may change the sample. Use the verified snapshot when reproducing the published numbers.
+
+```sh
+python scripts/import_solar.py --cache ../solar --fetch --per-group 16
+python scripts/import_field.py ../hzb --download
+python scripts/import_field_testare.py ../testare
+python scripts/import_life.py --download
+python scripts/import_life_model.py --download
+python scripts/import_life_t80.py --download
+python scripts/outdoor_baseline.py
+python scripts/expanded_manifest.py
+npm test
+npm run build
+```
+
+The importers read data files only. See [the notices](public/notices.txt) for credits, licensing and changes to each dataset.

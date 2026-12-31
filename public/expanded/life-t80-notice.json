@@ -1,0 +1,40 @@
+{
+  "title": "Evidence-pipeline benchmark for literature-trained perovskite solar-cell stability prediction",
+  "authors": "Xiangkai Peng and Aung Ko Ko Kyaw",
+  "year": 2026,
+  "copyright": "Copyright (C) 2026 Peng Xiangkai and Aung Ko Ko KYAW",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "doi": "10.5281/zenodo.22158454",
+  "version": "2.1.0",
+  "archive": "C1_Reproducibility_Package_Candidate_v42.zip",
+  "sha256": "435fa8251ec5c9d939f2b029a2c90dd3761f7579fe55756eaf88758059bd5366",
+  "tables": {
+    "Development": "C1_Reproducibility_Package_Candidate_v42/data/development/empirical_t80_training_records_v1.jsonl",
+    "Renewal": "C1_Reproducibility_Package_Candidate_v42/data/enhancements/perovskite_external_renewal/strict_t80_external_records_v2.jsonl",
+    "External": "C1_Reproducibility_Package_Candidate_v42/data/external/strict_t80_external_records_v1.jsonl"
+  },
+  "records": {
+    "Development": 366,
+    "Renewal": 57,
+    "External": 15
+  },
+  "rightCensored": {
+    "Development": 199,
+    "Renewal": 35,
+    "External": 7
+  },
+  "papers": 127,
+  "endpointTypes": {
+    "left_censored": 93,
+    "interval_event": 78,
+    "right_censored": 241,
+    "exact_event": 26
+  },
+  "doiEnrichment": {
+    "DL-PAPER-0327": "Two SI rows linked to DOI via the same paper ID.",
+    "DL-PAPER-0970": "Six records linked by exact title to https://api.crossref.org/works/10.1039/d4ee00666f"
+  },
+  "interpretation": "Use status, lower and upper bounds in hours. Upper null denotes unbounded follow-up. For left-censored and interval records, t80 and censored are null. No interpolation, midpoint imputation or extrapolation. Use the published status and bounds, not the event_observed flag, whose treatment of left-censoring differs between cohorts.",
+  "changes": "Atlas selects perovskite literature endpoints, adds local IDs, and renames columns. Source locations omit narrative annotations. The t80 field is the time in hours. Where censored is true it is a lower bound, not a measured crossing. Records are observations, not necessarily unique devices. The OPV application and repeated analysis subsets are excluded."
+}

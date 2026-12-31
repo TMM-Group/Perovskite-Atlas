@@ -1,3 +1,6 @@
+import { ExtraView, totalJV, totalSeries } from './SourceNav'
+import counts from './collectionCounts.json'
+import { File } from './CollectionFile'
 import { Pager } from './ui'
 import { useState, useEffect, type ReactNode } from 'react'
 import {
@@ -68,66 +71,6 @@ function Csv({ get, name }: { get: () => string; name: string }) {
       <Download size={16} /> CSV
     </button>
   )
-}
-const files = new Map<string, Promise<unknown>>()
-async function fetchSource(url: string) {
-  const resp = await fetch(url)
-  if (!resp.ok) throw Error('Data unavailable')
-  if (!url.endsWith('.gz')) return resp.json()
-  const data = await resp.arrayBuffer()
-  // A host may already have applied Content-Encoding: gzip.
-  if (new Uint8Array(data)[0] !== 31) return JSON.parse(new TextDecoder().decode(data))
-  return new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))).json()
-}
-function File<T>({ url, children }: { url: string; children: (x: T) => ReactNode }) {
-  const [n, retry] = useState(0)
-  const [state, put] = useState<{ url: string; value?: T; error?: boolean }>()
-  useEffect(() => {
-    let active = true
-    if (!files.has(url)) {
-      if (files.size >= 8) files.delete(files.keys().next().value!)
-      files.set(url, fetchSource(url))
-    }
-    files
-      .get(url)!
-      .then((value) => {
-        if (active) put({ url, value: value as T })
-      })
-      .catch(() => {
-        files.delete(url)
-        if (active) put({ url, error: true })
-      })
-    return () => {
-      active = false
-    }
-  }, [url, n])
-  if (state?.url !== url)
-    return (
-      <p className="cv-loading" role="status">
-        Loading experimental data…
-      </p>
-    )
-  if (state.error)
-    return (
-      <p role="alert">
-        Could not load this collection.{' '}
-        <button
-          className="link"
-          onClick={() => {
-            put(undefined)
-            retry(n + 1)
-          }}
-        >
-          Retry
-        </button>{' '}
-        or{' '}
-        <a href={url} download>
-          download the file
-        </a>
-        .
-      </p>
-    )
-  return <>{children(state.value!)}</>
 }
 function Row({ name, value, children }: { name: ReactNode; value: ReactNode; children: ReactNode }) {
   return (
@@ -659,13 +602,13 @@ function Daily({ data, guide }: { data: Test[]; guide: boolean }) {
             Each device uses its own day 1 value as 100%. Day 1 is the earliest reported checkpoint.
           </Row>
           <Row name="80% PCE threshold" value={'Days ' + a.day[h - 1] + '–' + a.day[h]}>
-            The control crosses between daily readings. The modified device remains above 80% through day
-            30. These comparisons use day 1 and do not establish a reported T₈₀.
+            The control crosses between daily readings. The modified device remains above 80% through
+            day 30. These comparisons use day 1 and do not establish a reported T₈₀.
           </Row>
           <Row name="Largest relative change" value="Control">
             J<sub>sc</sub> falls by {(100 - end(a, 'jsc')).toFixed(1)}%, FF by{' '}
-            {(100 - end(a, 'ff')).toFixed(1)}% and V<sub>oc</sub> by {(100 - end(a, 'voc')).toFixed(1)}%.
-            Compare the components to see which tracks the efficiency loss.
+            {(100 - end(a, 'ff')).toFixed(1)}% and V<sub>oc</sub> by {(100 - end(a, 'voc')).toFixed(1)}
+            %. Compare the components to see which tracks the efficiency loss.
           </Row>
           <Row name="Testing a mechanism" value="">
             A drop in current motivates checks of absorption and charge collection. Compare
@@ -737,7 +680,18 @@ function Tabs({ active, select }: { active: Tab; select?: (v: Tab) => void }) {
           ) : (
             <a key={k} aria-current={k === active ? 'page' : undefined} href={'#curves/' + k}>
               {title}
-              {k !== 'structure' && <small>{seriesInfo[k].count.toLocaleString('en-US')}</small>}
+              {k !== 'structure' && (
+                <small>
+                  {(k === 'jv'
+                    ? totalJV
+                    : k === 'mppt'
+                      ? 2245 + counts.age
+                      : k === 'lifetime'
+                        ? 2 + counts.outdoorSeries + counts.hzbSeries - counts.hzbScans
+                        : seriesInfo[k].count
+                  ).toLocaleString('en-US')}
+                </small>
+              )}
             </a>
           )
         })}
@@ -771,32 +725,92 @@ export function Curves() {
     window.addEventListener('hashchange', onChange)
     return () => window.removeEventListener('hashchange', onChange)
   }, [])
-  const [, mode, initial] = hash.split('/')
-  const active: Mode = mode === 'eqe' || mode === 'mppt' || mode === 'lifetime' ? mode : 'jv'
+  const [, route, initial] = hash.split('/')
+  const mode = route || 'solar'
+  const extra = [
+    'solar',
+    'field',
+    'hzb-jv',
+    ...(counts.age ? ['accelerated'] : []),
+    ...(counts.outdoorSeries ? ['outdoor'] : []),
+  ].includes(mode)
+  const active: Mode =
+    mode === 'accelerated'
+      ? 'mppt'
+      : mode === 'outdoor' || mode === 'field'
+        ? 'lifetime'
+        : mode === 'eqe' || mode === 'mppt' || mode === 'lifetime'
+          ? mode
+          : 'jv'
+  const links =
+    active === 'eqe'
+      ? []
+      : active === 'jv'
+        ? [
+            ['jv', 'Cambridge · 3'],
+            ['solar', 'SolarChemDX · ' + counts.solarScans.toLocaleString('en-US')],
+            ['hzb-jv', 'HZB · ' + counts.hzbScans.toLocaleString('en-US')],
+          ]
+        : active === 'mppt'
+          ? [
+              ['mppt', 'Hartono · 150 h'],
+              ...(counts.age ? [['accelerated', 'Temperature cycles']] : []),
+              ['field', 'HZB monitoring'],
+            ]
+          : [
+              ['lifetime', 'PERLA · daily'],
+              ['field', 'HZB · indoor & outdoor'],
+              ...(counts.outdoorSeries ? [['outdoor', 'TESTARE · modules']] : []),
+              ...(counts.t80 ? [['endpoints', 'SUSTech · T₈₀']] : []),
+            ]
+
   return (
     <>
       <div className="sectionBar curveBar">
         <Tabs active={active} />
-        <a className="sectionSource" href={seriesInfo[active].href} target="_blank" rel="noreferrer">
-          <span>Curve data</span>
-          {seriesInfo[active].source}
-          <ArrowUpRight size={14} />
-        </a>
+        {extra ? (
+          <a className="sectionSource" href="#download/sources">
+            Sources &amp; licenses <ArrowUpRight size={14} />
+          </a>
+        ) : (
+          <a className="sectionSource" href={seriesInfo[active].href} target="_blank" rel="noreferrer">
+            <span>Curve data</span>
+            {seriesInfo[active].source}
+            <ArrowUpRight size={14} />
+          </a>
+        )}
       </div>
-      <section className="panel cv-shell">
-        <View
-          mode={active}
-          initial={initial}
-          navigate={(id) => {
-            location.hash = 'curves/mppt/' + id
-            update(location.hash)
-          }}
-        />
-      </section>
+      {!!links.length && (
+        <div className="ex-sublinks">
+          {links.map(([key, label]) => (
+            <a
+              key={key}
+              aria-current={(extra ? mode : active) === key ? 'page' : undefined}
+              href={key === 'endpoints' ? '#endpoints' : '#curves/' + key}
+            >
+              {label}
+            </a>
+          ))}
+        </div>
+      )}
+      {extra ? (
+        <ExtraView mode={mode === 'solar' ? 'scans' : mode} />
+      ) : (
+        <section className="panel cv-shell">
+          <View
+            mode={active}
+            initial={initial}
+            navigate={(id) => {
+              location.hash = 'curves/mppt/' + id
+              update(location.hash)
+            }}
+          />
+        </section>
+      )}
       <div className="curveTail">
         <p className="footnote">
-          Each collection uses its own sample IDs. The 2,259 series are counted separately from the
-          43,315 device records.
+          The {totalSeries.toLocaleString('en-US')} series include repeated scans and monitoring
+          summaries. Each collection retains its own sample IDs.
         </p>
         <a href="#download">
           <Download size={15} />
@@ -831,8 +845,8 @@ export function CurveSources({ view }: { view: 'files' | 'credits' }) {
         <h3>PERLA · Daily stability</h3>
         <p>
           Atlas selected two 30-day series from{' '}
-          <DOI href="https://doi.org/10.1021/acsaem.9b01928">one study</DOI>. Retention uses day 1 as the
-          reference. The checkpoint CSV includes the full set of measurements.
+          <DOI href="https://doi.org/10.1021/acsaem.9b01928">one study</DOI>. Retention uses day 1 as
+          the reference. The checkpoint CSV includes the full set of measurements.
         </p>
       </div>
     )
@@ -884,8 +898,8 @@ export function CurveSources({ view }: { view: 'files' | 'credits' }) {
       <details className="dlDetails">
         <summary>Download MPPT by ID · 45 blocks</summary>
         <p>
-          Each gzip file holds up to 50 PCE arrays. Sample i starts at zero and represents i × 10 minutes
-          from the first reading. Keep the{' '}
+          Each gzip file holds up to 50 PCE arrays. Sample i starts at zero and represents i × 10
+          minutes from the first reading. Keep the{' '}
           <a href="./curves/age/NOTICE.txt" download>
             notice ↓
           </a>{' '}
@@ -1002,7 +1016,8 @@ function TraceDirectory({ index, id }: { index: Index; id: number }) {
                   r.retained,
                   r.m80 ?? '',
                   r.m95 ?? '',
-                  ageCredit + ' First threshold times relative to first sample. Blank if never reached.',
+                  ageCredit +
+                    ' First threshold times relative to first sample. Blank if never reached.',
                 ]),
               )
             }
@@ -1010,8 +1025,8 @@ function TraceDirectory({ index, id }: { index: Index; id: number }) {
         </div>
       </div>
       <p>
-        Of 1,303 traces that reached 80% of the first reading or lower, 166 ended above 80%. A dash means
-        no crossing within the window. Select a trace ID to inspect the full series.
+        Of 1,303 traces that reached 80% of the first reading or lower, 166 ended above 80%. A dash
+        means no crossing within the window. Select a trace ID to inspect the full series.
       </p>
       <div className="tableScroll">
         <table aria-label="MPPT trace directory">
