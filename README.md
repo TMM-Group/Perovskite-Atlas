@@ -1,6 +1,6 @@
 # Perovskite Atlas
 
-[**Open Perovskite Atlas**](https://tmm-group.github.io/Perovskite-Atlas/) · TMM Group · v1.4.5
+[**Open Perovskite Atlas**](https://tmm-group.github.io/Perovskite-Atlas/) · TMM Group · v1.4.6
 
 Perovskite Atlas is an open-source website for exploring perovskite solar cell data. Compare published devices side by side, read photovoltaic parameters directly from experimental curves and test design choices with machine learning. Predictions run in your browser, so your uploaded measurements stay on your device.
 

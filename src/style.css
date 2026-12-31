@@ -159,8 +159,12 @@ main.atlasMain {
   white-space: nowrap;
   color: var(--ink);
 }
-.dark .brand img {
-  filter: brightness(1.6);
+.brandAccent {
+  color: #3934f0; /* Match the fill and stroke of crystal.svg. */
+}
+.dark .brand img,
+.dark .brandAccent {
+  filter: brightness(2.4);
 }
 .brand:hover,
 nav a:hover,

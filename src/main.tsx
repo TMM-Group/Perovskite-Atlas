@@ -142,7 +142,7 @@ function App() {
         <div className="container">
           <a className="brand" href="#overview">
             <img width="37" height="37" src="./crystal.svg" alt="" />
-            Perovskite Atlas
+            <span>Perovskite <span className="brandAccent">Atlas</span></span>
           </a>
           <nav aria-label="Primary">
             {primary.map(([key, name]) => (
