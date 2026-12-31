@@ -383,7 +383,7 @@ export function Filters({
         />
         {key === 'sources' && <i className={'dot ' + (o === 'PDP' ? '' : 'perla')} />}
         <span title={key === 'sources' ? sourceNames[o as Device['source']] : undefined}>{o}</span>
-        <span className="count" title="In the complete snapshot">
+        <span className="count" title="Before applying Explorer filters">
           {fmt(counts[o] || 0)}
         </span>
       </label>

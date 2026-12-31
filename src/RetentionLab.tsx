@@ -27,15 +27,9 @@ async function loadRetention(choice: Choice, signal: AbortSignal): Promise<Model
     throw Error('Retention data mismatch')
   return { model, results }
 }
-const current = () => location.hash.split('/')[1] ?? '402'
-export function RetentionLab() {
-  const [sid, choose] = useState(current)
+type InputStatus = { onCustom: (custom: boolean) => void }
+export function RetentionLab({ sid, onCustom }: { sid: string } & InputStatus) {
   const { ready, picker } = useModels('ret', loadRetention)
-  useEffect(() => {
-    const changed = () => choose(current())
-    window.addEventListener('hashchange', changed)
-    return () => window.removeEventListener('hashchange', changed)
-  }, [])
   const data = ready?.value
   const points = useMemo(
     () => data?.results.rows.flatMap((r): [number, number][] => (r ? [[r[1], r[0]]] : [])),
@@ -49,7 +43,14 @@ export function RetentionLab() {
     <div className="modelPage">
       <div className="modelPair">
         {valid ? (
-          <TraceInput picker={picker} key={sid} choice={choice} sid={+sid} {...data} />
+          <TraceInput
+            onCustom={onCustom}
+            picker={picker}
+            key={sid}
+            choice={choice}
+            sid={+sid}
+            {...data}
+          />
         ) : (
           <section className="panel modelBlock">
             {picker}
@@ -75,11 +76,12 @@ export function RetentionLab() {
 }
 function TraceInput({
   sid,
+  onCustom,
   model,
   results,
   choice,
   picker,
-}: { sid: number; choice: Choice; picker: ReactNode } & ModelData) {
+}: { sid: number; choice: Choice; picker: ReactNode } & ModelData & InputStatus) {
   const [input, set] = useState<Import>()
   const { upload, failure } = useMemo(() => {
     if (!input) return {}
@@ -92,6 +94,11 @@ function TraceInput({
   const [parseError, report] = useState('')
   const error = parseError || failure
   const [busy, wait] = useState(false)
+  const custom = !!input || !!error || busy
+  useEffect(() => {
+    onCustom(custom)
+    return () => onCustom(false)
+  }, [custom, onCustom])
   const generation = useRef(0)
   const browse = useRef<HTMLInputElement>(null)
   const row = results.rows[sid]
@@ -211,7 +218,11 @@ function TraceInput({
         <a href="./curves/early-mppt-402.csv" download>
           Example CSV #402 ↓
         </a>{' '}
-        · <a href={'#curves/mppt/' + sid}>Inspect trace #{sid} →</a>
+        {!custom && (
+          <>
+            · <a href={'#curves/mppt/' + sid}>Inspect trace #{sid} →</a>
+          </>
+        )}
       </p>
       {busy ? (
         <p role="status">Reading CSV…</p>
@@ -271,9 +282,9 @@ function TraceInput({
       <details className="inputHelp">
         <summary>CSV format and reference</summary>
         <p>
-          Use a single pce_percent column, or elapsed_h and pce_percent. Time is in hours. Enter 18.5 for
-          18.5%. The mean of the first six readings must be at least 1%. The model uses this first-hour
-          mean as the 100% reference. Maximum file size is 2 MB.
+          Use a single pce_percent column, or elapsed_h and pce_percent. Time is in hours. Enter 18.5
+          for 18.5%. The mean of the first six readings must be at least 1%. The model uses this
+          first-hour mean as the 100% reference. Maximum file size is 2 MB.
         </p>
       </details>
     </section>

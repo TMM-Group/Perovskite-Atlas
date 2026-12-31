@@ -14,7 +14,7 @@
 
 Perovskite Atlas is an open-source website for exploring perovskite solar cell data. Compare published devices side by side, read photovoltaic parameters directly from experimental curves and test design choices with machine learning. Predictions run in your browser, so your uploaded measurements stay on your device.
 
-**v1.6.1 · TMM Group**　|　**43,315 literature records**　|　**8,195 lab records**　|　**30,441 experimental series**
+**v1.6.2 · TMM Group**　|　**43,315 literature records**　|　**8,195 lab records**　|　**30,441 experimental series**
 
 ## Explore the collections
 
@@ -38,11 +38,13 @@ Atlas counts records and scans separately. The 30,441 series include 26,826 J–
 | [Device search](https://tmm-group.github.io/Perovskite-Atlas/#explorer) and [materials](https://tmm-group.github.io/Perovskite-Atlas/#materials) | Search by composition, DOI or device ID. Filter by architecture and illumination, compare up to four devices and explore how efficiency, voltage and bandgap vary across materials. |
 | [Stability analysis](https://tmm-group.github.io/Perovskite-Atlas/#stability) | Check the protocol, illumination, load and atmosphere before comparing T₈₀ or T₉₅. Of 1,834 measured records with a reported T₈₀, 1,277 describe dark storage. |
 | Experimental curves | Locate the maximum power point on a [J–V scan](https://tmm-group.github.io/Perovskite-Atlas/#curves/jv), inspect an [EQE spectrum](https://tmm-group.github.io/Perovskite-Atlas/#curves/eqe), or follow changes over time in [MPPT traces](https://tmm-group.github.io/Perovskite-Atlas/#curves/mppt/402) and [daily measurements](https://tmm-group.github.io/Perovskite-Atlas/#curves/lifetime). Export data as CSV and plots as SVG. |
-| [Efficiency prediction](https://tmm-group.github.io/Perovskite-Atlas/#design) and [design screening](https://tmm-group.github.io/Perovskite-Atlas/#screening) | Estimate power conversion efficiency (PCE) from the layer stack and fabrication settings. Rank 665 published stacks by estimated PCE, measured PCE or the number of supporting papers. |
-| [Retention prediction](https://tmm-group.github.io/Perovskite-Atlas/#retention) | Use the first 24 hours of maximum power point tracking (MPPT) to estimate how much of the first hour’s mean PCE remains at 150 hours. Try a published trace or load a CSV. This forecast does not determine long-term T₈₀. |
+| [Device PCE](https://tmm-group.github.io/Perovskite-Atlas/#design) and [design screening](https://tmm-group.github.io/Perovskite-Atlas/#screening) | Estimate power conversion efficiency (PCE) from the layer stack and fabrication settings. Rank 665 published stacks by estimated PCE, measured PCE or the number of supporting papers. |
+| [150 h retention](https://tmm-group.github.io/Perovskite-Atlas/#retention) | Use the first 24 hours of maximum power point tracking (MPPT) to estimate how much of the first hour’s mean PCE remains at 150 hours. Try a published trace or load a CSV. This forecast does not determine long-term T₈₀. |
 | [Download & Cite](https://tmm-group.github.io/Perovskite-Atlas/#download) | Save filtered device records as CSV or JSON, use the full Parquet table in Python, or download experimental curves by collection. The footer on every page links to [data sources and licenses](https://tmm-group.github.io/Perovskite-Atlas/#download/sources) and the [Atlas acknowledgement](https://tmm-group.github.io/Perovskite-Atlas/#download/cite). |
 
-The **Experimental data** link on each ageing or survival page opens the corresponding measurements. See the [temperature cycles](https://tmm-group.github.io/Perovskite-Atlas/#curves/accelerated), [outdoor records](https://tmm-group.github.io/Perovskite-Atlas/#curves/outdoor) or [T₈₀ evidence](https://tmm-group.github.io/Perovskite-Atlas/#endpoints).
+Each **Models** tab has an **Experimental data** link. **Device PCE** opens the [34,011 measured devices from 6,153 papers](https://tmm-group.github.io/Perovskite-Atlas/#explorer/pce). **Design screening** opens the [records supporting 665 stacks](https://tmm-group.github.io/Perovskite-Atlas/#explorer/screening). **150 h retention** follows the selected [MPPT trace](https://tmm-group.github.io/Perovskite-Atlas/#curves/mppt/402). Of 2,245 traces, 2,209 met the 1% minimum for first-hour mean PCE. All traces remain available in Curves.
+
+**Ageing & field** and **T₈₀ survival** link to the [temperature cycles](https://tmm-group.github.io/Perovskite-Atlas/#curves/accelerated), [outdoor records](https://tmm-group.github.io/Perovskite-Atlas/#curves/outdoor) or [T₈₀ evidence](https://tmm-group.github.io/Perovskite-Atlas/#endpoints).
 
 ### Comparing predictions
 

@@ -509,7 +509,15 @@ function AtlasCredits() {
   )
 }
 
-export function Downloads({ all, rows }: { all: Device[]; rows: Device[] }) {
+export function Downloads({
+  all,
+  rows,
+  explorer,
+}: {
+  all: Device[]
+  rows: Device[]
+  explorer: string
+}) {
   const tested = useMemo(() => all.filter((d) => d.source === 'PDP' && d.stability === true), [all])
   const python =
     'import pandas as pd\n\ndf = pd.read_parquet(\n    "' + new URL(DATA, location.href).href + '"\n)'
@@ -542,7 +550,7 @@ export function Downloads({ all, rows }: { all: Device[]; rows: Device[] }) {
               <h3>Explorer selection</h3>
               <p>
                 {fmt(rows.length)} records ·{' '}
-                <a href="#explorer">
+                <a href={explorer}>
                   Filters <ArrowUpRight size={13} />
                 </a>
               </p>

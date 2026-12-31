@@ -10,6 +10,7 @@ import {
   type Device,
   filterRows,
   loadData,
+  modelDevices,
   publications,
   reset,
   fmt,
@@ -39,8 +40,8 @@ const pages = {
   materials: 'Materials',
   curves: 'Curves',
   stability: 'Stability',
-  design: 'PCE prediction',
-  retention: 'Retention prediction',
+  design: 'Device PCE',
+  retention: '150 h retention',
   screening: 'Design screening',
   download: 'Download & Cite',
 }
@@ -76,20 +77,12 @@ function Subnav({
           .filter((k) => k !== 'endpoints' || counts.t80)
           .map((k) => (
             <a href={'#' + k} key={k} aria-current={k === page ? 'page' : undefined}>
-              {k === 'explorer'
-                ? 'Explorer'
-                : k === 'design'
-                  ? 'PCE prediction'
-                  : k === 'screening'
-                    ? 'Design screening'
-                    : pages[k]}
+              {k === 'explorer' ? 'Explorer' : pages[k]}
             </a>
           ))}
       </div>
       <a className="sectionSource" href={experiments ?? '#download'}>
-        <span>
-          {experiments ? 'Experimental data' : keys === devicePages ? 'Device data' : 'Training data'}
-        </span>
+        <span>{experiments ? 'Experimental data' : 'Device data'}</span>
         {source}
         {experiments && <ArrowRight size={15} aria-hidden="true" />}
       </a>
@@ -99,6 +92,27 @@ function Subnav({
 function pageFor(hash: string): Page {
   const key = hash.slice(1).split('/')[0]
   return Object.hasOwn(pages, key) ? (key as Page) : 'overview'
+}
+function scopeFor(hash: string): 'pce' | 'screening' | undefined {
+  if (hash === '#explorer/pce') return 'pce'
+  if (hash === '#explorer/screening') return 'screening'
+}
+
+function modelEvidence(page: Page, hash: string, trace: string, custom: boolean) {
+  if (page === 'survival') return { source: 'SUSTech', experiments: '#endpoints' }
+  if (page === 'ageing')
+    return hash === '#ageing/outdoor'
+      ? { source: 'TESTARE', experiments: '#curves/outdoor' }
+      : { source: 'Hartono et al.', experiments: '#curves/accelerated' }
+  if (page === 'retention') {
+    if (custom || !/^\d+$/.test(trace) || +trace >= 2245)
+      return { source: 'Hartono et al.', experiments: '#curves/mppt' }
+    return { source: 'Hartono · Trace #' + Number(trace), experiments: '#curves/mppt/' + Number(trace) }
+  }
+  return {
+    source: 'PDP v1.0.1',
+    experiments: page === 'screening' ? '#explorer/screening' : '#explorer/pce',
+  }
 }
 function App() {
   const [hash, setHash] = useState(location.hash)
@@ -112,8 +126,13 @@ function App() {
     [error, setError] = useState(false)
   const [chosen, choose] = useState<Device[]>([]),
     [f, setFilters] = useState<Query>(reset)
+  const trace = hash.split('/')[1] ?? '402'
+  const [customTrace, setCustomTrace] = useState(false)
+  // Keep the Explorer selection available in Download & Cite.
+  const [scope, setScope] = useState(() => scopeFor(hash))
+  const devices = useMemo(() => (scope ? modelDevices(all, scope) : all), [all, scope])
   const applied = useDeferredValue(f)
-  const rows = useMemo(() => filterRows(all, applied), [all, applied])
+  const rows = useMemo(() => filterRows(devices, applied), [devices, applied])
   const pubs = useMemo(() => publications(rows), [rows])
   const toggle = (d: Device) =>
     choose((list) =>
@@ -124,7 +143,7 @@ function App() {
     setFilters({ ...reset, ...v })
     location.hash = 'explorer'
   }
-  const filters = <Filters {...{ all, rows, f, patch }} />
+  const filters = <Filters all={devices} {...{ rows, f, patch }} />
   useEffect(() => {
     loadData()
       .then(setAll)
@@ -132,7 +151,12 @@ function App() {
         console.error(e)
         setError(true)
       })
-    const change = () => {
+    const change = (event: HashChangeEvent) => {
+      if (pageFor(location.hash) === 'explorer') {
+        const next = scopeFor(location.hash)
+        setScope(next)
+        if (next && !new URL(event.oldURL).hash.startsWith('#download')) setFilters(reset)
+      }
       setHash(location.hash)
       show(null)
     }
@@ -198,50 +222,29 @@ function App() {
             page={page}
             keys={devicePages}
             source={
-              page === 'solar'
-                ? 'SolarChemDX'
-                : page === 'tandems'
-                  ? 'Oxford PVData'
-                  : page === 'endpoints'
-                    ? 'SUSTech'
-                    : page === 'stability'
-                      ? 'PDP · reported tests'
-                      : 'PDP + PERLA'
+              page === 'explorer' && scope
+                ? 'PDP v1.0.1'
+                : page === 'solar'
+                  ? 'SolarChemDX'
+                  : page === 'tandems'
+                    ? 'Oxford PVData'
+                    : page === 'endpoints'
+                      ? 'SUSTech'
+                      : page === 'stability'
+                        ? 'PDP · reported tests'
+                        : 'PDP + PERLA'
             }
           />
         )}
         {modelView && (
-          <Subnav
-            page={page}
-            keys={modelPages}
-            experiments={
-              page === 'survival'
-                ? '#endpoints'
-                : page === 'ageing'
-                  ? hash === '#ageing/outdoor'
-                    ? '#curves/outdoor'
-                    : '#curves/accelerated'
-                  : undefined
-            }
-            source={
-              page === 'ageing'
-                ? hash === '#ageing/outdoor'
-                  ? 'TESTARE'
-                  : 'Hartono et al.'
-                : page === 'survival'
-                  ? 'SUSTech'
-                  : page === 'retention'
-                    ? 'Hartono et al. · Zenodo'
-                    : 'PDP v1.0.1'
-            }
-          />
+          <Subnav page={page} keys={modelPages} {...modelEvidence(page, hash, trace, customTrace)} />
         )}
         {page === 'curves' ? (
           <Curves />
         ) : page === 'solar' || page === 'tandems' || page === 'endpoints' ? (
           <ExtraView mode={page} />
         ) : page === 'retention' ? (
-          <RetentionLab />
+          <RetentionLab sid={trace} onCustom={setCustomTrace} />
         ) : page === 'ageing' ? (
           <React.Suspense fallback={<p>Loading model…</p>}>
             <AgeModel key={hash} initial={hash.split('/')[1]} />
@@ -278,11 +281,26 @@ function App() {
         ) : page === 'stability' ? (
           <Stability {...{ all, chosen, toggle }} open={show} compare={() => show('compare')} />
         ) : page === 'download' ? (
-          <Downloads {...{ all, rows }} />
+          <Downloads {...{ all, rows }} explorer={scope ? '#explorer/' + scope : '#explorer'} />
         ) : (
           <>
             <div className="heading">
               <div>
+                {scope && (
+                  <div className="modelSelection">
+                    <strong>
+                      {scope === 'pce'
+                        ? 'Experimental devices used for PCE prediction'
+                        : 'Published stacks reported by at least two papers'}
+                    </strong>
+                    <a href={scope === 'pce' ? '#design' : '#screening'}>
+                      {scope === 'pce' ? 'PCE model' : 'Design screening'} →
+                    </a>
+                    <a href="#explorer" onClick={() => setFilters(reset)}>
+                      All devices →
+                    </a>
+                  </div>
+                )}
                 <p role="status">
                   {fmt(rows.length)} device record{rows.length === 1 ? '' : 's'} · {fmt(pubs)}{' '}
                   publication DOI{pubs === 1 ? '' : 's'}
@@ -306,8 +324,10 @@ function App() {
                 <Landscape rows={rows} onPick={show} dark={dark} />
                 <Results {...{ rows, chosen, toggle, patch, f }} open={show} />
                 <p className="footnote">
-                  Reported values include different illumination conditions, scan directions and device
-                  types. Select a record to check its measurement details.
+                  {scope
+                    ? 'All devices in this selection were measured under AM 1.5 at 100 mW/cm².'
+                    : 'Reported values include different illumination conditions, scan directions and device types.'}{' '}
+                  Select a record to check its measurement details.
                 </p>
               </div>
             </div>

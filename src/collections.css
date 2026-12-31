@@ -471,3 +471,15 @@
 @media(max-width:680px){
 .sectionLinks[aria-label="Model views"]{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .sectionLinks[aria-label="Model views"] a{width:max-content;font-size:.81rem}}
+
+.modelSelection {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+  margin-bottom: 6px;
+}
+.modelSelection a {
+  font-size: .85rem;
+  font-weight: 550;
+}

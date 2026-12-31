@@ -64,6 +64,43 @@ export const sourceNames = { PDP: 'Perovskite Database Project', PERLA: 'PERLA E
 export const reportedT80 = (d: Device) => d.stability === true && d.t80 != null
 export const fmt = (n: number) => n.toLocaleString('en-US')
 export const publications = (rows: Device[]) => new Set(rows.map((d) => d.doi).filter(Boolean)).size
+// Mirror scripts/build_design.py cohort(). The PDP source flag alone also includes other releases.
+function pceDevice(d: Device) {
+  return (
+    d.dataset === 'PDP v1.0.1' &&
+    d.module === false &&
+    d.flexible === false &&
+    d.semitransparent === false &&
+    d.spectra === 'AM 1.5' &&
+    d.intensity === 100 &&
+    ['n-i-p', 'p-i-n'].includes(d.architecture) &&
+    d.composition_note == null &&
+    d.pce != null &&
+    d.pce >= 0 &&
+    d.pce <= 100 &&
+    [d.composition, d.etl, d.htl].every(
+      (v) => v != null && !['', 'none', 'unknown', 'unspecified'].includes(v.trim().toLowerCase()),
+    ) &&
+    /^10\.\d{4,9}\/\S+$/.test(d.doi?.trim() ?? '')
+  )
+}
+
+export function modelDevices(all: Device[], scope: 'pce' | 'screening') {
+  const records = all.filter(pceDevice)
+  if (scope === 'pce') return records
+  // The screening catalogue contains only stacks reported by at least two distinct papers.
+  const firstPaper = new Map<string, string>()
+  const supported = new Set<string>()
+  const key = (d: Device) => [d.composition, d.architecture, d.etl, d.htl].join('\t')
+  for (const d of records) {
+    const stack = key(d)
+    const doi = d.doi!.trim().toLowerCase()
+    if (!firstPaper.has(stack)) firstPaper.set(stack, doi)
+    else if (firstPaper.get(stack) !== doi) supported.add(stack)
+  }
+  return records.filter((d) => supported.has(key(d)))
+}
+
 export function median(nums: number[]) {
   if (!nums.length) return null
   const a = nums.slice().sort((x, y) => x - y)

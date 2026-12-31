@@ -6,6 +6,7 @@ import {
   filterRows,
   loadData,
   median,
+  modelDevices,
   norm,
   publications,
   reset,
@@ -218,4 +219,37 @@ test('separate PERLA checkpoint CSV has verified checksum and no device-level T8
   assert.ok(t80.every((v) => v[fields.indexOf('link_status')] === 'explicit_family_link'))
   assert.equal(values.filter((v) => v[fields.indexOf('organic_cell_control')] === 'yes').length, 2)
   assert.equal(new Set(values.map((v) => v.slice(0, 2).join(' '))).size, 107)
+})
+
+test('PCE Explorer selection matches the measured points for every published model', async () => {
+  const devices = modelDevices(rows, 'pce')
+  assert.equal(devices.length, 34011)
+  assert.equal(publications(devices), 6153)
+  const measured = devices.map((d) => d.pce)
+  const models = JSON.parse(await asset('curves/pce-index.json'))
+  assert.equal(models.length, 5)
+  for (const { validation } of models) {
+    const { points, columns } = JSON.parse(await asset('curves/' + validation))
+    assert.equal(columns[0], 'measuredPCE')
+    assert.equal(points.length, measured.length)
+    assert.ok(
+      points.every(([value], i) => Math.abs(value - measured[i]) < 0.00005),
+      validation,
+    )
+  }
+})
+
+test('screening selection matches the supporting devices of each published stack', async () => {
+  const devices = modelDevices(rows, 'screening')
+  const { designs } = JSON.parse(await asset('curves/design.json'))
+  const key = (d) => JSON.stringify([d.composition, d.architecture, d.etl, d.htl])
+  const groups = Map.groupBy(devices, key)
+  assert.equal(devices.length, 21234)
+  assert.equal(groups.size, designs.length)
+  for (const stack of designs) {
+    const group = groups.get(key(stack))
+    assert.equal(group.length, stack.records)
+    assert.equal(publications(group), stack.papers)
+    assert.ok(stack.papers >= 2)
+  }
 })

@@ -353,6 +353,7 @@ export default function Landscape({ rows, onPick, dark }: Props) {
       <div className="ls-body">
         {points.length ? (
           <div
+            key="scatter"
             className="ls-canvas"
             ref={plot}
             role="img"
@@ -375,7 +376,7 @@ export default function Landscape({ rows, onPick, dark }: Props) {
             }}
           />
         ) : (
-          <div className="ls-empty">
+          <div key="empty" className="ls-empty">
             <ChartScatter size={29} />
             <strong>{rows.length ? 'No paired measurements' : 'No matching devices'}</strong>
             <span>
