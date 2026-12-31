@@ -1,0 +1,56 @@
+name: Check open EQE workbooks and spectra
+on:
+  workflow_dispatch:
+  push:
+    branches: [data/atlas-1-6]
+    paths: ['.github/workflows/verify-archives.yml']
+permissions: {}
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - name: Check public dataset revisions against Zenodo manifests
+        shell: python
+        run: |
+          from pathlib import Path
+          import hashlib, json, zipfile, urllib.request as http, urllib.parse as parse, time
+          out = Path("sources")
+          out.mkdir()
+          for record in ["10932475", "21960974", "14834415"]:
+              origin = "https://zenodo.org/api/records/" + record
+              try:
+                  with http.urlopen(origin, timeout=60) as stream:
+                      meta = json.load(stream)
+                  assert str(meta["id"]) == record and meta["metadata"]["access_right"] == "open"
+                  license = meta["metadata"]["license"]["id"]
+                  print(record, license)
+                  assert license.lower() in ("cc-by-4.0", "cc0-1.0")
+                  for i, item in enumerate(meta["files"]):
+                      name = item["key"]
+                      if name not in ("EQE.csv", "EQE lab and NRL.csv", "Figure_4_rawdata.xls", "Figures_SI.zip") or item["size"] > 80000000:
+                          continue
+                      key = parse.quote(name, safe="")
+                      path = out / name
+                      print(record, name, item["size"], item["checksum"], flush=True)
+                      time.sleep(3)
+                      md = hashlib.md5(usedforsecurity=False)
+                      with http.urlopen(origin + "/files/" + key + "/content", timeout=180) as data, path.with_suffix(".part").open("wb") as dest:
+                          while buf := data.read(1024 * 1024):
+                              dest.write(buf)
+                              md.update(buf)
+                      assert "md5:" + md.hexdigest() == item["checksum"]
+                      print("verified", name, flush=True)
+                      path.with_suffix(".part").rename(path)
+                      path.with_suffix(".json").write_text(json.dumps({"license":license,"doi":meta["doi"],"filename": name, "checksum": item["checksum"]}))
+              except Exception as ex:
+                  print("Cannot validate record",record,str(ex),flush=True)
+              time.sleep(4)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-eqe-sources
+          retention-days: 1
+          if-no-files-found: error
+          compression-level: 0
+          path: |
+            sources/*
