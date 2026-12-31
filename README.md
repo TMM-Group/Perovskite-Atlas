@@ -1,6 +1,6 @@
 # Perovskite Atlas
 
-[**Open Perovskite Atlas**](https://tmm-group.github.io/Perovskite-Atlas/) · TMM Group · v1.4.4
+[**Open Perovskite Atlas**](https://tmm-group.github.io/Perovskite-Atlas/) · TMM Group · v1.4.5
 
 Perovskite Atlas is an open-source website for exploring perovskite solar cell data. Compare published devices side by side, read photovoltaic parameters directly from experimental curves and test design choices with machine learning. Predictions run in your browser, so your uploaded measurements stay on your device.
 
@@ -16,7 +16,7 @@ Perovskite Atlas is an open-source website for exploring perovskite solar cell d
 | Experimental curves | Locate the maximum power point on a [J–V scan](https://tmm-group.github.io/Perovskite-Atlas/#curves/jv), inspect an [EQE spectrum](https://tmm-group.github.io/Perovskite-Atlas/#curves/eqe), or follow changes over time in [MPPT traces](https://tmm-group.github.io/Perovskite-Atlas/#curves/mppt/402) and [daily measurements](https://tmm-group.github.io/Perovskite-Atlas/#curves/lifetime). Export data as CSV and plots as SVG. |
 | [Efficiency prediction](https://tmm-group.github.io/Perovskite-Atlas/#design) and [design screening](https://tmm-group.github.io/Perovskite-Atlas/#screening) | Estimate power conversion efficiency (PCE) from the layer stack and fabrication settings. Rank 665 published stacks by estimated PCE, measured PCE or the number of supporting papers. |
 | [Retention prediction](https://tmm-group.github.io/Perovskite-Atlas/#retention) | Use the first 24 hours of maximum power point tracking (MPPT) to estimate how much of the first hour’s mean PCE remains at 150 hours. Try a published trace or load a CSV. This forecast does not determine long-term T₈₀. |
-| [Downloads and citations](https://tmm-group.github.io/Perovskite-Atlas/#download) | Save filtered device records as CSV or JSON, use the full Parquet table in Python, or download experimental curves by collection. |
+| [Download & Cite](https://tmm-group.github.io/Perovskite-Atlas/#download) | Save filtered device records as CSV or JSON, use the full Parquet table in Python, or download experimental curves by collection. The footer on every page links to [data sources and licenses](https://tmm-group.github.io/Perovskite-Atlas/#download/sources) and the [Atlas acknowledgement](https://tmm-group.github.io/Perovskite-Atlas/#download/cite). |
 
 **Comparing predictions.** Open **ML model** to compare five models per task by mean absolute error (MAE) and R². The star marks the lowest five-fold MAE. A check mark shows your selection. Switch models without re-entering inputs, inspect measured versus predicted values and open **View model guide & references** to review limitations or copy citations.
 

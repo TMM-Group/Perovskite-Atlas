@@ -264,6 +264,14 @@
     gap: 2.5vw;
   }
 }
+@media (min-width: 891px) and (max-width: 1100px) {
+  .top > .container {
+    gap: 3vw;
+  }
+  .top nav {
+    gap: 1.8vw;
+  }
+}
 @media (max-width: 1000px) {
   .catalogMetrics > * + * {
     padding-left: 12px;

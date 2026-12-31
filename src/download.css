@@ -9,6 +9,10 @@
   padding: var(--dl-pad);
   container-type: inline-size;
 }
+.dlCatalog .panel:focus {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
 .dlCatalog h2,
 .dlHeading,
 .dlRow,

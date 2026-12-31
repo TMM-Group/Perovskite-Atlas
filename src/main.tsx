@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo, useDeferredValue } from 'react'
+import React, { useEffect, useLayoutEffect, useState, useMemo, useDeferredValue } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Scale, Sun, Moon, CircleHelp, SlidersHorizontal } from 'lucide-react'
 import './style.css'
@@ -33,7 +33,7 @@ const pages = {
   design: 'PCE prediction',
   retention: 'Retention prediction',
   screening: 'Design screening',
-  download: 'Download',
+  download: 'Download & Cite',
 }
 type Page = keyof typeof pages
 const devicePages = ['explorer', 'materials', 'stability'] as const
@@ -43,7 +43,7 @@ const primary = [
   ['explorer', 'Devices'],
   ['curves', 'Curves'],
   ['design', 'Models'],
-  ['download', 'Download'],
+  ['download', pages.download],
 ] as const
 function Subnav({ keys, page, source }: { keys: readonly Page[]; page: Page; source: string }) {
   return (
@@ -72,12 +72,13 @@ function Subnav({ keys, page, source }: { keys: readonly Page[]; page: Page; sou
     </div>
   )
 }
-const pageNow = (): Page =>
-  Object.hasOwn(pages, location.hash.slice(1).split('/')[0])
-    ? (location.hash.slice(1).split('/')[0] as Page)
-    : 'overview'
+function pageFor(hash: string): Page {
+  const key = hash.slice(1).split('/')[0]
+  return Object.hasOwn(pages, key) ? (key as Page) : 'overview'
+}
 function App() {
-  const [page, setPage] = useState(pageNow)
+  const [hash, setHash] = useState(location.hash)
+  const page = pageFor(hash)
   const deviceView = devicePages.some((k) => k === page)
   const modelView = modelPages.some((k) => k === page)
   const section = deviceView ? 'explorer' : modelView ? 'design' : page
@@ -108,13 +109,23 @@ function App() {
         setError(true)
       })
     const change = () => {
-      setPage(pageNow())
+      setHash(location.hash)
       show(null)
-      window.scrollTo(0, 0)
     }
     window.addEventListener('hashchange', change)
     return () => window.removeEventListener('hashchange', change)
   }, [])
+  // Download panels mount after the dataset loads. Also restore focus on Back/Forward.
+  const panelId = all.length && hash.startsWith('#download/') ? hash.slice(1) : ''
+  useLayoutEffect(() => {
+    const panel = panelId && document.getElementById(panelId)
+    if (panel) {
+      panel.focus({ preventScroll: true })
+      panel.scrollIntoView({ block: 'start' })
+    } else {
+      window.scrollTo(0, 0)
+    }
+  }, [hash, panelId])
   useEffect(() => {
     document.title = 'Perovskite Atlas · ' + pages[page]
     const selected = document.querySelector<HTMLElement>('nav a[aria-current]')
@@ -154,7 +165,7 @@ function App() {
           </div>
         </div>
       </header>
-      <main className={'container atlasMain route-' + page}>
+      <main id={page} className={'container atlasMain route-' + page}>
         <h1 className="visuallyHidden">{pages[page]}</h1>
         {deviceView && (
           <Subnav
@@ -243,7 +254,8 @@ function App() {
           {atlasName} · <a href={groupHome}>TMM Group</a>
         </span>
         <div>
-          <a href="#download">Data sources &amp; licenses</a>
+          <a href="#download/sources">Data sources &amp; licenses</a>
+          <a href="#download/cite" className="citeLink">Cite Perovskite Atlas</a>
           <a href={'mailto:' + contactEmail} title={contactEmail}>Contact</a>
           <a href={GIT} target="_blank" rel="noreferrer">
             GitHub

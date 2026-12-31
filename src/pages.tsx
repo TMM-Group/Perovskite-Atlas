@@ -461,7 +461,12 @@ function AtlasCredits() {
     'We acknowledge the use of ' + atlasName + ' (' + atlasHome +
     '), developed by the TMM Group at Beijing Institute of Technology.'
   return (
-    <section className="panel dlAtlas" aria-label="Acknowledgements and contact">
+    <section
+      id="download/cite"
+      className="panel dlAtlas"
+      tabIndex={-1}
+      aria-label="Acknowledgements and contact"
+    >
       <div className="dlAtlasContent">
         <div>
           <div className="dlHeading">
@@ -579,7 +584,12 @@ export function Downloads({ all, rows }: { all: Device[]; rows: Device[] }) {
         </section>
         <CurveSources view="files" />
       </div>
-      <section className="panel dlCredits">
+      <section
+        id="download/sources"
+        className="panel dlCredits"
+        tabIndex={-1}
+        aria-label="Sources and licenses"
+      >
         <div className="dlHeading">
           <h2>
             <BookOpen size={19} />
