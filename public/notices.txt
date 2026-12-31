@@ -681,3 +681,48 @@ PVData · J. O’Sullivan, M. Wright, B. V. Stefani et al., Nature Reviews Physi
 The browser loads the authors’ tandem table from https://johnosullivan887.github.io/pvdata/
 for research use. It is not included in the Atlas data archive. Consult the
 authors’ terms for any further use.
+
+Additional EQE and IPCE measurements in expanded/eqe.json
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Atlas selected published spreadsheet and CSV columns, retaining signed
+measurements and the reported wavelength grids. File and column mappings,
+full author credits and SHA-256 digests are in expanded/eqe-notice.json
+and the spectrum records. Check the quality flags before quantitative use.
+Pering, Sam et al. (2018). Raw Data for Azetidinium Lead Iodide for Perovskite Solar Cells
+University of Bath · https://doi.org/10.15125/BATH-00432
+Poli, Isabella et al. (2018). Dataset for ''Screen printed carbon CsPbBr3 perovskite solar cells with high open-circuit photovoltage''
+University of Bath · https://doi.org/10.15125/BATH-00530
+Matteocci, Fabio (2024). Characterization of the semi-transparent perovskite solar cells
+Zenodo · https://doi.org/10.5281/zenodo.10932475
+Shin, Donghoon et al. (2026). Sterically gated Lewis acid and base pairs enable orthogonal defect passivation in perovskite solar cells
+Zenodo · https://doi.org/10.5281/zenodo.21960974
+Armadorou, Konstantina-Kalliopi et al. (2025). Electroactive Naphthalimide and Naphthalenediimide Interlayers for Inverted Perovskite Solar Cells
+Zenodo · https://doi.org/10.5281/zenodo.14834415
+
+The Atlas cycle estimators and their held-out predictions derive from
+the two Hartono accelerated-ageing archives above. The Weibull model and
+validation results derive from Peng and Kyaw. Cite these data sources
+when using the associated predictions. Keep CC BY 4.0 attribution.
+
+fflate 0.8.2 · https://github.com/101arrowz/fflate
+MIT License
+
+Copyright (c) 2023 Arjun Barrett
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

@@ -1,4 +1,6 @@
 {
+  "openEQE": 16,
+  "eqePoints": 1967,
   "solar": 8195,
   "solarSubset": 358,
   "solarScans": 16608,

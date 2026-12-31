@@ -13,7 +13,7 @@ export function ExtraView({ mode }: { mode: string }) {
 }
 export const totalJV = 3 + counts.solarScans + counts.hzbScans
 export const totalSeries =
-  2259 + counts.solarScans + counts.hzbSeries + counts.age + counts.outdoorSeries
+  2259 + counts.openEQE + counts.solarScans + counts.hzbSeries + counts.age + counts.outdoorSeries
 const collections = [
   [
     'solar',
@@ -91,7 +91,12 @@ export function SourceStrip() {
 export function CollectionCredits() {
   return (
     <div className="ex-credits">
-      <h3>Experimental collections</h3>
+      <h3>Experimental collections &amp; acknowledgements</h3>
+      <p>
+        We thank the researchers who shared their measurements and the teams who curated these data.
+        Cite the relevant original datasets and papers alongside Atlas.{' '}
+        <a href="#download/collections">Download collections and copy citations →</a>
+      </p>
       {collections.map(([hash, title, , href, credit]) => (
         <p key={hash}>
           <a href={'#' + hash}>{title}</a> · {credit}{' '}

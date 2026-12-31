@@ -27,7 +27,9 @@ import './revision.css'
 import './collections.css'
 
 const AgeModel = React.lazy(() => import('./AgeModel'))
+const Survival = React.lazy(() => import('./Survival'))
 const pages = {
+  survival: 'T₈₀ survival',
   ageing: 'Ageing & field',
   overview: 'Overview',
   explorer: 'Device Explorer',
@@ -44,7 +46,7 @@ const pages = {
 }
 type Page = keyof typeof pages
 const devicePages = ['explorer', 'solar', 'tandems', 'materials', 'stability', 'endpoints'] as const
-const modelPages = ['design', 'retention', 'ageing', 'screening'] as const
+const modelPages = ['design', 'retention', 'ageing', 'survival', 'screening'] as const
 const primary = [
   ['overview', 'Overview'],
   ['explorer', 'Devices'],
@@ -201,10 +203,14 @@ function App() {
             keys={modelPages}
             source={
               page === 'ageing'
-                ? 'Hartono · TESTARE'
-                : page === 'retention'
-                  ? 'Hartono et al. · Zenodo'
-                  : 'PDP v1.0.1'
+                ? hash === '#ageing/outdoor'
+                  ? 'TESTARE'
+                  : 'Hartono et al.'
+                : page === 'survival'
+                  ? 'SUSTech'
+                  : page === 'retention'
+                    ? 'Hartono et al. · Zenodo'
+                    : 'PDP v1.0.1'
             }
           />
         )}
@@ -216,7 +222,11 @@ function App() {
           <RetentionLab />
         ) : page === 'ageing' ? (
           <React.Suspense fallback={<p>Loading model…</p>}>
-            <AgeModel outdoor={hash === '#ageing/outdoor'} />
+            <AgeModel key={hash} initial={hash.split('/')[1]} />
+          </React.Suspense>
+        ) : page === 'survival' ? (
+          <React.Suspense fallback={<p>Loading model…</p>}>
+            <Survival />
           </React.Suspense>
         ) : page === 'design' || page === 'screening' ? (
           <Design explore={explore} screening={page === 'screening'} />

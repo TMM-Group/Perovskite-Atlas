@@ -1,7 +1,7 @@
 import { ExtraView, totalJV, totalSeries } from './SourceNav'
 import counts from './collectionCounts.json'
 import { File } from './CollectionFile'
-import { Pager } from './ui'
+import { CopyButton, Pager } from './ui'
 import { useState, useEffect, type ReactNode } from 'react'
 import {
   ArrowUpRight,
@@ -83,13 +83,42 @@ function Row({ name, value, children }: { name: ReactNode; value: ReactNode; chi
     </div>
   )
 }
-function Cambridge({
+type Spectrum = Curve & {
+  doi: string
+  authors: string
+  license: string
+  licenseUrl: string
+  credit: string
+  url: string
+  warning?: string
+}
+type SpectrumNotice = {
+  sources: {
+    group: string
+    doi: string
+    title: string
+    authors: string[]
+    year: number
+    publisher: string
+    download: string
+    filename: string
+    curves: string[]
+    license: string
+    licenseUrl: string
+  }[]
+}
+const openEQE = './expanded/eqe.json'
+const eqeNotice = './expanded/eqe-notice.json'
+const camEQE = 9
+const hasOrigin = (c: Curve): c is Spectrum => 'doi' in c
+const origin = (c: Curve | Spectrum) => ('doi' in c ? c.group! : 'Cambridge · Kim et al.')
+function Measurement({
   data,
   mode,
   initial,
   guide,
 }: {
-  data: Curve[]
+  data: (Curve | Spectrum)[]
   mode: 'jv' | 'eqe'
   initial?: string
   guide: boolean
@@ -103,10 +132,12 @@ function Cambridge({
       </p>
     )
   const isJV = mode === 'jv'
+  const spec = hasOrigin(c) ? c : undefined
+  const groups = Array.from(new Set(curves.map(origin)))
   const { x, y } = c
   const m = isJV ? metrics(x, y) : null
   const top = y.indexOf(Math.max(...y))
-  const other = c.group && data.find((z) => z.group === c.group && z.kind !== mode)
+  const other = !spec && c.group && data.find((z) => z.group === c.group && z.kind !== mode)
   return (
     <>
       <div className="cv-tools">
@@ -115,17 +146,38 @@ function Cambridge({
           {guide ? (
             <span>{c.label}</span>
           ) : (
-            <select
-              aria-label="Measurement series"
-              value={c.id}
-              onChange={(e) => (location.hash = 'curves/' + mode + '/' + e.target.value)}
-            >
-              {curves.map((z) => (
-                <option key={z.id} value={z.id}>
-                  {z.label}
-                </option>
-              ))}
-            </select>
+            <>
+              {!isJV && (
+                <select
+                  aria-label="EQE source"
+                  value={origin(c)}
+                  onChange={(e) =>
+                    (location.hash =
+                      'curves/eqe/' + curves.find((z) => origin(z) === e.target.value)!.id)
+                  }
+                >
+                  {groups.map((g) => (
+                    <option key={g} value={g}>
+                      {g} · {curves.filter((z) => origin(z) === g).length}
+                    </option>
+                  ))}
+                </select>
+              )}
+              <select
+                aria-label="Measurement series"
+                value={c.id}
+                onChange={(e) => (location.hash = 'curves/' + mode + '/' + e.target.value)}
+              >
+                {curves
+                  .filter((z) => isJV || origin(z) === origin(c))
+                  .map((z) => (
+                    <option key={z.id} value={z.id}>
+                      {z.label}
+                      {'warning' in z && z.warning ? ' · flagged' : ''}
+                    </option>
+                  ))}
+              </select>
+            </>
           )}
           {!guide && (
             <Csv
@@ -139,18 +191,50 @@ function Cambridge({
                     'source_columns',
                     'credit',
                   ],
-                  x.map((v, i) => [v, y[i], c.label, c.source, camCredit]),
+                  x.map((v, i) => [
+                    v,
+                    y[i],
+                    c.label,
+                    c.source,
+                    spec ? spec.credit + (spec.warning ? ' ' + spec.warning : '') : camCredit,
+                  ]),
                 )
               }
             />
           )}
         </div>
       </div>
+      {!isJV && !guide && (
+        <div className="cv-preset">
+          <span>
+            {counts.openEQE + camEQE} measured spectra · {counts.openEQE} CC BY 4.0 · {camEQE} CC BY-NC
+            4.0
+          </span>
+          <a href={spec ? '#download/eqe' : '#download/sources'}>Data &amp; credits →</a>
+        </div>
+      )}
+      {spec?.warning && (
+        <p role="note" className="cv-warning">
+          {spec.warning}
+        </p>
+      )}
       <div className="cv-grid">
         <div>
           <TracePlot
             key={c.id}
             title={tabs[mode][0] + ' · ' + c.label}
+            creditText={
+              spec
+                ? spec.authors.split(',')[0] +
+                  (spec.authors.includes(';') ? ' et al.' : '') +
+                  ' · ' +
+                  spec.doi +
+                  ' · ' +
+                  spec.license +
+                  ' · ' +
+                  spec.licenseUrl
+                : undefined
+            }
             x={x}
             y={y}
             start={m ? m.i : top}
@@ -214,9 +298,18 @@ function Cambridge({
             </>
           ) : (
             <>
-              <Row name="Peak EQE" value={y[top].toFixed(2) + '%'}>
-                At {x[top]} nm, about {Math.round(y[top])} electrons reach the circuit for every 100
-                photons incident on the cell.
+              <Row
+                name={spec?.warning ? 'Reported maximum' : 'Peak EQE'}
+                value={y[top].toFixed(2) + '%'}
+              >
+                {spec?.warning ? (
+                  'Flagged source values are preserved for inspection.'
+                ) : (
+                  <>
+                    At {x[top]} nm, about {Math.round(y[top])} electrons reach the circuit for every 100
+                    photons incident on the cell.
+                  </>
+                )}
               </Row>
               <Row name="Spectral response" value={x[0] + '–' + x.at(-1) + ' nm'}>
                 EQE is the fraction of incident photons collected as charge at each wavelength. Move the
@@ -242,12 +335,28 @@ function Cambridge({
       </div>
       <div className="cv-foot">
         <span>
-          {c.source} · Kim et al. (2025) · <DOI href={cam}>Cambridge data</DOI> ·{' '}
-          <Ref href={nc}>CC BY-NC 4.0</Ref>. Worksheet values replotted by Atlas.{' '}
-          {m ? 'Metrics calculated from the scan in N₂.' : 'No smoothing.'}
+          {spec ? (
+            <>
+              {c.source} · <DOI href={spec.url}>{spec.doi}</DOI> ·{' '}
+              <Ref href={spec.licenseUrl}>{spec.license}</Ref>. Source values replotted without
+              smoothing.
+            </>
+          ) : (
+            <>
+              {c.source} · Kim et al. (2025) · <DOI href={cam}>Cambridge data</DOI> ·{' '}
+              <Ref href={nc}>CC BY-NC 4.0</Ref>. Worksheet values replotted by Atlas.{' '}
+              {m ? 'Metrics calculated from the scan in N₂.' : 'No smoothing.'}
+            </>
+          )}
         </span>
         <span>
-          <DOI href="https://doi.org/10.1021/acsenergylett.5c02004">Study</DOI> ·{' '}
+          {spec ? (
+            <CopyButton key={spec.id} label="Copy citation" text={spec.credit} />
+          ) : (
+            <>
+              <DOI href="https://doi.org/10.1021/acsenergylett.5c02004">Study</DOI> ·{' '}
+            </>
+          )}
           <DOI href={pv + (m ? 'fill-factor' : 'quantum-efficiency')}>PV Education</DOI>
           {m && (
             <>
@@ -650,13 +759,21 @@ function View({
     return <File<Test[]> url="./curves/perla.json">{(data) => <Daily {...{ data, guide }} />}</File>
   return (
     <File<{ curves: Curve[] }> url="./curves/cambridge.json">
-      {(s) => <Cambridge data={s.curves} {...{ mode, initial, guide }} />}
+      {(s) =>
+        mode === 'eqe' && !guide ? (
+          <File<Spectrum[]> url={openEQE}>
+            {(extra) => <Measurement data={[...extra, ...s.curves]} {...{ mode, initial, guide }} />}
+          </File>
+        ) : (
+          <Measurement data={s.curves} {...{ mode, initial, guide }} />
+        )
+      }
     </File>
   )
 }
 export const seriesInfo = {
   jv: { source: 'University of Cambridge', count: 3, href: cam },
-  eqe: { source: 'University of Cambridge', count: 9, href: cam },
+  eqe: { source: 'University of Cambridge', count: camEQE + counts.openEQE, href: cam },
   mppt: { source: 'Hartono et al. · Zenodo', count: 2245, href: age },
   lifetime: { source: 'PERLA Extract v2', count: 2, href: 'https://doi.org/10.1021/acsaem.9b01928' },
 } as const
@@ -768,7 +885,7 @@ export function Curves() {
     <>
       <div className="sectionBar curveBar">
         <Tabs active={active} />
-        {extra ? (
+        {extra || active === 'eqe' ? (
           <a className="sectionSource" href="#download/sources">
             Sources &amp; licenses <ArrowUpRight size={14} />
           </a>
@@ -794,7 +911,7 @@ export function Curves() {
         </div>
       )}
       {extra ? (
-        <ExtraView mode={mode === 'solar' ? 'scans' : mode} />
+        <ExtraView key={hash} mode={mode === 'solar' ? 'scans' : mode} />
       ) : (
         <section className="panel cv-shell">
           <View
@@ -834,6 +951,59 @@ export function CurveSources({ view }: { view: 'files' | 'credits' }) {
           <strong>Noncommercial use only</strong> under <Ref href={nc}>CC BY-NC 4.0</Ref>. Keep the
           attribution, license and changes with the data.
         </p>
+        <h3 id="download/eqe" tabIndex={-1}>
+          Bath &amp; Zenodo · EQE and IPCE
+        </h3>
+        <p>
+          Atlas retained the reported signs and wavelength grids. Two spectra have quality warnings.
+          Cite the dataset for each spectrum you use and retain its license.
+        </p>
+        <File<SpectrumNotice> url={eqeNotice}>
+          {(data) => (
+            <div className="eqe-credits">
+              {data.sources.map((t) => {
+                const credit =
+                  t.authors[0].split(',')[0] +
+                  (t.authors.length > 1 ? ' et al.' : '') +
+                  ' (' +
+                  t.year +
+                  '). ' +
+                  t.title +
+                  '. ' +
+                  t.publisher +
+                  '.'
+                const link = 'https://doi.org/' + t.doi
+                return (
+                  <div key={t.filename}>
+                    <p>
+                      <strong>{t.group}</strong> · {t.curves.length}{' '}
+                      {t.curves.length === 1 ? 'spectrum' : 'spectra'}
+                      <br />
+                      {credit} <DOI href={link}>{t.doi}</DOI> ·{' '}
+                      <Ref href={t.licenseUrl}>{t.license}</Ref> ·{' '}
+                      <DOI href={t.download}>Original file</DOI>
+                    </p>
+                    <CopyButton
+                      label="Copy citation"
+                      text={
+                        credit +
+                        ' ' +
+                        link +
+                        ' · ' +
+                        t.license +
+                        ' ' +
+                        t.licenseUrl +
+                        ' · ' +
+                        t.filename +
+                        ' · Numerical columns selected and converted to JSON by Atlas.'
+                      }
+                    />
+                  </div>
+                )
+              })}
+            </div>
+          )}
+        </File>
         <h3>Zenodo · MPPT ageing</h3>
         <p>
           N. T. P. Hartono et al. (2023),{' '}
@@ -863,8 +1033,7 @@ export function CurveSources({ view }: { view: 'files' | 'credits' }) {
         <div>
           <h3>J–V &amp; EQE · Cambridge</h3>
           <p>
-            {seriesInfo.jv.count} scans · {seriesInfo.eqe.count} spectra ·{' '}
-            <Ref href={nc}>CC BY-NC 4.0</Ref>
+            {seriesInfo.jv.count} scans · {camEQE} spectra · <Ref href={nc}>CC BY-NC 4.0</Ref>
           </p>
         </div>
         <a
@@ -872,6 +1041,26 @@ export function CurveSources({ view }: { view: 'files' | 'credits' }) {
           download
           href="./curves/cambridge.json"
           aria-label="Download Cambridge J–V and EQE series as JSON"
+        >
+          <Download size={15} /> JSON
+        </a>
+      </div>
+      <div className="dlRow">
+        <div>
+          <h3>EQE &amp; IPCE · Bath and Zenodo</h3>
+          <p>
+            {counts.openEQE} spectra · {counts.eqePoints.toLocaleString('en-US')} points ·{' '}
+            <Ref href={by}>CC BY 4.0</Ref> ·{' '}
+            <a href={eqeNotice} download>
+              Source files &amp; checksums
+            </a>
+          </p>
+        </div>
+        <a
+          download
+          className="dlFile"
+          href={openEQE}
+          aria-label="Download EQE spectra from Bath and Zenodo"
         >
           <Download size={15} /> JSON
         </a>

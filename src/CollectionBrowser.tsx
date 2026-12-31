@@ -94,7 +94,16 @@ export function Browser<T extends { id: string; info: Info }>({
     [facets, apply] = useState<Record<string, string>>({}),
     [sort, order] = useState<[number, number]>([-1, 1])
   const [size, resize] = useState(10),
-    [page, go] = useState(1),
+    [page, go] = useState(() =>
+      initial
+        ? Math.floor(
+            Math.max(
+              0,
+              data.findIndex((r) => r.id === initial),
+            ) / 10,
+          ) + 1
+        : 1,
+    ),
     [pick, set] = useState(initial || '')
   const index = useMemo(
     () =>

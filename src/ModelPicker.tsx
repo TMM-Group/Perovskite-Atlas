@@ -78,14 +78,16 @@ export function useModels<T>(task: Task, load: (choice: Choice, signal: AbortSig
   return { ready, picker }
 }
 
+type PickerItem = Pick<Choice, 'id' | 'name' | 'mae' | 'r2'>
 type PickerProps = {
-  choice: Choice
-  list: Choice[]
+  choice: PickerItem
+  list: PickerItem[]
+  defaultId?: string
   busy: boolean
   onSelect: (id: string) => void
 }
 
-function ModelPicker({ choice, list, busy, onSelect }: PickerProps) {
+export function ModelPicker({ choice, list, busy, onSelect, defaultId }: PickerProps) {
   const id = useId()
   const field = useRef<HTMLDivElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
@@ -200,8 +202,14 @@ function ModelPicker({ choice, list, busy, onSelect }: PickerProps) {
         }
         onClick={() => (open ? close() : setActive(selected))}
       >
-        <span className="modelLabel">ML model</span>
-        <span className="modelName">{choice.name}</span>
+        {defaultId ? (
+          <span>ML Model · {choice.name}</span>
+        ) : (
+          <>
+            <span className="modelLabel">ML model</span>
+            <span className="modelName">{choice.name}</span>
+          </>
+        )}
         {busy ? (
           <LoaderCircle size={15} className="modelSpinner" aria-hidden="true" />
         ) : (
@@ -234,7 +242,8 @@ function ModelPicker({ choice, list, busy, onSelect }: PickerProps) {
                 aria-selected={item.id === choice.id}
                 aria-label={
                   item.name +
-                  (i === 0 ? ', lowest MAE, default' : '') +
+                  (i === 0 ? ', lowest MAE' : '') +
+                  (item.id === (defaultId ?? list[0].id) ? ', default' : '') +
                   ', MAE ' +
                   item.mae.toFixed(2) +
                   ' percentage points, R² ' +
@@ -248,7 +257,7 @@ function ModelPicker({ choice, list, busy, onSelect }: PickerProps) {
                 <span className="modelOptionName">
                   <span>{item.name}</span>
                   {i === 0 && (
-                    <span className="modelBest" title="Default · lowest validation MAE">
+                    <span className="modelBest" title="Lowest validation MAE">
                       <Star size={14} fill="currentColor" aria-hidden="true" />
                     </span>
                   )}

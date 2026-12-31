@@ -1,0 +1,7 @@
+# Python 3.12 on Linux x86-64. CPU training only.
+numpy==2.3.5
+scipy==1.18.1
+scikit-learn==1.8.0
+catboost==1.2.10
+lightgbm==4.7.0
+xgboost-cpu==3.1.3

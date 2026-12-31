@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 384" width="1260" height="384" role="img" aria-labelledby="title desc">
   <title id="title">The five sections of Perovskite Atlas</title>
-  <desc id="desc">Overview explains the cell stack. Devices lets you filter published, laboratory and tandem records. Curves shows scans and ageing. Models estimates efficiency and retention. Download and Cite provides data, methods and attribution.</desc>
+  <desc id="desc">Overview explains the cell stack. Devices lets you filter published, laboratory and tandem records. Curves shows scans and ageing. Models estimates efficiency, retention and T₈₀ survival. Download and Cite provides data, methods and attribution.</desc>
   <defs>
     <linearGradient id="paper" x2="0.2" y2="1"><stop stop-color="#f1f4ff"/><stop offset="1" stop-color="#fafbff"/></linearGradient>
     <linearGradient id="glass" x2="1" y2=".1"><stop stop-color="#c1e4ed"/><stop offset="1" stop-color="#e9f9ff"/></linearGradient>
@@ -74,7 +74,7 @@
     <text class="copy" x="134" y="307">Cell architecture</text><text class="copy" x="134" y="334">and data coverage</text>
     <text class="copy" x="382" y="307">Recipes, tandems</text><text class="copy" x="382" y="334">and stability tests</text>
     <text class="copy" x="630" y="307">J–V, EQE, MPPT</text><text class="copy" x="630" y="334">and outdoor data</text>
-    <text class="copy" x="878" y="307">Efficiency, retention</text><text class="copy" x="878" y="334">and design screening</text>
+    <text class="copy" x="878" y="307">Efficiency, retention</text><text class="copy" x="878" y="334">and T₈₀ survival</text>
     <text class="copy" x="1126" y="307">Exports, licenses</text><text class="copy" x="1126" y="334">and references</text>
   </g>
 </svg>

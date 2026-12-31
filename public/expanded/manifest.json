@@ -1,6 +1,8 @@
 {
   "snapshot": "2027-01-01",
   "counts": {
+    "openEQE": 16,
+    "eqePoints": 1967,
     "solar": 8195,
     "solarSubset": 358,
     "solarScans": 16608,
@@ -15,94 +17,128 @@
   "terms": "../notices.txt",
   "dataFiles": [
     {
+      "path": "cycle-models.json.gz",
+      "bytes": 106319,
+      "sha256": "0afc96844119854195c355cd675d624897c2bfa9cc89e5c4aed6d51816c73af9",
+      "rawSha256": "a528d0e2ddca87c7b895bf6c13b97f6e8f687ee8319a83c50c9ff3570c81e0e0"
+    },
+    {
+      "path": "eqe-notice.json",
+      "bytes": 6781,
+      "sha256": "c700493591ddf0c0044841d1177a69250c2224e3ec7b7454776583316bca5f36"
+    },
+    {
+      "path": "eqe.json",
+      "bytes": 51406,
+      "sha256": "3198b070f9db8a1d02f4823bc769f77db4af481c508dab1e2b4f5ebea11e89d3"
+    },
+    {
       "path": "field/0001.json.gz",
       "bytes": 653128,
-      "sha256": "9d2dda303d129bf2fbb053cf7e8bc8949f6e7693a00d2b64f40b940b6af9b0a4"
+      "sha256": "9d2dda303d129bf2fbb053cf7e8bc8949f6e7693a00d2b64f40b940b6af9b0a4",
+      "rawSha256": "22a25597afd0d0fd56902da5e33658759f346c3d4330cfe5e52b4cee8b00d036"
     },
     {
       "path": "field/0002.json.gz",
       "bytes": 666154,
-      "sha256": "f21e430585118e8f71d4dc5a140902646ee0238be202801b7ba556f30f799dc1"
+      "sha256": "f21e430585118e8f71d4dc5a140902646ee0238be202801b7ba556f30f799dc1",
+      "rawSha256": "28248cd90b1c61b9e746580990f91cc1b0aa4e78cc31d68a85400e92d0302dbb"
     },
     {
       "path": "field/0003.json.gz",
       "bytes": 670400,
-      "sha256": "e004a3439f119cb18177cb9492866a004a48d8ba076acee57f3937c2a1195b0e"
+      "sha256": "e004a3439f119cb18177cb9492866a004a48d8ba076acee57f3937c2a1195b0e",
+      "rawSha256": "3ed32bd4cf94f2820891f1c981dcf8665efae395a9a46b41b4507695b5fb5bb5"
     },
     {
       "path": "field/0004.json.gz",
       "bytes": 696021,
-      "sha256": "4f452fa3991915a6643131b0df187902ae8a3f6c0ebf239b555811cb1a9c13a9"
+      "sha256": "4f452fa3991915a6643131b0df187902ae8a3f6c0ebf239b555811cb1a9c13a9",
+      "rawSha256": "43d674d89f7710feecd6e5c6da9b49675cb051c9c6c62bd606ddb49502f9cf02"
     },
     {
       "path": "field/0005.json.gz",
       "bytes": 708388,
-      "sha256": "6287ec6c4c36e71333cf36f590801c8d8a08045e6d29981c8c7ee77481105809"
+      "sha256": "6287ec6c4c36e71333cf36f590801c8d8a08045e6d29981c8c7ee77481105809",
+      "rawSha256": "fe08f2b0cb3232e05c8def6e37c697581ce7379db1de0b91df75b2eefbe83d67"
     },
     {
       "path": "field/0006.json.gz",
       "bytes": 651067,
-      "sha256": "f9d2ddf0ed8fdb68e1f3a51132cfc8c5433ebca6ce1fe2658876e080ac0bddcc"
+      "sha256": "f9d2ddf0ed8fdb68e1f3a51132cfc8c5433ebca6ce1fe2658876e080ac0bddcc",
+      "rawSha256": "34567b5aabd91aab5eb5a64211fd03a9caa2bf97fa8e83f19fbe3662af90f9c9"
     },
     {
       "path": "field/0007.json.gz",
       "bytes": 680125,
-      "sha256": "6769b199aa9e33de832f8656415e91d37dc07b16ca63af200717d2d86e7754cd"
+      "sha256": "6769b199aa9e33de832f8656415e91d37dc07b16ca63af200717d2d86e7754cd",
+      "rawSha256": "a5f2967d95df4de41b840db2d714be13126e70adb88e4fa9bab773ff54d9b475"
     },
     {
       "path": "field/0008.json.gz",
       "bytes": 707143,
-      "sha256": "4094e88876bd33ec5bc3353a52aa7e68b47a4e1ff697097a50272e027160724c"
+      "sha256": "4094e88876bd33ec5bc3353a52aa7e68b47a4e1ff697097a50272e027160724c",
+      "rawSha256": "e9cc291504a39505e68a1c41a0e769b3b1bc6ef7e3dbfe7a17f1311800b8d991"
     },
     {
       "path": "field/0009.json.gz",
       "bytes": 378772,
-      "sha256": "7b6011a575b2039bf7414bc2992bc6414f29420fa3717c6d6a6b62a2bdac97b9"
+      "sha256": "7b6011a575b2039bf7414bc2992bc6414f29420fa3717c6d6a6b62a2bdac97b9",
+      "rawSha256": "6b2052cdb675e4300d28f2be9b41a60f35442b09e7a89059e65b6acbfa6afbfc"
     },
     {
       "path": "field.json.gz",
       "bytes": 2474,
-      "sha256": "7048dc505729070f7bdeaa7f4921d57a19747d95ff82f4aa0da288d38f3fe501"
+      "sha256": "7048dc505729070f7bdeaa7f4921d57a19747d95ff82f4aa0da288d38f3fe501",
+      "rawSha256": "9927e46a372f429ced1783c26c0c832a49c7bd7a542c92aa8fcccff7f58e7606"
     },
     {
       "path": "life/0001.json.gz",
       "bytes": 494380,
-      "sha256": "2fd26e7eedaa46cf3418690df14ae1347639689146ab33bcdb398f1f4e1419e2"
+      "sha256": "2fd26e7eedaa46cf3418690df14ae1347639689146ab33bcdb398f1f4e1419e2",
+      "rawSha256": "5ab543dc6314fd21a520e0bc3ed6943a70d437f50ce80beefb3cefde8ac650d0"
     },
     {
       "path": "life/0002.json.gz",
       "bytes": 430470,
-      "sha256": "05519fbbb6c64cb68d0f4dfc27cd293d27f5ba199ff8424ac256eadae3015ea3"
+      "sha256": "05519fbbb6c64cb68d0f4dfc27cd293d27f5ba199ff8424ac256eadae3015ea3",
+      "rawSha256": "bf2ee45c93f37ec33c03f0436d72c79503cfa19e71fde88605d62e2588537c58"
     },
     {
       "path": "life/0003.json.gz",
       "bytes": 436382,
-      "sha256": "9c4e5ca471c06cdf293867960482684643b61badf6eb98ca2c19e8412e2dce23"
+      "sha256": "9c4e5ca471c06cdf293867960482684643b61badf6eb98ca2c19e8412e2dce23",
+      "rawSha256": "eab2522152ad717d5e6f2268d21ac529a78f73e5d2de0bb6ed26520a21ec4262"
     },
     {
       "path": "life/0004.json.gz",
       "bytes": 412907,
-      "sha256": "d6471d8ec795adeea9e5bfe506068550ba4f8faeaeee639200c1d4a12ab8f3e3"
+      "sha256": "d6471d8ec795adeea9e5bfe506068550ba4f8faeaeee639200c1d4a12ab8f3e3",
+      "rawSha256": "77ea22183a07e3fc7639b8d404e114121797e7b10f8032c252080a48f78cdd41"
     },
     {
       "path": "life/0005.json.gz",
       "bytes": 458876,
-      "sha256": "064469da252c8e8e3f23592ab3f975e657ddf70ee089cf2cece8c7252801de93"
+      "sha256": "064469da252c8e8e3f23592ab3f975e657ddf70ee089cf2cece8c7252801de93",
+      "rawSha256": "9c32ab5d8a95893d208a5b745763eb3346e8c81ee4f700ca54795453f95cdbcc"
     },
     {
       "path": "life/0006.json.gz",
       "bytes": 364877,
-      "sha256": "04f78edcce25f461b2407fca7d9f5c634e30515aee4f63442dafa1f905ee5318"
+      "sha256": "04f78edcce25f461b2407fca7d9f5c634e30515aee4f63442dafa1f905ee5318",
+      "rawSha256": "1526455432a9e260966e894fa44d9b60582b7b0190db8535280cd5d62cc2a714"
     },
     {
       "path": "life/0007.json.gz",
       "bytes": 409156,
-      "sha256": "cd8f73a3a673a322773bf65d8519e3bbc4839d8cb71954828aaba977a762a4be"
+      "sha256": "cd8f73a3a673a322773bf65d8519e3bbc4839d8cb71954828aaba977a762a4be",
+      "rawSha256": "54955441330bf215a236a087d271436f3ef4c5528b6c292574919344ddf5ce0d"
     },
     {
       "path": "life/0008.json.gz",
       "bytes": 92106,
-      "sha256": "f747a25cf8a78757531b96463fcc2d54376bfc6ae206c8e52854c97341a2b098"
+      "sha256": "f747a25cf8a78757531b96463fcc2d54376bfc6ae206c8e52854c97341a2b098",
+      "rawSha256": "1c77cf62aa22fa171330a4a64759d4985fed48dfea012ef726287eb682d53189"
     },
     {
       "path": "life-model.json",
@@ -117,7 +153,8 @@
     {
       "path": "life-mppt.json.gz",
       "bytes": 4299,
-      "sha256": "c7bd9c596bca43c7f69048ca7081552e170e7ac6177e98176d3c472092845c6c"
+      "sha256": "c7bd9c596bca43c7f69048ca7081552e170e7ac6177e98176d3c472092845c6c",
+      "rawSha256": "b0aa22cdbf9d50ee49c23c47151b0d861e80b592c6b32524c3d99675c24f4ff4"
     },
     {
       "path": "life-t80-notice.json",
@@ -127,62 +164,74 @@
     {
       "path": "life-t80.json.gz",
       "bytes": 26075,
-      "sha256": "57ec19bd4c74333c2b9eae5071eb4fb5a1d62bdc1e4cb1dbee5e94145fe18e33"
+      "sha256": "57ec19bd4c74333c2b9eae5071eb4fb5a1d62bdc1e4cb1dbee5e94145fe18e33",
+      "rawSha256": "a6b4b7870769815b7225da60f6c48f53ef10131ff34346be3c9735d15eeedba9"
     },
     {
       "path": "outdoor/IMEC_478E-2022.json.gz",
       "bytes": 93045,
-      "sha256": "ffbf2adbc0bf8e2cd7384aee509b3cb1916f3f8b4df7d739a6e983a93df8b413"
+      "sha256": "ffbf2adbc0bf8e2cd7384aee509b3cb1916f3f8b4df7d739a6e983a93df8b413",
+      "rawSha256": "d2d63d3bef6cf205ec551d6cc44e7955a43b3f5601768d001977f1275928570b"
     },
     {
       "path": "outdoor/IMEC_478E-2023.json.gz",
       "bytes": 317053,
-      "sha256": "8c457ba58982e8a620fd93893f3c71453f6aa4cfa0262f60c7c2f5fa88e0c41c"
+      "sha256": "8c457ba58982e8a620fd93893f3c71453f6aa4cfa0262f60c7c2f5fa88e0c41c",
+      "rawSha256": "599675e55d4aa64af62ad94942f9b78bdec6f53f0592fe4152571101195c8929"
     },
     {
       "path": "outdoor/IMEC_478E-2024.json.gz",
       "bytes": 312489,
-      "sha256": "59df7a032de92f696c6f73edb3ff34fbc928791ffa1f35ab751619d038fdd236"
+      "sha256": "59df7a032de92f696c6f73edb3ff34fbc928791ffa1f35ab751619d038fdd236",
+      "rawSha256": "403ffe640c13d43b2cf979b5a5179ad4eea65025e541fc95cb091a407dfbb161"
     },
     {
       "path": "outdoor/IMEC_478F-2022.json.gz",
       "bytes": 94137,
-      "sha256": "84728f3aeed247028723752f5c473f11a1679975945a30bfab726b4e70e00ce2"
+      "sha256": "84728f3aeed247028723752f5c473f11a1679975945a30bfab726b4e70e00ce2",
+      "rawSha256": "e0a222c1505985ec248e1ef2ccce431965bafaf9323498de19c5428adb92dca3"
     },
     {
       "path": "outdoor/IMEC_478F-2023.json.gz",
       "bytes": 319966,
-      "sha256": "e06e46ae8628026aefaa05c4e995a08559c9619fddd4f707b741c3a6a3092b8d"
+      "sha256": "e06e46ae8628026aefaa05c4e995a08559c9619fddd4f707b741c3a6a3092b8d",
+      "rawSha256": "a8d54cf6e72670ace23a7868d75dd215106d9f406be17202acc695d516c42b6a"
     },
     {
       "path": "outdoor/IMEC_478F-2024.json.gz",
       "bytes": 375344,
-      "sha256": "43ca2c2a8bc5d7eac8bffcbe49e4edb27d598cb1bd59118bdabec46c1dde4582"
+      "sha256": "43ca2c2a8bc5d7eac8bffcbe49e4edb27d598cb1bd59118bdabec46c1dde4582",
+      "rawSha256": "aad897b76de30182edb9a5f1aea3d73fb8544f84e9531f891a4fd00b5ae1c8a1"
     },
     {
       "path": "outdoor/IMEC_478F-2025.json.gz",
       "bytes": 251250,
-      "sha256": "68f58deb0ef4a0cbd27160344eb0ae08f75e82bfdd15c2936627dd21406b2aff"
+      "sha256": "68f58deb0ef4a0cbd27160344eb0ae08f75e82bfdd15c2936627dd21406b2aff",
+      "rawSha256": "0bdad0fbff64cf89ac4b92d6e7ca488b5b4c63cf95791e0f7252dc15707de380"
     },
     {
       "path": "outdoor/IMEC_A68G-2021.json.gz",
       "bytes": 188311,
-      "sha256": "28471af6080b49c7a9f7ad78b58432d49d337e9ade402d7011380082044948db"
+      "sha256": "28471af6080b49c7a9f7ad78b58432d49d337e9ade402d7011380082044948db",
+      "rawSha256": "dc3ab3ff048887d021a3a1c382dd7559a0b93ea1eddc62d32b0591abcddbe8c1"
     },
     {
       "path": "outdoor/IMEC_A68G-2022.json.gz",
       "bytes": 191880,
-      "sha256": "536c88604c6df1155f29cb218efe35f24fab65e8ead460ea402318499237e4a7"
+      "sha256": "536c88604c6df1155f29cb218efe35f24fab65e8ead460ea402318499237e4a7",
+      "rawSha256": "1ea1c945384683055db26b3e97cd417da37eba64cc386e5931151d046a71fc64"
     },
     {
       "path": "outdoor/IMEC_A68J-2021.json.gz",
       "bytes": 193232,
-      "sha256": "9496deaf4f397f89a98b0c0a399e921fa836aacfb5245579e5165233724ad042"
+      "sha256": "9496deaf4f397f89a98b0c0a399e921fa836aacfb5245579e5165233724ad042",
+      "rawSha256": "bed6e6b1ed4f05348265687d07a39235dbb51096e81a640c80df76ad005330d1"
     },
     {
       "path": "outdoor/IMEC_A68J-2022.json.gz",
       "bytes": 197143,
-      "sha256": "76e54f1346575565070dac6b1f369ce39dabb80b227c5a718331bc61e5f0eb5c"
+      "sha256": "76e54f1346575565070dac6b1f369ce39dabb80b227c5a718331bc61e5f0eb5c",
+      "rawSha256": "5689ffb34fa5486e1ec1ac1a8a8d2a209d0052686034ca545e20de800910f611"
     },
     {
       "path": "outdoor-model.json",
@@ -192,72 +241,86 @@
     {
       "path": "outdoor.json.gz",
       "bytes": 1276,
-      "sha256": "42330126fbb4d1693299056c2572f3b5d64bb667b2c7f55dca36d56ce0d4da45"
+      "sha256": "42330126fbb4d1693299056c2572f3b5d64bb667b2c7f55dca36d56ce0d4da45",
+      "rawSha256": "a7c3c95d41ee5fa5d951444f35006d4541194301ca5f45473aeb89bb0b7f09a8"
     },
     {
       "path": "solar/0001.json.gz",
       "bytes": 592430,
-      "sha256": "704592fad95bd346078b860399fb62d02cf02fb426cc90ff26057f0287afc4ab"
+      "sha256": "704592fad95bd346078b860399fb62d02cf02fb426cc90ff26057f0287afc4ab",
+      "rawSha256": "3b75a73743b2c5aa1578165dfd71ebb0bbfdc059925e9606558cb118fafc894d"
     },
     {
       "path": "solar/0002.json.gz",
       "bytes": 565954,
-      "sha256": "6630f6ed0de8001e1956aff40f30d7f563911fd9ba1de916a53e82f08a520ced"
+      "sha256": "6630f6ed0de8001e1956aff40f30d7f563911fd9ba1de916a53e82f08a520ced",
+      "rawSha256": "df02d36f6d4268ce9d914e26207f10c1cf32f2d44815e43655837655c7be3b8d"
     },
     {
       "path": "solar/0003.json.gz",
       "bytes": 588488,
-      "sha256": "89be1b7c4191248a096a050f1bc6251571bfe3c63091e127b2c069bc111af7e9"
+      "sha256": "89be1b7c4191248a096a050f1bc6251571bfe3c63091e127b2c069bc111af7e9",
+      "rawSha256": "917e9059cbd88234ab686cbf34ae89b15c5b4d4a80e592b55175092e29c68d06"
     },
     {
       "path": "solar/0004.json.gz",
       "bytes": 593958,
-      "sha256": "0dba5c37a3c816a234a7ff1e070bded3c70ee97fcb78a1a1d903e85f2eb84910"
+      "sha256": "0dba5c37a3c816a234a7ff1e070bded3c70ee97fcb78a1a1d903e85f2eb84910",
+      "rawSha256": "e1c42354da800fb2034b89c4e1bb2c26499eee405fc16cf22a199fc3e9793fff"
     },
     {
       "path": "solar/0005.json.gz",
       "bytes": 536317,
-      "sha256": "f4f7024eeee26f76e3dc23f88d535bfe6feddaba8fb702683d78910fee570166"
+      "sha256": "f4f7024eeee26f76e3dc23f88d535bfe6feddaba8fb702683d78910fee570166",
+      "rawSha256": "81531b57b6d813ae8d4a8fcfd46573e6bdb2cea21e6837a0b79f003d9566445d"
     },
     {
       "path": "solar/0006.json.gz",
       "bytes": 601497,
-      "sha256": "1f3a62473657f22bd9dd88776448ddde1d96afd88c78a47bb7c19b6aed78cb3b"
+      "sha256": "1f3a62473657f22bd9dd88776448ddde1d96afd88c78a47bb7c19b6aed78cb3b",
+      "rawSha256": "31a5233c12e63703c3c6de89582f8efcb7f91cfe381ff13c7489d478230cad64"
     },
     {
       "path": "solar/0007.json.gz",
       "bytes": 526129,
-      "sha256": "15d25c7f20bc64487ad6e9fe48767fba8a51336f34880bfabc84f400a24fd732"
+      "sha256": "15d25c7f20bc64487ad6e9fe48767fba8a51336f34880bfabc84f400a24fd732",
+      "rawSha256": "50c5fb8b9da35de605aec917d1f3b5a28e549167a503380861f87a7ab1554986"
     },
     {
       "path": "solar/0008.json.gz",
       "bytes": 575400,
-      "sha256": "a26339d6707901f023e21c323218d533e9a97e899d78f7b790f10b489dcabd08"
+      "sha256": "a26339d6707901f023e21c323218d533e9a97e899d78f7b790f10b489dcabd08",
+      "rawSha256": "085c9e9d86196fde6a1c84a5b283254245b2fdc871ae4d50c6e174a670c5ca56"
     },
     {
       "path": "solar/0009.json.gz",
       "bytes": 555545,
-      "sha256": "889af3ec8dbda6b1167426b326734fcf307194ab545f0a69cbeea2a36d3b8102"
+      "sha256": "889af3ec8dbda6b1167426b326734fcf307194ab545f0a69cbeea2a36d3b8102",
+      "rawSha256": "bfe9b80ea2955db133bd899795fa9f2c5663e0603e19d69c15ab6716f992fc21"
     },
     {
       "path": "solar/0010.json.gz",
       "bytes": 602627,
-      "sha256": "fc2419a4f8f807a515748edf425c2e2103cac4de9d784a5cdad0b48b185b50f5"
+      "sha256": "fc2419a4f8f807a515748edf425c2e2103cac4de9d784a5cdad0b48b185b50f5",
+      "rawSha256": "1c9662d1a0b5169fe92be39867867ca93f27d0343a261fad11883db0c8f3974c"
     },
     {
       "path": "solar/0011.json.gz",
       "bytes": 548503,
-      "sha256": "deb7a71da44b3d46910a4a8eb7a63c98ea4697b7913f4f5c408b73107117c4c5"
+      "sha256": "deb7a71da44b3d46910a4a8eb7a63c98ea4697b7913f4f5c408b73107117c4c5",
+      "rawSha256": "f6c104983c511a6d1748107d9efed70659b65d91682958a8dde9c602ad73fd6f"
     },
     {
       "path": "solar/0012.json.gz",
       "bytes": 568384,
-      "sha256": "056514c43dcff86d94526e322f5192a6c219a4212122f379eab02e9a6727cd91"
+      "sha256": "056514c43dcff86d94526e322f5192a6c219a4212122f379eab02e9a6727cd91",
+      "rawSha256": "fafcbb63be7530bc458a505e438109b1a94163fa7d82ecb466a61a7b8cdc1adb"
     },
     {
       "path": "solar/0013.json.gz",
       "bytes": 294731,
-      "sha256": "80f415758f6ea8b733dffc0522e4116668702ac16fbbde55dfeab562a65f2f19"
+      "sha256": "80f415758f6ea8b733dffc0522e4116668702ac16fbbde55dfeab562a65f2f19",
+      "rawSha256": "d21fd20bf2708ee91314333b0d0e0a53ed7794ef83caf75dd098f82cc974ff7e"
     },
     {
       "path": "solar-notice.json",
@@ -267,7 +330,13 @@
     {
       "path": "solar.json.gz",
       "bytes": 279551,
-      "sha256": "228a644ad85a3e10fb2466efda84b19939d7633e20ef96514d0b1cea9d9b2697"
+      "sha256": "228a644ad85a3e10fb2466efda84b19939d7633e20ef96514d0b1cea9d9b2697",
+      "rawSha256": "5c62be60ba9cc86fa99db9dbf7f8572423be0a28fab37c3193690f4fb3cd183d"
+    },
+    {
+      "path": "survival-model.json",
+      "bytes": 131794,
+      "sha256": "edf223b9e75a56520d99aa7cec44295dcb67ce81fee729277c3f24782fdc7620"
     }
   ],
   "live": {

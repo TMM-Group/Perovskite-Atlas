@@ -1,0 +1,173 @@
+.sv-model {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gap);
+}
+.sv-model .sv-method {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--brand);
+}
+.sv-model .sv-grid {
+  display: grid;
+  grid-template-columns: minmax(320px, 0.9fr) minmax(0, 1.45fr);
+  grid-template-areas: 'controls output' 'controls chart';
+  column-gap: clamp(24px, 3.5vw, 56px);
+  row-gap: 14px;
+  margin-top: 22px;
+}
+.sv-model .sv-inputs {
+  grid-area: controls;
+  align-self: start;
+  min-width: 0;
+  container: survival-inputs / inline-size;
+}
+.sv-model .sv-controls {
+  display: grid;
+  margin-top: 16px;
+  gap: 0 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.sv-model :is(select, input[type='number']) {
+  height: 40px;
+  font-size: 0.92rem;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+.sv-model .sv-note {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.sv-model :is(b, strong) {
+  color: var(--ink);
+}
+.sv-model .sv-output {
+  grid-area: output;
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  padding: 14px 20px;
+  background: var(--tint);
+  border-radius: 10px;
+  gap: 16px;
+  color: var(--ink);
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+.sv-model .sv-output > div {
+  display: grid;
+  grid-template-rows: 1fr auto;
+}
+.sv-model .sv-output > div + div {
+  border-left: 1px solid var(--field);
+  padding-left: 20px;
+}
+.sv-model .sv-output output {
+  display: block;
+  margin-top: 4px;
+  color: var(--brand);
+  font-size: clamp(1.45rem, 2.1vw, 1.85rem);
+  font-weight: 730;
+  letter-spacing: -0.04em;
+}
+.sv-model .sv-chart {
+  grid-area: chart;
+  min-width: 0;
+}
+.sv-model .sv-legend,
+.sv-model .sv-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+.sv-model .sv-legend {
+  margin-bottom: 12px;
+  color: var(--muted);
+  font-size: 0.81rem;
+}
+.sv-model .sv-legend span:before {
+  content: '';
+  display: inline-block;
+  width: 18px;
+  margin-right: 6px;
+  vertical-align: middle;
+  border-top: 2px solid var(--brand);
+}
+.sv-model .sv-legend span:nth-child(2):before {
+  border-color: var(--cv-alt);
+}
+.sv-model .sv-legend span:nth-child(3):before {
+  border-top: 2px dashed var(--cv-warm);
+}
+.sv-model .sv-chart .cv-plot input {
+  border: none;
+  padding: 0;
+  min-height: 20px;
+  background: none;
+}
+.sv-model a svg {
+  vertical-align: middle;
+}
+.sv-model .tableScroll :is(td, th) {
+  max-width: none;
+}
+.sv-model .tableScroll :is(td, th):not(:first-child) {
+  text-align: right;
+}
+.sv-model details {
+  margin: 16px 0;
+  font-size: 0.9rem;
+}
+.sv-model summary {
+  cursor: pointer;
+  color: var(--brand);
+  font-weight: 550;
+}
+.sv-model .sv-links {
+  margin-top: 18px;
+}
+@media (max-width: 880px) {
+  .sv-model .sv-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'output' 'controls' 'chart';
+  }
+  .sv-model .sv-inputs h3 {
+    display: none;
+  }
+  .sv-model .sv-controls {
+    margin-top: 2px;
+  }
+}
+@media (max-width: 520px) {
+  .sv-model .sv-output {
+    padding: 12px;
+    gap: 10px;
+    font-size: 0.79rem;
+  }
+  .sv-model .sv-output > div + div {
+    padding-left: 10px;
+  }
+  .sv-model .sv-output output {
+    font-size: 1.3rem;
+  }
+  .sv-model .sv-controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sv-model :is(select, input[type='number']) {
+    font-size: 1rem;
+  }
+  .sv-model .sv-inputs label {
+    margin-bottom: 10px;
+  }
+}
+.sv-model .sv-principle {
+  border-top: 1px solid var(--line);
+  margin-top: 22px;
+  padding-top: 18px;
+}
+@container survival-inputs (max-width: 388px) {
+  .sv-model .sv-controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

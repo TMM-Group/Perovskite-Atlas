@@ -180,7 +180,7 @@ npm test
 npm run build
 ```
 
-## Experimental collections in v1.5.0
+## Experimental collections in v1.6.0
 
 Use [the file inventory and SHA-256 checksums](public/expanded/manifest.json) for this snapshot. Each index lives beside its own data blocks. Load a row's `chunk` relative to `public/expanded/` and select by the complete ID. The original PDP and PERLA snapshot, its split and the 150 h prediction task are unchanged. Atlas keeps these source namespaces separate. Shared papers, stack names, numbers and pixel IDs alone cannot establish sample identity. The additions are not appended to the PDP training set.
 
@@ -204,10 +204,45 @@ For a given HZB group, compare the earliest and latest illuminated scans in the 
 
 At time t the SUSTech explorer counts each row whose lower bound exceeds t as above the threshold, and each row whose finite upper bound is at most t as having crossed it. Unresolved rows give the width of the displayed range. The range describes the filtered observations. It carries no population-level confidence or extrapolation guarantee.
 
-### Two new benchmarks
+### Measured EQE and IPCE spectra
 
-* **Cycle 10 retention.** Divide light-segment 10 median efficiency by light-segment 1 median efficiency and multiply by 100. Ridge regression with penalty 1 uses the first segment's median PCE, relative segment 2 and 3 retention, temperature, hole contact and archive indicator. Standardize within each training fold. Hold out all pixels with the same device number across both versions and temperatures together. The eight folds give MAE 4.241 percentage points, RMSE 6.404 and R² 0.852. Repeating segment 3 gives MAE 9.584. The 65 °C group has R² −0.287. The interactive calculator fits all 290 traces and restricts inputs to observed marginal ranges within each protocol. Temperature and light duration co-vary. Neither these examples nor the internal validation demonstrate long-term outdoor lifetime prediction.
+[Six files from five CC BY 4.0 deposits](public/expanded/eqe-notice.json) contribute 16 additional spectra with 1,967 wavelength–response pairs. [The data](public/expanded/eqe.json) identify the source file, worksheet or column pair, dataset DOI, reuse license, authors and processing. The nine Cambridge spectra remain in their separate CC BY-NC 4.0 file. Counts refer to spectral series, which may include multiple measurements of a device.
+
+[The importer](scripts/import_eqe.py) verifies file digests and selects published numerical columns without interpolation, smoothing or clipping. It drops 268 trailing rows without a wavelength in the semitransparent-cell file. The paired Shin columns keep their original column IDs because the file does not identify which lab measured each pair. Two Fig. S30 IPCE traces have explicit warnings. The PDA series reaches −364.3% and should be excluded from quantitative analysis. The NDI series reaches −9.519%. Confirm sign and calibration with the depositors before using flagged series. The browser preserves all source signs, including smaller negative readings near the noise floor.
+
+### Ageing and field forecasts
+
+The [cycle 10 model comparison](public/expanded/cycle-models.json.gz) uses the same 290 examples and seven inputs for each estimator. Divide segment 10 median light-period PCE by segment 1 median PCE and multiply by 100. Predict this percentage from temperature, initial PCE, relative segment 2 and 3 retention, two hole-contact indicators and archive version. Hold out one device number and its pixels across both versions and all temperatures in each of eight folds. This tests transfer across the assigned groups. Light duration and temperature vary together. All five models have negative R² at 65 °C.
+
+| Estimator | Principle | MAE (pp) | RMSE (pp) | R² |
+| --- | --- | ---: | ---: | ---: |
+| [Ridge Regression](https://doi.org/10.1080/00401706.1970.10488634) | Training-fold scaling and an L2 penalty of 1 on the linear coefficients | 4.24 | 6.40 | 0.852 |
+| [CatBoost](https://proceedings.neurips.cc/paper/2018/hash/14491b756b3a51daac41c24863285549-Abstract.html) | Sequential corrections with 120 symmetric trees | 4.62 | 7.25 | 0.811 |
+| [XGBoost](https://doi.org/10.1145/2939672.2939785) | 100 gradient-boosted trees with depth at most three | 4.83 | 7.72 | 0.786 |
+| [Random Forest](https://doi.org/10.1023/A:1010933404324) | Average predictions of 100 trees fitted on bootstrap samples | 4.91 | 7.90 | 0.775 |
+| [LightGBM](https://proceedings.neurips.cc/paper/2017/hash/6449f44a102fde848669bdd9eb6b76fa-Abstract.html) | Histogram-based, leaf-wise boosting with 80 trees | 5.34 | 8.39 | 0.747 |
+| Persistence | Repeat segment 3 retention | 9.58 | 14.13 | 0.282 |
+
+The browser displays out-of-fold predictions for published examples. Prediction error is predicted minus measured. The conventional residual has the opposite sign. The plots and CSV use all validation pairs. Custom inputs use a separate estimator fitted on all 290 traces and must fall within the observed marginal ranges for that protocol. No outcome is assigned to edited inputs. These ranges do not establish support for every combination. The default model was selected on these folds, so this comparison is internal.
+
 * **One-week outdoor power.** In each logger's time series, take daily medians of peak power between 11:00 inclusive and 14:00 exclusive, requiring at least three scans. A Monday–Sunday week needs four eligible days. Estimate the week's median of daily medians using the median of its three preceding consecutive eligible weekly values. Compare with repeating the last eligible week on the same 288 targets. MAEs are 2.042 and 2.112 mW respectively. The three-week baseline improves two of four logger histories. Variable irradiance, weather and sampling frequency affect power. The benchmark relies on past measurements only and does not estimate T₈₀.
+
+### Survival analysis of SUSTech T₈₀ reports
+
+The [Weibull accelerated failure time estimator](scripts/build_survival.py) uses 438 original perovskite outcomes across 127 publications. The [input records](public/expanded/life-t80.json.gz) retain all reported time bounds in hours. The [model and validation file](public/expanded/survival-model.json) includes fitted parameters, the allowed profiles and per-record losses.
+
+Let the scale be a = exp(xβ) and the common shape be k > 0. The probability of remaining above the threshold after t hours is S(t) = exp(−(t/a)ᵏ). The predicted median is a (ln 2)^(1/k). The objective sums negative log likelihoods with a fixed L2 penalty of 4 on the slopes. The intercept and shape remain unpenalized.
+
+| Observation | Count | Contribution to the likelihood |
+| --- | ---: | --- |
+| Exact event at t | 26 | Probability density f(t) per hour |
+| Interval (L, U] | 78 | S(L) − S(U) |
+| Left-censored at U | 93 | 1 − S(U) |
+| Right-censored at L | 241 | S(L) |
+
+Only pre-test descriptors enter the fit. Test mode and electrical bias determine the protocol group. Further inputs are atmosphere, encapsulation and temperature. Temperature ranges use their midpoint. A missing temperature has its own indicator. Neither the end of follow-up nor the measured retention enters the predictors. The calculator offers the 96 settings observed in the development sample. The model assumes a common shape and conditionally non-informative censoring. Heterogeneous reporting, materials and protocols limit transfer to new devices.
+
+Five DOI-disjoint folds cover 366 development observations from 101 papers. The conditional model and the intercept-only Weibull baseline give mean losses of 1.647 and 1.656 respectively. The calculator uses the entire development cohort. Independent evaluation covers 57 renewal and 15 external observations from 26 other papers. The conditional model scores 1.871 against 1.847 for the baseline. Lower is better. These exploratory predictions describe groups of tests, with no demonstrated gain over the baseline on new papers.
 
 ### Rebuild the additions
 
@@ -221,6 +256,10 @@ python scripts/import_life.py --download
 python scripts/import_life_model.py --download
 python scripts/import_life_t80.py --download
 python scripts/outdoor_baseline.py
+python -m pip install -r scripts/requirements-cycle.txt openpyxl==3.1.5 py7zr==1.1.5
+python scripts/build_cycle_models.py --download
+python scripts/build_survival.py
+python scripts/import_eqe.py --input ../eqe --download
 python scripts/expanded_manifest.py
 npm test
 npm run build

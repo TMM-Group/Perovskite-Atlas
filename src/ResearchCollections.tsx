@@ -329,6 +329,7 @@ function Outdoor() {
           name="TESTARE · outdoor modules"
           data={data}
           id="TESTARE"
+          initial={location.hash.split('/')[2]}
           credit={testareCredit}
           source={zenodo(20923161)}
           intro={
@@ -514,6 +515,7 @@ function Accelerated() {
         <Browser<Age>
           data={data}
           id="accelerated"
+          initial={location.hash.split('/')[2]}
           name="Accelerated ageing"
           source={zenodo(21242242)}
           credit={lifeCredit + ' ' + zenodo(10902908) + ' · ' + zenodo(21242242)}
@@ -564,6 +566,17 @@ function Accelerated() {
                     {r.layer} · {r.temperature} °C
                   </h3>
                   <External href={source}>Hartono et al. · {r.version}</External>
+                  <File<{ predictions: { id: string; observed: number }[] }>
+                    url={root + 'life-model.json'}
+                  >
+                    {(s) => (
+                      <p>
+                        Measured cycle 10 retention ·{' '}
+                        <b>{s.predictions.find((t) => t.id === r.id)?.observed.toFixed(2)}%</b> of cycle
+                        1 PCE. <a href={'#ageing/' + r.id}>Compare with a held-out prediction →</a>
+                      </p>
+                    )}
+                  </File>
                   <Facts info={r.info} />
                 </div>
               </div>
@@ -639,7 +652,8 @@ function Endpoints() {
           intro={
             <>
               Right-censored tests give a lower bound on T₈₀. Left-censored tests give an upper bound.
-              An interval brackets the crossing between two measurements.
+              An interval brackets the crossing between two measurements.{' '}
+              <a href="#survival">Predict T₈₀ from test conditions →</a>
             </>
           }
           filters={[

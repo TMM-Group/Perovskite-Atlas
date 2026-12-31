@@ -398,3 +398,49 @@
 .cv-directory .cv-tools select {
   max-width: 100%;
 }
+.cv-tools > div {
+  max-width: 100%;
+  min-width: 0;
+}
+.cv-tools select {
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+.cv-warning {
+  border-left: 3px solid var(--cv-warm);
+  color: var(--cv-warm);
+  background: var(--soft);
+  padding: 12px;
+  font-size: 0.88rem;
+  margin-bottom: 14px;
+}
+.eqe-credits > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.eqe-credits p {
+  flex: 1 1 250px;
+  overflow-wrap: anywhere;
+}
+.eqe-credits button {
+  align-self: center;
+}
+@container cv (max-width:600px) {
+  .cv-tools > div:has(select[aria-label='EQE source']) {
+    display: grid;
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .cv-tools select[aria-label='EQE source'] {
+    grid-column: 1/-1;
+  }
+  .cv-tools > div:has(select[aria-label='EQE source']) select {
+    max-width: 100%;
+    width: 100%;
+  }
+}

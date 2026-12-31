@@ -14,20 +14,21 @@
 
 Perovskite Atlas is an open-source website for exploring perovskite solar cell data. Compare published devices side by side, read photovoltaic parameters directly from experimental curves and test design choices with machine learning. Predictions run in your browser, so your uploaded measurements stay on your device.
 
-**v1.5.0 · TMM Group**　|　**43,315 literature records**　|　**8,195 lab records**　|　**30,425 experimental series**
+**v1.6.0 · TMM Group**　|　**43,315 literature records**　|　**8,195 lab records**　|　**30,441 experimental series**
 
 ## Explore the collections
 
 | Collection | What you can inspect |
 | --- | --- |
+| [EQE and IPCE](https://tmm-group.github.io/Perovskite-Atlas/#curves/eqe) | Browse 25 measured spectra. Select a source and a sample to see the wavelength grid, quality notes, file coordinates and reuse terms. |
 | [SolarChemDX](https://tmm-group.github.io/Perovskite-Atlas/#solar) | Recipes and performance summaries for 8,195 public records from 11 groups, including films and modules. [Browse 16,608 J–V scans](https://tmm-group.github.io/Perovskite-Atlas/#curves/solar) from 358 selected records. |
 | [HZB](https://tmm-group.github.io/Perovskite-Atlas/#curves/field) | Explore 10,215 [ageing and reference scans](https://tmm-group.github.io/Perovskite-Atlas/#curves/hzb-jv), along with indoor and outdoor power, irradiance and temperature histories. |
 | [Hartono accelerated ageing](https://tmm-group.github.io/Perovskite-Atlas/#curves/accelerated) | Inspect 290 cyclic MPPT traces at 25–65 °C. [Estimate cycle 10 retention](https://tmm-group.github.io/Perovskite-Atlas/#ageing) from three early light segments. |
 | [Oxford PVData](https://tmm-group.github.io/Perovskite-Atlas/#tandems) | A separate perovskite/silicon tandem explorer reads the authors’ CSV directly. The reviewed version contained 1,057 rows from 274 reference URLs, with 18 stability results. |
-| [SUSTech](https://tmm-group.github.io/Perovskite-Atlas/#endpoints) | Inspect 438 T₈₀ observations from 127 papers. Filter by test protocol or observation type to see how the bounds change. |
+| [SUSTech](https://tmm-group.github.io/Perovskite-Atlas/#endpoints) | Inspect 438 T₈₀ observations from 127 papers. Filter by test protocol or observation type, then [estimate T₈₀ survival](https://tmm-group.github.io/Perovskite-Atlas/#survival) for an observed test profile. |
 | [TESTARE](https://tmm-group.github.io/Perovskite-Atlas/#curves/outdoor) | Browse power and irradiance from 105,147 intermittent outdoor measurements, 754 selected I–V loops and [one-week power forecasts](https://tmm-group.github.io/Perovskite-Atlas/#ageing/outdoor) for four logger IDs. |
 
-Atlas counts records and scans separately. The 30,425 series include 26,826 J–V entries, 9 EQE spectra, 2,535 MPPT traces and 1,055 other series, including module I–V loops and derived trends. Repeated tests on a sample remain linked to their source. A count of series does not imply the same number of independent devices.
+Atlas counts records and scans separately. The 30,441 series include 26,826 J–V entries, 25 EQE/IPCE spectra, 2,535 MPPT traces and 1,055 other series, including module I–V loops and derived trends. Repeated tests on a sample remain linked to their source. A count of series does not imply the same number of independent devices.
 
 ## Website features
 
@@ -41,9 +42,16 @@ Atlas counts records and scans separately. The 30,425 series include 26,826 J–
 | [Retention prediction](https://tmm-group.github.io/Perovskite-Atlas/#retention) | Use the first 24 hours of maximum power point tracking (MPPT) to estimate how much of the first hour’s mean PCE remains at 150 hours. Try a published trace or load a CSV. This forecast does not determine long-term T₈₀. |
 | [Download & Cite](https://tmm-group.github.io/Perovskite-Atlas/#download) | Save filtered device records as CSV or JSON, use the full Parquet table in Python, or download experimental curves by collection. The footer on every page links to [data sources and licenses](https://tmm-group.github.io/Perovskite-Atlas/#download/sources) and the [Atlas acknowledgement](https://tmm-group.github.io/Perovskite-Atlas/#download/cite). |
 
-**Comparing predictions.** Open **ML model** to compare five models per task by mean absolute error (MAE) and R². The star marks the lowest five-fold MAE. A check mark shows your selection. Switch models without re-entering inputs, inspect measured versus predicted values and open **View model guide & references** to review limitations or copy citations.
+### Comparing predictions
 
-The PCE models use the Perovskite Database Project archive. The 150 h retention models use the 2023 ageing dataset. The separate cyclic model uses both accelerated-ageing archives. Its grouped validation MAE is 4.24 percentage points over 290 traces, versus 9.58 for carrying cycle 3 forward. At 65 °C, held-out R² is −0.287. Temperature and cycle duration vary together. Neither short-term forecast establishes a device’s service lifetime.
+Use **ML Model** to change algorithms while keeping the inputs fixed. The star marks the lowest validation MAE. The model guide explains each algorithm, its inputs and its references. The PCE models use the Perovskite Database Project archive. The 150 h retention models use the 2023 ageing dataset.
+
+- **[Cycle 10 retention](https://tmm-group.github.io/Perovskite-Atlas/#ageing)** compares Ridge Regression, CatBoost, XGBoost, Random Forest and LightGBM on the same 290 traces in eight device groups. Ridge has the lowest MAE at 4.24 percentage points. Repeating cycle 3 gives 9.58. At 65 °C all five models have negative R².
+- **[Validation](https://tmm-group.github.io/Perovskite-Atlas/#ageing/H1-25C-D2-P1)** shows a held-out prediction alongside its measurement and signed error. Select a point on either the parity or residual plot to load its inputs. Custom values use a full fit and have no measured result. Open [Curves](https://tmm-group.github.io/Perovskite-Atlas/#curves/accelerated) for the underlying measurements.
+- **[T₈₀ survival](https://tmm-group.github.io/Perovskite-Atlas/#survival)** estimates a median crossing time and the probability of remaining above 80% efficiency. A Weibull accelerated failure time model uses exact and censored reports. On 72 observations from 26 independent papers the simpler baseline had lower loss. Treat the estimates as exploratory comparisons of test conditions.
+- **[Outdoor power](https://tmm-group.github.io/Perovskite-Atlas/#ageing/outdoor)** uses the median of three preceding weeks as a statistical baseline. Weather and irradiance affect power.
+
+[Download & Cite](https://tmm-group.github.io/Perovskite-Atlas/#download/collections) provides individual source archives, model files, checksums, references and licenses. PVData is read from the authors’ CSV.
 
 ## Data sources and acknowledgements
 
@@ -54,6 +62,8 @@ We thank the researchers who published the measurements and the teams who curate
 | Perovskite Database Project (PDP) | 42,443 archived records and 676 supplementary records from [NOMAD](https://nomad-lab.eu/prod/v1/gui/search/perovskite-solar-cells-database) | [T. J. Jacobsson et al.](https://doi.org/10.1038/s41560-021-00941-3) · [Archive v1.0.1](https://doi.org/10.5281/zenodo.5837035) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | PERLA Extract | 196 additional device records, 60 matches retained under PDP, 208 separate stability checkpoints and two daily series | [S. Shabih et al.](https://doi.org/10.48550/arXiv.2601.17807) · [PERLA reference subset](https://github.com/lamalab-org/perla-extract/tree/f4302f916cd66ea8bfdba3427bcab340ff4696f6/data/study_extraction/ground_truth/v2) · [Source notices](public/notices.txt) |
 | University of Cambridge, Apollo | 3 J–V scans and 9 EQE spectra | [D. Kim et al.](https://doi.org/10.1021/acsenergylett.5c02004) · [Dataset](https://doi.org/10.17863/CAM.120938) · [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/), **noncommercial use only** |
+| University of Bath | 5 EQE spectra | [Pering et al.](https://doi.org/10.15125/BATH-00432) · [Poli et al.](https://doi.org/10.15125/BATH-00530) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Zenodo · EQE and IPCE | 11 spectra from three deposits, including two flagged series | [Matteocci](https://doi.org/10.5281/zenodo.10932475) · [Shin et al.](https://doi.org/10.5281/zenodo.21960974) · [Armadorou et al.](https://doi.org/10.5281/zenodo.14834415) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Perovskite Solar Cells Ageing Dataset | 2,245 MPPT ageing traces | [N. T. P. Hartono et al.](https://doi.org/10.1038/s41467-023-40585-3) · [Zenodo v1.0](https://doi.org/10.5281/zenodo.8185883) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [Companion notice](public/curves/age/NOTICE.txt) |
 | KRICT SolarChemDX and contributing groups | Public recipes, best-cell metrics, selected J–V measurements | [Explore](https://solar.chemdx.org/explore) · [Group credits and processing](public/expanded/solar-notice.json) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Helmholtz-Zentrum Berlin | Indoor ageing and outdoor monitoring | [Farias-Basulto et al.](https://doi.org/10.5442/ND000012) · [Chakar et al.](https://doi.org/10.5442/ND000013) · [Erdil et al.](https://doi.org/10.5442/ND000015) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |

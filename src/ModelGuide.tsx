@@ -86,17 +86,17 @@ const explanations: Record<Task, Record<string, string>> = {
     blend:
       'Atlas averages the PCE estimates from CatBoost and LightGBM. Each model gets equal weight and uses the layer stack and available fabrication settings.',
     cat: 'CatBoost uses a sequence of decision trees to learn how the layer stack and fabrication settings work together. Each tree corrects errors from earlier trees.',
-    lgb: 'LightGBM groups devices by their layers and fabrication settings. It adds decision trees to reduce the typical gap between predicted and measured PCE.',
+    lgb: 'LightGBM bins input values and adds decision trees. Each step splits the leaf that most reduces the loss on the training data.',
     ridge:
       'This linear model combines material and processing effects. It limits the size of the fitted coefficients to reduce sensitivity to small changes in the training data.',
-    base: 'This model uses the architecture, absorber and two transport layers, including combinations of these inputs. Changing the fabrication settings has no effect on this estimate.',
+    base: 'Ridge regression fits a linear combination of the stack labels and their interactions. A penalty shrinks large coefficients. Fabrication settings have no effect on this estimate.',
   },
   ret: {
     dpt: 'Atlas trained a small tree model using TabDPT v1.3 predictions and measured retention. Only the tree model runs in your browser.',
     distill:
       'Atlas trained a small tree model using TabICLv2 predictions and measured retention. Only the tree model runs in your browser.',
-    cat: 'CatBoost uses the first 24 hours to estimate the relative change in efficiency from the mean of the last hour of that window.',
-    lgb: 'LightGBM uses the first 24 hours to estimate the change in retention from the mean of the last hour of that window.',
+    cat: 'CatBoost fits a sequence of symmetric trees. Each tree corrects errors in the predicted change from the mean efficiency in hour 24.',
+    lgb: 'LightGBM bins the early measurements and grows decision trees one leaf at a time to reduce error in the predicted change from hour 24.',
     hist: 'The model groups similar readings into intervals and uses a sequence of decision trees to estimate the change from the last reading in the first 24 hours.',
   },
 }
@@ -125,7 +125,9 @@ function Guide({
   const pce = task === 'pce'
   const references = [...(methods[choice.id] ?? []), datasets[task]]
   const citation = [
-    'TMM Group (2026). ' + atlasName + '. ' +
+    'TMM Group (2026). ' +
+      atlasName +
+      '. ' +
       (pce ? 'Device PCE' : '150 h retention') +
       ' prediction with ' +
       choice.name +
@@ -154,7 +156,7 @@ function Guide({
         <div>
           <h3>
             <BookOpen size={18} aria-hidden="true" />
-            Model guide
+            How the model works
           </h3>
           <p>
             <strong>{choice.name}</strong> · {explanations[task][choice.id] ?? choice.description}
@@ -185,9 +187,9 @@ function Guide({
         <p>
           <strong>Reading the scores.</strong> Mean absolute error (MAE) is the average size of a
           prediction error. A prediction of 18% for a measurement of 20% misses by 2 percentage points
-          (pp). R² compares squared errors with those from always predicting the observed mean. A perfect
-          fit scores 1. The default has the lowest MAE on these same five folds. Small differences may
-          not carry over to new experiments.
+          (pp). R² compares squared errors with those from always predicting the observed mean. A
+          perfect fit scores 1. The default has the lowest MAE on these same five folds. Small
+          differences may not carry over to new experiments.
         </p>
         <p>
           Atlas prepared the data, fitted the models and evaluated the predictions. The
@@ -307,8 +309,8 @@ export function RetentionGuide({ choice, results: r }: { choice: Choice; results
       </p>
       {choice.teacher && (
         <p>
-          Atlas ran the <Link href={choice.teacher.source}>{choice.teacher.name}</Link> teacher offline (
-          <Link href={choice.teacher.license}>license</Link>). Its standalone MAE was{' '}
+          Atlas ran the <Link href={choice.teacher.source}>{choice.teacher.name}</Link> teacher offline
+          (<Link href={choice.teacher.license}>license</Link>). Its standalone MAE was{' '}
           {choice.teacher.mae.toFixed(2)} pp. The teacher excluded the block receiving its predictions.
           Both models excluded the entire outer test block.
         </p>

@@ -1,3 +1,4 @@
+import CollectionDownloads from './CollectionDownloads'
 import { SourceStrip, CollectionCredits, totalJV, totalSeries } from './SourceNav'
 import counts from './collectionCounts.json'
 import { PVGuide, CurveSources, seriesInfo } from './Curves'
@@ -349,8 +350,8 @@ export function Overview({ all, explore }: Props) {
           <a href="#stability">Browse lifetime data →</a>
           <h3>Experimental curves</h3>
           <p>
-            Cambridge supplies the J–V and EQE measurements, Zenodo hosts the MPPT traces, and PERLA
-            supplies the daily series. Curve IDs are local to each source.
+            Explore EQE and IPCE spectra from Bath, Cambridge and Zenodo alongside J–V scans, MPPT
+            traces and field measurements. Curve IDs are local to each source.
           </p>
           <a href="#curves">Open experimental curves →</a>
           <h3>Compare under consistent light</h3>
@@ -593,17 +594,7 @@ export function Downloads({ all, rows }: { all: Device[]; rows: Device[] }) {
           </div>
         </section>
         <CurveSources view="files" />
-        <section className="ex-download">
-          <h2>Experimental collections</h2>
-          <p>
-            Select a source to export records and measurements. The device Parquet file covers PDP and
-            PERLA only.
-          </p>
-          <SourceStrip />
-          <a className="link" href="./expanded/manifest.json" download>
-            Collection files and checksums
-          </a>
-        </section>
+        <CollectionDownloads />
       </div>
       <section
         id="download/sources"
@@ -638,7 +629,9 @@ export function Help() {
       </p>
       <p>
         <a href="#design">Models</a> predicts efficiency from device parameters, screens reported
-        combinations and estimates short-term retention from an early MPPT trace.
+        combinations and estimates short-term retention from an early MPPT trace. Compare{' '}
+        <a href="#ageing">cycle 10 forecasts</a> or estimate <a href="#survival">T₈₀ survival</a> under
+        a reported test protocol.
       </p>
       <h3>Using the explorer</h3>
       <p>
