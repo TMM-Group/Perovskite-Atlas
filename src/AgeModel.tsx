@@ -410,6 +410,9 @@ function FieldForecast({ study: s }: { study: Outdoor }) {
   const [week, setWeek] = useState(0)
   const m = s.modules[index],
     r = m.history[week]
+  const startYear = r.week.slice(0, 4)
+  const endYear = new Date(Date.parse(r.week) + 6 * 86400000).getUTCFullYear().toString()
+  const series = '#curves/outdoor/TESTARE-' + m.module + '-'
   return (
     <>
       <section className="panel ex-head">
@@ -449,9 +452,14 @@ function FieldForecast({ study: s }: { study: Outdoor }) {
                 ))}
               </select>
             </label>
-            <a href={'#curves/outdoor/TESTARE-' + m.module + '-' + r.week.slice(0, 4)}>
-              View TESTARE measurements →
-            </a>
+            {startYear === endYear ? (
+              <a href={series + startYear}>View TESTARE measurements →</a>
+            ) : (
+              <p>
+                TESTARE measurements · <a href={series + startYear}>{startYear}</a> and{' '}
+                <a href={series + endYear}>{endYear}</a>
+              </p>
+            )}
           </div>
           <Prediction
             predicted={r.predicted}

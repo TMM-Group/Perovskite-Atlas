@@ -198,16 +198,14 @@
 .ex-caption {
   margin-top: 10px;
 }
-.ex-layers,
-.ex-tandem {
+.ex-layers {
   margin: 0 0 16px;
   display: grid;
   gap: 3px;
   overflow: hidden;
   border-radius: 10px;
 }
-.ex-layers > div,
-.ex-tandem > div {
+.ex-layers > div {
   padding: 12px 16px;
   background: var(--soft);
   display: flex;
@@ -216,28 +214,13 @@
   font-size: 0.9rem;
   justify-content: space-between;
 }
-.ex-tandem > div:first-child,
 .ex-layers > div:nth-child(3) {
   background: var(--tint);
   color: var(--brand);
 }
-.ex-tandem > div:nth-child(2) {
-  justify-content: center;
-  min-height: 28px;
-  padding: 7px;
-  font-size: 0.82rem;
-}
-.ex-tandem > div:last-child {
-  background: color-mix(in srgb, var(--cv-alt) 10%, var(--panel));
-  color: var(--cv-alt);
-}
 .ex-layers > div strong {
   font-weight: 570;
   text-align: right;
-}
-.ex-tandem > div:first-child,
-.ex-tandem > div:last-child {
-  min-height: 78px;
 }
 @media (max-width: 850px) {
   .ex-grid {

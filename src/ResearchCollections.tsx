@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { TandemStack } from './TandemStack'
 import { File } from './CollectionFile'
 import { Browser, External, Facts, Numbers, Traces } from './CollectionBrowser'
 import {
@@ -169,15 +170,7 @@ function Tandems() {
           />
           <div className="ex-grid">
             <div>
-              <div className="ex-tandem">
-                <div>
-                  <strong>Perovskite</strong> {r.polarity} · {r.tco}
-                </div>
-                <div>{r.info['Inter-layer'] || r.info.interconnection}</div>
-                <div>
-                  <strong>Silicon</strong> {r.cell}
-                </div>
-              </div>
+              <TandemStack record={r} />
               {r.url && (
                 <External href={r.url}>
                   {r.author} · {r.year}
@@ -190,7 +183,9 @@ function Tandems() {
                 </p>
               )}
             </div>
-            <Facts info={r.info} limit={8} />
+            <div>
+              <Facts info={r.info} limit={11} />
+            </div>
           </div>
         </>
       )}

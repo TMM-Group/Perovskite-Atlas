@@ -1,6 +1,6 @@
 import React, { useEffect, useLayoutEffect, useState, useMemo, useDeferredValue } from 'react'
 import { createRoot } from 'react-dom/client'
-import { Scale, Sun, Moon, CircleHelp, SlidersHorizontal } from 'lucide-react'
+import { Scale, Sun, Moon, CircleHelp, SlidersHorizontal, ArrowRight } from 'lucide-react'
 import './style.css'
 import { ExtraView } from './SourceNav'
 import counts from './collectionCounts.json'
@@ -54,7 +54,17 @@ const primary = [
   ['design', 'Models'],
   ['download', pages.download],
 ] as const
-function Subnav({ keys, page, source }: { keys: readonly Page[]; page: Page; source: string }) {
+function Subnav({
+  keys,
+  page,
+  source,
+  experiments,
+}: {
+  keys: readonly Page[]
+  page: Page
+  source: string
+  experiments?: string
+}) {
   return (
     <div className="sectionBar">
       <div
@@ -76,9 +86,12 @@ function Subnav({ keys, page, source }: { keys: readonly Page[]; page: Page; sou
             </a>
           ))}
       </div>
-      <a className="sectionSource" href="#download">
-        <span>{keys === devicePages ? 'Device data' : 'Training data'}</span>
+      <a className="sectionSource" href={experiments ?? '#download'}>
+        <span>
+          {experiments ? 'Experimental data' : keys === devicePages ? 'Device data' : 'Training data'}
+        </span>
         {source}
+        {experiments && <ArrowRight size={15} aria-hidden="true" />}
       </a>
     </div>
   )
@@ -201,6 +214,15 @@ function App() {
           <Subnav
             page={page}
             keys={modelPages}
+            experiments={
+              page === 'survival'
+                ? '#endpoints'
+                : page === 'ageing'
+                  ? hash === '#ageing/outdoor'
+                    ? '#curves/outdoor'
+                    : '#curves/accelerated'
+                  : undefined
+            }
             source={
               page === 'ageing'
                 ? hash === '#ageing/outdoor'

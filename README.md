@@ -14,7 +14,7 @@
 
 Perovskite Atlas is an open-source website for exploring perovskite solar cell data. Compare published devices side by side, read photovoltaic parameters directly from experimental curves and test design choices with machine learning. Predictions run in your browser, so your uploaded measurements stay on your device.
 
-**v1.6.0 · TMM Group**　|　**43,315 literature records**　|　**8,195 lab records**　|　**30,441 experimental series**
+**v1.6.1 · TMM Group**　|　**43,315 literature records**　|　**8,195 lab records**　|　**30,441 experimental series**
 
 ## Explore the collections
 
@@ -24,7 +24,7 @@ Perovskite Atlas is an open-source website for exploring perovskite solar cell d
 | [SolarChemDX](https://tmm-group.github.io/Perovskite-Atlas/#solar) | Recipes and performance summaries for 8,195 public records from 11 groups, including films and modules. [Browse 16,608 J–V scans](https://tmm-group.github.io/Perovskite-Atlas/#curves/solar) from 358 selected records. |
 | [HZB](https://tmm-group.github.io/Perovskite-Atlas/#curves/field) | Explore 10,215 [ageing and reference scans](https://tmm-group.github.io/Perovskite-Atlas/#curves/hzb-jv), along with indoor and outdoor power, irradiance and temperature histories. |
 | [Hartono accelerated ageing](https://tmm-group.github.io/Perovskite-Atlas/#curves/accelerated) | Inspect 290 cyclic MPPT traces at 25–65 °C. [Estimate cycle 10 retention](https://tmm-group.github.io/Perovskite-Atlas/#ageing) from three early light segments. |
-| [Oxford PVData](https://tmm-group.github.io/Perovskite-Atlas/#tandems) | A separate perovskite/silicon tandem explorer reads the authors’ CSV directly. The reviewed version contained 1,057 rows from 274 reference URLs, with 18 stability results. |
+| [Oxford PVData](https://tmm-group.github.io/Perovskite-Atlas/#tandems) | Rotate a 3D perovskite/silicon diagram, switch between stacked and exploded views and export SVG. The layer labels come directly from the authors’ CSV. The reviewed version contained 1,057 rows from 274 reference URLs, with 18 stability results. |
 | [SUSTech](https://tmm-group.github.io/Perovskite-Atlas/#endpoints) | Inspect 438 T₈₀ observations from 127 papers. Filter by test protocol or observation type, then [estimate T₈₀ survival](https://tmm-group.github.io/Perovskite-Atlas/#survival) for an observed test profile. |
 | [TESTARE](https://tmm-group.github.io/Perovskite-Atlas/#curves/outdoor) | Browse power and irradiance from 105,147 intermittent outdoor measurements, 754 selected I–V loops and [one-week power forecasts](https://tmm-group.github.io/Perovskite-Atlas/#ageing/outdoor) for four logger IDs. |
 
@@ -41,6 +41,8 @@ Atlas counts records and scans separately. The 30,441 series include 26,826 J–
 | [Efficiency prediction](https://tmm-group.github.io/Perovskite-Atlas/#design) and [design screening](https://tmm-group.github.io/Perovskite-Atlas/#screening) | Estimate power conversion efficiency (PCE) from the layer stack and fabrication settings. Rank 665 published stacks by estimated PCE, measured PCE or the number of supporting papers. |
 | [Retention prediction](https://tmm-group.github.io/Perovskite-Atlas/#retention) | Use the first 24 hours of maximum power point tracking (MPPT) to estimate how much of the first hour’s mean PCE remains at 150 hours. Try a published trace or load a CSV. This forecast does not determine long-term T₈₀. |
 | [Download & Cite](https://tmm-group.github.io/Perovskite-Atlas/#download) | Save filtered device records as CSV or JSON, use the full Parquet table in Python, or download experimental curves by collection. The footer on every page links to [data sources and licenses](https://tmm-group.github.io/Perovskite-Atlas/#download/sources) and the [Atlas acknowledgement](https://tmm-group.github.io/Perovskite-Atlas/#download/cite). |
+
+The **Experimental data** link on each ageing or survival page opens the corresponding measurements. See the [temperature cycles](https://tmm-group.github.io/Perovskite-Atlas/#curves/accelerated), [outdoor records](https://tmm-group.github.io/Perovskite-Atlas/#curves/outdoor) or [T₈₀ evidence](https://tmm-group.github.io/Perovskite-Atlas/#endpoints).
 
 ### Comparing predictions
 
