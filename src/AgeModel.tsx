@@ -394,11 +394,11 @@ function Cycle({
           </p>
         ))}
         <p>
-          <a href="#download/collections">Models and held-out predictions</a> ·{' '}
+          <a href="#sources/collections">Models and held-out predictions</a> ·{' '}
           <a href="./expanded/life-model.json" download>
             Inputs and ranges
           </a>{' '}
-          · <a href="#download/sources">Hartono data &amp; credits</a>
+          · <a href="#sources/credits">Hartono data &amp; credits</a>
         </p>
       </section>
     </>
@@ -497,7 +497,7 @@ function FieldForecast({ study: s }: { study: Outdoor }) {
           <a href="./expanded/outdoor-model.json" download>
             Download weekly predictions
           </a>{' '}
-          · <a href="#download/sources">TESTARE data &amp; credits</a>
+          · <a href="#sources/credits">TESTARE data &amp; credits</a>
         </p>
       </section>
     </>

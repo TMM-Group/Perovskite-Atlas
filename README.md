@@ -2,19 +2,19 @@
 
 <p align="center"><strong>Experimental data and prediction tools for perovskite solar cells</strong></p>
 
-[![Overview, Devices, Curves, Models, and Download and Cite — a guide to Perovskite Atlas](assets/platform-map.svg)](https://tmm-group.github.io/Perovskite-Atlas/)
+[![Overview, Devices, Curves, Models, and Sources and Credits — a guide to Perovskite Atlas](assets/platform-map.svg)](https://tmm-group.github.io/Perovskite-Atlas/)
 
 <p align="center">
   <a href="https://tmm-group.github.io/Perovskite-Atlas/"><strong>Open Atlas ↗</strong></a> ·
   <a href="https://tmm-group.github.io/Perovskite-Atlas/#explorer">Devices</a> ·
   <a href="https://tmm-group.github.io/Perovskite-Atlas/#curves">Curves</a> ·
   <a href="https://tmm-group.github.io/Perovskite-Atlas/#design">Models</a> ·
-  <a href="https://tmm-group.github.io/Perovskite-Atlas/#download">Download &amp; Cite</a>
+  <a href="https://tmm-group.github.io/Perovskite-Atlas/#sources">Sources &amp; Credits</a>
 </p>
 
 Perovskite Atlas is an open-source website for exploring perovskite solar cell data. Compare published devices side by side, read photovoltaic parameters directly from experimental curves and test design choices with machine learning. Predictions run in your browser, so your uploaded measurements stay on your device.
 
-**v1.6.2 · TMM Group**　|　**43,315 literature records**　|　**8,195 lab records**　|　**30,441 experimental series**
+**v1.7.0 · TMM Group**　|　**43,315 literature records**　|　**8,195 lab records**　|　**30,441 experimental series**
 
 ## Explore the collections
 
@@ -40,7 +40,7 @@ Atlas counts records and scans separately. The 30,441 series include 26,826 J–
 | Experimental curves | Locate the maximum power point on a [J–V scan](https://tmm-group.github.io/Perovskite-Atlas/#curves/jv), inspect an [EQE spectrum](https://tmm-group.github.io/Perovskite-Atlas/#curves/eqe), or follow changes over time in [MPPT traces](https://tmm-group.github.io/Perovskite-Atlas/#curves/mppt/402) and [daily measurements](https://tmm-group.github.io/Perovskite-Atlas/#curves/lifetime). Export data as CSV and plots as SVG. |
 | [Device PCE](https://tmm-group.github.io/Perovskite-Atlas/#design) and [design screening](https://tmm-group.github.io/Perovskite-Atlas/#screening) | Estimate power conversion efficiency (PCE) from the layer stack and fabrication settings. Rank 665 published stacks by estimated PCE, measured PCE or the number of supporting papers. |
 | [150 h retention](https://tmm-group.github.io/Perovskite-Atlas/#retention) | Use the first 24 hours of maximum power point tracking (MPPT) to estimate how much of the first hour’s mean PCE remains at 150 hours. Try a published trace or load a CSV. This forecast does not determine long-term T₈₀. |
-| [Download & Cite](https://tmm-group.github.io/Perovskite-Atlas/#download) | Save filtered device records as CSV or JSON, use the full Parquet table in Python, or download experimental curves by collection. The footer on every page links to [data sources and licenses](https://tmm-group.github.io/Perovskite-Atlas/#download/sources) and the [Atlas acknowledgement](https://tmm-group.github.io/Perovskite-Atlas/#download/cite). |
+| [Sources & Credits](https://tmm-group.github.io/Perovskite-Atlas/#sources) | Search 12 collections by source, material, author or DOI. Export BibTeX, copy a citation or acknowledgment, and download device selections, curves and model files. The footer on every page links to [data sources and licenses](https://tmm-group.github.io/Perovskite-Atlas/#sources) and the [Atlas acknowledgement](https://tmm-group.github.io/Perovskite-Atlas/#sources/cite). |
 
 Each **Models** tab has an **Experimental data** link. **Device PCE** opens the [34,011 measured devices from 6,153 papers](https://tmm-group.github.io/Perovskite-Atlas/#explorer/pce). **Design screening** opens the [records supporting 665 stacks](https://tmm-group.github.io/Perovskite-Atlas/#explorer/screening). **150 h retention** follows the selected [MPPT trace](https://tmm-group.github.io/Perovskite-Atlas/#curves/mppt/402). Of 2,245 traces, 2,209 met the 1% minimum for first-hour mean PCE. All traces remain available in Curves.
 
@@ -55,9 +55,11 @@ Use **ML Model** to change algorithms while keeping the inputs fixed. The star m
 - **[T₈₀ survival](https://tmm-group.github.io/Perovskite-Atlas/#survival)** estimates a median crossing time and the probability of remaining above 80% efficiency. A Weibull accelerated failure time model uses exact and censored reports. On 72 observations from 26 independent papers the simpler baseline had lower loss. Treat the estimates as exploratory comparisons of test conditions.
 - **[Outdoor power](https://tmm-group.github.io/Perovskite-Atlas/#ageing/outdoor)** uses the median of three preceding weeks as a statistical baseline. Weather and irradiance affect power.
 
-[Download & Cite](https://tmm-group.github.io/Perovskite-Atlas/#download/collections) provides individual source archives, model files, checksums, references and licenses. PVData is read from the authors’ CSV.
+[Sources & Credits](https://tmm-group.github.io/Perovskite-Atlas/#sources/collections) provides individual source archives, model files, checksums, references and licenses. PVData is read from the authors’ CSV.
 
 ## Data sources and acknowledgements
+
+[Sources & Credits](https://tmm-group.github.io/Perovskite-Atlas/#sources) indexes 7,586 distinct DOIs across data deposits, related articles and original studies. DOIs shared across collections count once. The BibTeX export includes the platform, SolarChemDX and the full DOI index. Some papers have partial metadata. Resolve the DOI for full bibliographic details. Run `python scripts/build_source_index.py` after updating the packaged collections.
 
 We thank the researchers who published the measurements and the teams who curated and shared the following collections.
 

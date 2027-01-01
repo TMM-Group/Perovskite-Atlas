@@ -210,7 +210,7 @@ function Measurement({
             {counts.openEQE + camEQE} measured spectra · {counts.openEQE} CC BY 4.0 · {camEQE} CC BY-NC
             4.0
           </span>
-          <a href={spec ? '#download/eqe' : '#download/sources'}>Data &amp; credits →</a>
+          <a href={spec ? '#sources/eqe' : '#sources/credits'}>Data &amp; credits →</a>
         </div>
       )}
       {spec?.warning && (
@@ -886,7 +886,7 @@ export function Curves() {
       <div className="sectionBar curveBar">
         <Tabs active={active} />
         {extra || active === 'eqe' ? (
-          <a className="sectionSource" href="#download/sources">
+          <a className="sectionSource" href="#sources/credits">
             Sources &amp; licenses <ArrowUpRight size={14} />
           </a>
         ) : (
@@ -929,7 +929,7 @@ export function Curves() {
           The {totalSeries.toLocaleString('en-US')} series include repeated scans and monitoring
           summaries. Each collection retains its own sample IDs.
         </p>
-        <a href="#download">
+        <a href="#sources">
           <Download size={15} />
           Data &amp; licenses
         </a>
@@ -951,7 +951,7 @@ export function CurveSources({ view }: { view: 'files' | 'credits' }) {
           <strong>Noncommercial use only</strong> under <Ref href={nc}>CC BY-NC 4.0</Ref>. Keep the
           attribution, license and changes with the data.
         </p>
-        <h3 id="download/eqe" tabIndex={-1}>
+        <h3 id="sources/eqe" tabIndex={-1}>
           Bath &amp; Zenodo · EQE and IPCE
         </h3>
         <p>
@@ -1021,7 +1021,7 @@ export function CurveSources({ view }: { view: 'files' | 'credits' }) {
       </div>
     )
   return (
-    <section className="cv-sources">
+    <section className="cv-sources" id="sources/curves" tabIndex={-1}>
       <div className="dlHeading">
         <h2>
           <ChartLine size={19} />

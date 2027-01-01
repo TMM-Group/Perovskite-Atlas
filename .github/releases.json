@@ -1,0 +1,41 @@
+[
+  {
+    "tag": "v1.4.4",
+    "sha": "afc09f062a4f4c0a2cbeed4e2a1955c11f7498a7",
+    "body": "## Downloads and acknowledgments\n\n- Aligned the download panels and added a copyable acknowledgment with TMM Group contact details."
+  },
+  {
+    "tag": "v1.4.5",
+    "sha": "edb08039b19123ed957f20d3f956edd9b3f7ad10",
+    "body": "## Navigation and citation links\n\n- Kept the main navigation visible while scrolling and renamed Download to Download & Cite.\n- Added footer links to data sources and the platform acknowledgment, with support for bookmarks and browser history."
+  },
+  {
+    "tag": "v1.4.6",
+    "sha": "cbfd9e6f74281d55ffa4956f3e881beaa5821525",
+    "body": "## Atlas wordmark\n\n- Matched the color of “Atlas” to the crystal icon in both light and dark themes."
+  },
+  {
+    "tag": "v1.5.0",
+    "sha": "22cb35a0b0bcf2be710f526fc09a0fd4d73f5866",
+    "body": "## Laboratory, tandem and field data\n\n- Added SolarChemDX, HZB, Hartono accelerated ageing, SUSTech T₈₀ evidence and TESTARE outdoor monitoring. The tandem view reads Oxford PVData directly from the authors’ CSV.\n- Added ageing benchmarks, trace downloads, reproducible import scripts and an illustrated guide."
+  },
+  {
+    "tag": "v1.6.0",
+    "sha": "2dea303c6145eb8003ae7e413241911e20cc543c",
+    "body": "## Ageing models and T₈₀ survival\n\n- Added comparisons across five ageing models and a Weibull survival calculator that accounts for censored T₈₀ observations.\n- Added 16 EQE and IPCE spectra and downloads with source credits and checksums."
+  },
+  {
+    "tag": "v1.6.1",
+    "sha": "b66eebab78b5722a2ec64b95d0d2bec72aa0d7ac",
+    "body": "## Interactive 3D tandem stacks\n\n- Added rotation, layer spacing and SVG export with source attribution for PVData tandem stacks.\n- Linked ageing, outdoor power and survival models to the corresponding Hartono, TESTARE and SUSTech measurements."
+  },
+  {
+    "tag": "v1.6.2",
+    "sha": "41c8c4f9346dd88ba0dcd716380fc103465685c2",
+    "body": "## Experimental data links in Models\n\n- Linked device efficiency and screening to the corresponding Explorer records, and retention examples to their measured MPPT traces.\n- Shortened model tab names and fixed the blank chart when resetting filters after an empty result."
+  },
+  {
+    "tag": "v1.7.0",
+    "body": "[Open Sources & Credits](https://tmm-group.github.io/Perovskite-Atlas/?v=1.7.0#sources) · [Downloads](https://tmm-group.github.io/Perovskite-Atlas/?v=1.7.0#sources/downloads) · [Cite the platform](https://tmm-group.github.io/Perovskite-Atlas/?v=1.7.0#sources/cite)\n\n## Sources & Credits\n\n- Search 12 collections by source, material, author or DOI. Follow individual papers into Device Explorer or the T₈₀ evidence view.\n- Download BibTeX for 7,586 unique DOIs, the platform and SolarChemDX. Entries with partial metadata retain their DOI for lookup.\n- Copy the software citation or suggested acknowledgment. Each collection links to its own terms, contributors and downloads.\n- Existing links to Download & Cite still work, including anchors for citations, EQE files and experimental collections.\n\n## Since v1.4.3\n\n- Added lab devices, interactive 3D perovskite–silicon stacks, indoor and outdoor measurements and temperature-dependent ageing.\n- Expanded EQE and IPCE coverage to 25 spectra. Added ageing model comparisons and censored T₈₀ survival estimates.\n- Linked predictions to the corresponding experimental records and MPPT curves.\n\n## Verification\n\nAll 69 automated tests passed. Browser checks covered source search, citation copying, BibTeX export, archive downloads, earlier bookmarks, small screens and dark mode.\n"
+  }
+]

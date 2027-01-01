@@ -18,7 +18,8 @@ import {
   DATA,
 } from './data'
 import { Dialog, Filters, Results, Inspect, Export } from './ui'
-import { Overview, Materials, Downloads, Help } from './pages'
+import { Sources } from './Sources'
+import { Overview, Materials, SourceDownloads, Help } from './pages'
 import Landscape from './Landscape'
 import { Stability } from './Stability'
 import { Curves } from './Curves'
@@ -43,7 +44,7 @@ const pages = {
   design: 'Device PCE',
   retention: '150 h retention',
   screening: 'Design screening',
-  download: 'Download & Cite',
+  sources: 'Sources & Credits',
 }
 type Page = keyof typeof pages
 const devicePages = ['explorer', 'solar', 'tandems', 'materials', 'stability', 'endpoints'] as const
@@ -53,7 +54,7 @@ const primary = [
   ['explorer', 'Devices'],
   ['curves', 'Curves'],
   ['design', 'Models'],
-  ['download', pages.download],
+  ['sources', pages.sources],
 ] as const
 function Subnav({
   keys,
@@ -81,13 +82,27 @@ function Subnav({
             </a>
           ))}
       </div>
-      <a className="sectionSource" href={experiments ?? '#download'}>
+      <a className="sectionSource" href={experiments ?? '#sources'}>
         <span>{experiments ? 'Experimental data' : 'Device data'}</span>
         {source}
         {experiments && <ArrowRight size={15} aria-hidden="true" />}
       </a>
     </div>
   )
+}
+// Retain inbound links in papers, older READMEs and saved bookmarks.
+function canonical(hash: string) {
+  return hash.replace(/^#download(?=\/|$)/, '#sources')
+}
+function deviceQuery(hash: string): Query {
+  if (hash === '#explorer/pdp' || hash === '#explorer/perla')
+    return { ...reset, sources: [hash.split('/')[1].toUpperCase()] }
+  if (!hash.startsWith('#explorer/doi/')) return reset
+  try {
+    return { ...reset, q: decodeURIComponent(hash.slice('#explorer/doi/'.length)) }
+  } catch {
+    return reset
+  }
 }
 function pageFor(hash: string): Page {
   const key = hash.slice(1).split('/')[0]
@@ -115,7 +130,7 @@ function modelEvidence(page: Page, hash: string, trace: string, custom: boolean)
   }
 }
 function App() {
-  const [hash, setHash] = useState(location.hash)
+  const [hash, setHash] = useState(() => canonical(location.hash))
   const page = pageFor(hash)
   const deviceView = devicePages.some((k) => k === page)
   const modelView = modelPages.some((k) => k === page)
@@ -125,10 +140,10 @@ function App() {
   const [all, setAll] = useState<Device[]>([]),
     [error, setError] = useState(false)
   const [chosen, choose] = useState<Device[]>([]),
-    [f, setFilters] = useState<Query>(reset)
+    [f, setFilters] = useState<Query>(() => deviceQuery(hash))
   const trace = hash.split('/')[1] ?? '402'
   const [customTrace, setCustomTrace] = useState(false)
-  // Keep the Explorer selection available in Download & Cite.
+  // Keep the Explorer selection available in Sources & Credits.
   const [scope, setScope] = useState(() => scopeFor(hash))
   const devices = useMemo(() => (scope ? modelDevices(all, scope) : all), [all, scope])
   const applied = useDeferredValue(f)
@@ -155,19 +170,24 @@ function App() {
       if (pageFor(location.hash) === 'explorer') {
         const next = scopeFor(location.hash)
         setScope(next)
-        if (next && !new URL(event.oldURL).hash.startsWith('#download')) setFilters(reset)
+        const linkedQuery = deviceQuery(location.hash)
+        if (linkedQuery !== reset) setFilters(linkedQuery)
+        else if (next && !canonical(new URL(event.oldURL).hash).startsWith('#sources'))
+          setFilters(reset)
       }
-      setHash(location.hash)
+      setHash(canonical(location.hash))
       show(null)
     }
     window.addEventListener('hashchange', change)
     return () => window.removeEventListener('hashchange', change)
   }, [])
   // Download panels mount after the dataset loads. Also restore focus on Back/Forward.
-  const panelId = all.length && hash.startsWith('#download/') ? hash.slice(1) : ''
+  const panelId = all.length && hash.startsWith('#sources/') ? hash.slice(1) : ''
   useLayoutEffect(() => {
     const panel = panelId && document.getElementById(panelId)
     if (panel) {
+      const files = panel.closest('details')
+      if (files) files.open = true
       panel.focus({ preventScroll: true })
       panel.scrollIntoView({ block: 'start' })
     } else {
@@ -280,8 +300,10 @@ function App() {
           <Materials {...{ all, explore }} />
         ) : page === 'stability' ? (
           <Stability {...{ all, chosen, toggle }} open={show} compare={() => show('compare')} />
-        ) : page === 'download' ? (
-          <Downloads {...{ all, rows }} explorer={scope ? '#explorer/' + scope : '#explorer'} />
+        ) : page === 'sources' ? (
+          <Sources all={all}>
+            <SourceDownloads {...{ all, rows }} explorer={scope ? '#explorer/' + scope : '#explorer'} />
+          </Sources>
         ) : (
           <>
             <div className="heading">
@@ -339,8 +361,8 @@ function App() {
           {atlasName} · <a href={groupHome}>TMM Group</a>
         </span>
         <div>
-          <a href="#download/sources">Data sources &amp; licenses</a>
-          <a href="#download/cite" className="citeLink">
+          <a href="#sources">Sources &amp; Credits</a>
+          <a href="#sources/cite" className="citeLink">
             Cite Perovskite Atlas
           </a>
           <a href={'mailto:' + contactEmail} title={contactEmail}>

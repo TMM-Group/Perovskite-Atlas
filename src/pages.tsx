@@ -11,10 +11,6 @@ import {
   ExternalLink,
   Download,
   ChartSpline,
-  ContactRound,
-  Globe,
-  Mail,
-  Quote,
 } from 'lucide-react'
 import {
   type Device,
@@ -31,7 +27,7 @@ import {
   save,
 } from './data'
 import { CopyButton, Pager, Formula, SearchBox, Export, compositionHint } from './ui'
-import { atlasHome, atlasName, contactEmail, groupHome } from './site'
+import { atlasName } from './site'
 import './stats.css'
 import './download.css'
 
@@ -210,9 +206,9 @@ export function Overview({ all, explore }: Props) {
             </a>
           </div>
           <div className="catalogSources">
-            <a href="#download">Perovskite Database Project (PDP)</a>
+            <a href="#sources">Perovskite Database Project (PDP)</a>
             <span>·</span>
-            <a href="#download">PERLA Extract</a>
+            <a href="#sources">PERLA Extract</a>
           </div>
         </section>
         <section className="panel catalogCard curveCatalog">
@@ -339,7 +335,7 @@ export function Overview({ all, explore }: Props) {
             {fmt(all.filter((d) => d.source === 'PERLA').length)} additional records). Linked records
             stay in PDP.
           </p>
-          <a href="#download">Sources, methods &amp; licenses →</a>
+          <a href="#sources">Sources, methods &amp; licenses →</a>
         </section>
         <section className="panel article">
           <h2>Device lifetime</h2>
@@ -464,52 +460,7 @@ function DeviceFormats({ data, subset = false }: { data: Device[]; subset?: bool
   )
 }
 
-function AtlasCredits() {
-  const acknowledgement =
-    'We acknowledge the use of ' +
-    atlasName +
-    ' (' +
-    atlasHome +
-    '), developed by the TMM Group at Beijing Institute of Technology.'
-  return (
-    <section
-      id="download/cite"
-      className="panel dlAtlas"
-      tabIndex={-1}
-      aria-label="Acknowledgements and contact"
-    >
-      <div className="dlAtlasContent">
-        <div>
-          <div className="dlHeading">
-            <h2>
-              <Quote size={19} aria-hidden="true" />
-              Acknowledge Perovskite Atlas
-            </h2>
-            <CopyButton label="Copy acknowledgement" text={acknowledgement} />
-          </div>
-          <blockquote>{acknowledgement}</blockquote>
-          <p>Please also cite the original datasets and papers you used.</p>
-        </div>
-        <div className="dlContact">
-          <h2>
-            <ContactRound size={19} aria-hidden="true" />
-            Contact
-          </h2>
-          <p>Gang Tang</p>
-          <a href={'mailto:' + contactEmail}>
-            <Mail size={16} aria-hidden="true" /> {contactEmail}
-          </a>
-          <a href={groupHome} target="_blank" rel="noreferrer">
-            <Globe size={16} aria-hidden="true" /> TMM Group
-            <ArrowUpRight size={14} aria-hidden="true" />
-          </a>
-        </div>
-      </div>
-    </section>
-  )
-}
-
-export function Downloads({
+export function SourceDownloads({
   all,
   rows,
   explorer,
@@ -526,9 +477,9 @@ export function Downloads({
     ', device snapshot 1.1, TMM Group (2026). T. J. Jacobsson et al., doi:10.1038/s41560-021-00941-3, archive v1.0.1 doi:10.5281/zenodo.5837035 and NOMAD (CC BY 4.0). S. Shabih et al., doi:10.48550/arXiv.2601.17807, PERLA Extract public-v2-2026-10-23. Accessed 2026-12-29 to 2026-12-30. Selected fields, normalized units and linked records. ' +
     GIT
   return (
-    <div className="downloadGrid dlCatalog">
-      <div className="panel dlCollection">
-        <section>
+    <div className="dlCatalog">
+      <div className="dlCollection">
+        <section tabIndex={-1} id="sources/devices">
           <div className="dlHeading">
             <h2>
               <Database size={19} />
@@ -605,8 +556,8 @@ export function Downloads({
         <CollectionDownloads />
       </div>
       <section
-        id="download/sources"
-        className="panel dlCredits"
+        id="sources/credits"
+        className="dlCredits"
         tabIndex={-1}
         aria-label="Sources and licenses"
       >
@@ -621,7 +572,6 @@ export function Downloads({
         <CurveSources view="credits" />
         <CollectionCredits />
       </section>
-      <AtlasCredits />
     </div>
   )
 }

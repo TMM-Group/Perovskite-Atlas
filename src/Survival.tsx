@@ -162,7 +162,7 @@ function Calculator({ study: s }: { study: Study }) {
             log time scale. These effects stretch or compress a common Weibull survival curve. An
             exact crossing contributes its probability density to the likelihood. A censored test
             contributes the probability of crossing before, after or between its reported bounds.{' '}
-            <a href="#download/sources">Methods and sources →</a>
+            <a href="#sources/credits">Methods and sources →</a>
           </p>
         </div>
       </section>

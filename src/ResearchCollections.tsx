@@ -641,6 +641,7 @@ function Endpoints() {
         <Browser<Endpoint>
           data={data}
           name="SUSTech · T₈₀ evidence"
+          initial={location.hash.split('/')[1]}
           source={zenodo(22158454)}
           credit={sustechCredit}
           id="SUSTech"

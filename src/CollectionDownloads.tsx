@@ -386,7 +386,7 @@ export default function CollectionDownloads() {
   return (
     <section
       className="ex-download"
-      id="download/collections"
+      id="sources/collections"
       tabIndex={-1}
       aria-labelledby="collection-download-title"
     >
@@ -404,7 +404,12 @@ export default function CollectionDownloads() {
         models, credits and SHA-256 checksums.
       </p>
       {collections.map((source) => (
-        <div key={source.key} className="collection-download-row">
+        <div
+          key={source.key}
+          id={'sources/' + source.key}
+          tabIndex={-1}
+          className="collection-download-row"
+        >
           <div>
             <h3>
               <a href={source.view}>{source.title}</a>
@@ -441,7 +446,7 @@ export default function CollectionDownloads() {
           {action(source.key, source.title)}
         </div>
       ))}
-      <div className="collection-download-row">
+      <div id="sources/pvdata" tabIndex={-1} className="collection-download-row">
         <div>
           <h3>
             <a href="#tandems">Oxford PVData</a>

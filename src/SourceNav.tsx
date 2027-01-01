@@ -95,7 +95,7 @@ export function CollectionCredits() {
       <p>
         We thank the researchers who shared their measurements and the teams who curated these data.
         Cite the relevant original datasets and papers alongside Atlas.{' '}
-        <a href="#download/collections">Download collections and copy citations →</a>
+        <a href="#sources/collections">Download collections and copy citations →</a>
       </p>
       {collections.map(([hash, title, , href, credit]) => (
         <p key={hash}>

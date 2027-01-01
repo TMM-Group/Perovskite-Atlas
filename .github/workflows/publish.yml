@@ -1,0 +1,46 @@
+name: Publish Atlas releases
+on:
+  push:
+    branches: [main]
+    paths: ['.github/releases.json']
+permissions:
+  contents: write
+concurrency: publish-atlas-releases
+jobs:
+  release:
+    if: github.repository == 'TMM-Group/Perovskite-Atlas'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Publish verified versions without replacing existing releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          repo="repos/$GITHUB_REPOSITORY"
+          file_at() {
+            gh api "$repo/contents/$1?ref=$2" -H 'Accept: application/vnd.github.raw+json'
+          }
+          file_at .github/releases.json "$GITHUB_SHA" > releases.json
+          current=$(file_at package.json "$GITHUB_SHA" | jq -er '"v" + .version')
+          gh api "$repo/releases?per_page=100" --paginate --jq '.[].tag_name' > published.txt
+          jq -c '.[]' releases.json > versions.jsonl
+          while read -r spec; do
+            tag=$(jq -er '.tag' <<< "$spec")
+            [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+            if grep -Fxq "$tag" published.txt; then continue; fi
+            latest=false
+            if [[ "$tag" == "$current" ]]; then
+              sha="$GITHUB_SHA"
+              latest=true
+            else
+              sha=$(jq -er '.sha' <<< "$spec")
+              [[ "$sha" =~ ^[a-f0-9]{40}$ ]]
+              [[ "$(file_at package.json "$sha" | jq -er '"v" + .version')" == "$tag" ]]
+            fi
+            jq --arg sha "$sha" --arg latest "$latest" \
+              '{tag_name:.tag, target_commitish:$sha, name:("Perovskite Atlas "+.tag),
+                body:.body, make_latest:$latest, draft:false, prerelease:false}' <<< "$spec" |
+              gh api "$repo/releases" --method POST --input - --jq .html_url
+          done < versions.jsonl
